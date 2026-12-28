@@ -1,0 +1,27 @@
+{
+  "type": "command",
+  "v": "1.0",
+  "command_id": "cmd_worktree_clean_checkout",
+  "kind": "worktree.clean_checkout",
+  "scope": "execution:00000001-0000-4000-8000-000000000001",
+  "ordinal": 7,
+  "fence": {
+    "execution_id": "00000001-0000-4000-8000-000000000001",
+    "segment": 1,
+    "step_id": "build.task.7",
+    "attempt": 2,
+    "lease": 1
+  },
+  "issued_by": "orchestrator",
+  "issued_at": "2026-12-29T10:00:00Z",
+  "payload": {
+    "worktree_id": "wt_v1",
+    "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "expected_tree": "cccccccccccccccccccccccccccccccccccccccc",
+    "purpose": "verify",
+    "install_argv": [
+      "npm",
+      "ci"
+    ]
+  }
+}

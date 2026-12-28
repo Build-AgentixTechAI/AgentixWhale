@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StepStarted",
+  "description": "Event step.started on the execution stream; consumer: Orchestrator (03 Part C §1.5)",
+  "x-stream": "execution",
+  "type": "object",
+  "properties": {
+    "session_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "resumed": {
+      "type": "boolean",
+      "x-export-class": "verbatim"
+    },
+    "pid_identity": {
+      "$ref": "../common.json#/$defs/pid_identity",
+      "x-export-class": "verbatim"
+    },
+    "engine": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "verbatim"
+        },
+        "commit": {
+          "$ref": "../common.json#/$defs/object_id",
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "name",
+        "commit"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "session_id",
+    "resumed",
+    "pid_identity",
+    "engine"
+  ],
+  "additionalProperties": false
+}

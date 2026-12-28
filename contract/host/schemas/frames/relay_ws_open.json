@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RelayWsOpen",
+  "description": "relay_to_host: preview relay frame (03 Part C §1.12) (03 Part C §1.2)",
+  "x-direction": "relay_to_host",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "relay.ws.open",
+      "x-export-class": "verbatim"
+    },
+    "v": {
+      "$ref": "../common.json#/$defs/version",
+      "x-export-class": "verbatim"
+    },
+    "preview_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "request_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "text"
+    },
+    "headers": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.json#/$defs/header",
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "subprotocols": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "type",
+    "v",
+    "preview_id",
+    "request_id",
+    "path",
+    "headers",
+    "subprotocols"
+  ],
+  "additionalProperties": false
+}

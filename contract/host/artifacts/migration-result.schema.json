@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MigrationResult",
+  "description": "buildx.migration-result/1 1.0: the check.result fields of a migration round-trip (03 Part C §1.13)",
+  "$defs": {
+    "phase": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "verbatim"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "seed",
+            "readback",
+            "up",
+            "down"
+          ],
+          "x-export-class": "verbatim"
+        },
+        "exit_code": {
+          "type": "integer",
+          "x-export-class": "verbatim"
+        },
+        "duration_s": {
+          "type": "number",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "invariants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "../schemas/common.json#/$defs/id",
+                "x-export-class": "verbatim"
+              },
+              "value": {
+                "type": [
+                  "integer",
+                  "boolean"
+                ],
+                "x-export-class": "verbatim"
+              },
+              "value_sha256": {
+                "$ref": "../schemas/common.json#/$defs/sha256",
+                "x-export-class": "verbatim"
+              }
+            },
+            "required": [
+              "id",
+              "value_sha256"
+            ],
+            "additionalProperties": false,
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "exit_code",
+        "duration_s"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    }
+  },
+  "type": "object",
+  "properties": {
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "failed"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/phase",
+        "x-export-class": "verbatim"
+      },
+      "minItems": 1,
+      "x-export-class": "verbatim"
+    },
+    "data": {
+      "type": "string",
+      "enum": [
+        "seed",
+        "snapshot"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "data_sha256": {
+      "$ref": "../schemas/common.json#/$defs/sha256",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "outcome",
+    "phases",
+    "data",
+    "data_sha256"
+  ],
+  "additionalProperties": false
+}

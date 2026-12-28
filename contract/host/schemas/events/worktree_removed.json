@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorktreeRemoved",
+  "description": "Event worktree.removed on the execution stream; consumer: Orchestrator (03 Part C §1.5)",
+  "x-stream": "execution",
+  "type": "object",
+  "properties": {
+    "worktree_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "removed",
+        "failed"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "reason_code": {
+      "$ref": "../codes.json#/$defs/reason_code",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "worktree_id",
+    "outcome"
+  ],
+  "additionalProperties": false
+}

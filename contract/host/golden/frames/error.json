@@ -1,0 +1,7 @@
+{
+  "type": "error",
+  "v": "1.0",
+  "code": "contract_invalid",
+  "ref": "cmd_step_start",
+  "message": "payload.deadline_s is missing"
+}

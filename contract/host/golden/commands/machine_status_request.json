@@ -1,0 +1,11 @@
+{
+  "type": "command",
+  "v": "1.0",
+  "command_id": "cmd_machine_status_request",
+  "kind": "machine.status_request",
+  "scope": "machine",
+  "ordinal": 7,
+  "issued_by": "orchestrator",
+  "issued_at": "2026-12-29T10:00:00Z",
+  "payload": {}
+}

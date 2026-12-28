@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PreviewOpen",
+  "description": "Command preview.open: Answered by preview.state (02 §13) (03 Part C §1.4)",
+  "x-scope": "execution",
+  "x-fence": "required",
+  "x-ordinal": true,
+  "type": "object",
+  "properties": {
+    "preview_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "service_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "expires_at": {
+      "$ref": "../common.json#/$defs/timestamp",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "preview_id",
+    "service_id",
+    "expires_at"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,28 @@
+{
+  "outcome": "passed",
+  "phases": [
+    {
+      "name": "apply",
+      "exit_code": 0
+    },
+    {
+      "name": "build",
+      "exit_code": 0
+    },
+    {
+      "name": "test",
+      "exit_code": 1
+    }
+  ],
+  "counts": {
+    "total": 12,
+    "passed": 11,
+    "failed": 1,
+    "skipped": 0,
+    "errored": 0
+  },
+  "counts_source": "report",
+  "failed_tests": [
+    "tests/shelf/list.test.ts::sorts by title"
+  ]
+}

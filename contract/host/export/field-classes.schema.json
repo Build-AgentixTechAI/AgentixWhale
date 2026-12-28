@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BuildxExportFieldClasses",
+  "description": "buildx.export/1 1.0 (02 §14.2): the rule every atrium-host/1 schema and export schema meets. Every property carries one x-export-class; every object with properties is closed (additionalProperties false, or a map whose values carry a class); an open object names the sibling field whose value selects its schema (x-dispatch). A property without a class fails the contract build.",
+  "$defs": {
+    "class": {
+      "enum": [
+        "verbatim",
+        "path",
+        "text",
+        "binary"
+      ]
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "node": {
+      "type": [
+        "object",
+        "boolean"
+      ],
+      "properties": {
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/property"
+          }
+        },
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "$ref": "#/$defs/property"
+            }
+          ]
+        },
+        "items": {
+          "$ref": "#/$defs/node"
+        },
+        "anyOf": {
+          "$ref": "#/$defs/nodes"
+        },
+        "oneOf": {
+          "$ref": "#/$defs/nodes"
+        },
+        "allOf": {
+          "$ref": "#/$defs/nodes"
+        },
+        "$defs": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/node"
+          }
+        },
+        "x-export-class": {
+          "$ref": "#/$defs/class"
+        },
+        "x-dispatch": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "properties"
+            ]
+          },
+          "then": {
+            "required": [
+              "additionalProperties"
+            ]
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "object"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "properties"
+                ]
+              },
+              {
+                "required": [
+                  "additionalProperties"
+                ]
+              },
+              {
+                "required": [
+                  "x-dispatch"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "property": {
+      "type": "object",
+      "required": [
+        "x-export-class"
+      ],
+      "allOf": [
+        {
+          "$ref": "#/$defs/node"
+        }
+      ]
+    }
+  },
+  "$ref": "#/$defs/node"
+}

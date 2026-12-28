@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorktreePrepared",
+  "description": "Event worktree.prepared on the execution stream; consumer: Orchestrator (03 Part C §1.5)",
+  "x-stream": "execution",
+  "type": "object",
+  "properties": {
+    "worktree_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "ready",
+        "failed"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "reason_code": {
+      "$ref": "../codes.json#/$defs/reason_code",
+      "x-export-class": "verbatim"
+    },
+    "base_commit": {
+      "$ref": "../common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "head_commit": {
+      "$ref": "../common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "tree": {
+      "$ref": "../common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "path_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "size_mb": {
+      "type": "number",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    },
+    "project_layer": {
+      "$ref": "../common.json#/$defs/digest_ref",
+      "x-export-class": "verbatim"
+    },
+    "blob_listing": {
+      "$ref": "../common.json#/$defs/digest_ref",
+      "x-export-class": "verbatim"
+    },
+    "step_commits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sha": {
+            "$ref": "../common.json#/$defs/object_id",
+            "x-export-class": "verbatim"
+          },
+          "step_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "verbatim"
+          },
+          "task_id": {
+            "$ref": "../common.json#/$defs/id",
+            "x-export-class": "verbatim"
+          }
+        },
+        "required": [
+          "sha",
+          "step_id"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "worktree_id",
+    "outcome",
+    "base_commit",
+    "head_commit",
+    "tree",
+    "path_id",
+    "size_mb",
+    "project_layer",
+    "blob_listing",
+    "step_commits"
+  ],
+  "additionalProperties": false
+}

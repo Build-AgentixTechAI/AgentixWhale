@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EffectResult",
+  "description": "Event effect.result on the execution stream; consumer: Orchestrator (the ledger) (03 Part C §1.5)",
+  "x-stream": "execution",
+  "type": "object",
+  "properties": {
+    "effect_key": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "kind": {
+      "anyOf": [
+        {
+          "$ref": "../common.json#/$defs/effect_kind"
+        },
+        {
+          "const": "pr_status"
+        }
+      ],
+      "x-export-class": "verbatim"
+    },
+    "outcome": {
+      "$ref": "../common.json#/$defs/effect_outcome",
+      "x-export-class": "verbatim"
+    },
+    "reason_code": {
+      "$ref": "../codes.json#/$defs/reason_code",
+      "x-export-class": "verbatim"
+    },
+    "merged": {
+      "type": "object",
+      "properties": {
+        "merge_base": {
+          "$ref": "../common.json#/$defs/object_id",
+          "x-export-class": "verbatim"
+        },
+        "merged_sha": {
+          "$ref": "../common.json#/$defs/object_id",
+          "x-export-class": "verbatim"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "path"
+          },
+          "x-export-class": "path"
+        },
+        "diff_digest": {
+          "$ref": "../common.json#/$defs/sha256",
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "merge_base",
+        "merged_sha",
+        "files",
+        "diff_digest"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "observed": {
+      "type": "object",
+      "properties": {
+        "pushed_sha": {
+          "$ref": "../common.json#/$defs/object_id",
+          "x-export-class": "verbatim"
+        },
+        "pr": {
+          "type": "integer",
+          "minimum": 1,
+          "x-export-class": "verbatim"
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "text"
+        },
+        "comment_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "verbatim"
+        },
+        "pipeline_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "verbatim"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "open",
+            "merged",
+            "closed"
+          ],
+          "x-export-class": "verbatim"
+        },
+        "merged_sha": {
+          "$ref": "../common.json#/$defs/object_id",
+          "x-export-class": "verbatim"
+        },
+        "head_sha": {
+          "$ref": "../common.json#/$defs/object_id",
+          "x-export-class": "verbatim"
+        },
+        "ci": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "minLength": 1,
+              "x-export-class": "verbatim"
+            },
+            "failing_checks": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "x-export-class": "text"
+              },
+              "x-export-class": "text"
+            }
+          },
+          "required": [
+            "state",
+            "failing_checks"
+          ],
+          "additionalProperties": false,
+          "x-export-class": "verbatim"
+        },
+        "mergeable": {
+          "type": "boolean",
+          "x-export-class": "verbatim"
+        }
+      },
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "external_id": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "verbatim"
+    },
+    "reconciled": {
+      "type": "boolean",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "effect_key",
+    "kind",
+    "outcome",
+    "observed",
+    "reconciled"
+  ],
+  "additionalProperties": false
+}

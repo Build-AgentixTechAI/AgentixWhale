@@ -1,0 +1,634 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Events",
+  "description": "host → orchestrator: a batch for one stream, in seq order, at most 200 (05 §3) (03 Part C §1.2)",
+  "x-direction": "host_to_orchestrator",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "events",
+      "x-export-class": "verbatim"
+    },
+    "v": {
+      "$ref": "../common.json#/$defs/version",
+      "x-export-class": "verbatim"
+    },
+    "stream": {
+      "$ref": "../common.json#/$defs/stream",
+      "x-export-class": "verbatim"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1,
+            "x-export-class": "verbatim"
+          },
+          "kind": {
+            "$ref": "../common.json#/$defs/event_kind",
+            "x-export-class": "verbatim"
+          },
+          "at_mono": {
+            "type": "integer",
+            "minimum": 0,
+            "x-export-class": "verbatim"
+          },
+          "fence": {
+            "$ref": "../common.json#/$defs/fence",
+            "x-export-class": "verbatim"
+          },
+          "data": {
+            "type": "object",
+            "x-dispatch": "kind",
+            "x-export-class": "verbatim"
+          }
+        },
+        "required": [
+          "seq",
+          "kind",
+          "at_mono",
+          "data"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "worktree.prepared"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/worktree_prepared.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "worktree.checkout_ready"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/worktree_checkout_ready.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "worktree.removed"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/worktree_removed.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "step.started"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/step_started.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "step.permission_requested"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/step_permission_requested.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "step.finished"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/step_finished.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "agent.started"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/agent_started.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "agent.finished"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/agent_finished.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "provider.call"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/provider_call.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "check.result"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/check_result.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "effect.result"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/effect_result.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "process.survivors"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/process_survivors.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "service.state"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/service_state.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "preview.state"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/preview_state.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "knowledge.progress"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/knowledge_progress.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "knowledge.built"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/knowledge_built.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "knowledge.failed"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/knowledge_failed.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "project.synced"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/project_synced.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "artifact.published"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/artifact_published.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "machine.readiness"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/machine_readiness.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "machine.snapshot"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/machine_snapshot.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "workspace.state"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/workspace_state.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "host.update_state"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/host_update_state.json"
+                }
+              }
+            }
+          }
+        ],
+        "x-export-class": "verbatim"
+      },
+      "minItems": 1,
+      "maxItems": 200,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "type",
+    "v",
+    "stream",
+    "events"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "events": {
+            "contains": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "worktree.prepared",
+                    "worktree.checkout_ready",
+                    "worktree.removed",
+                    "step.started",
+                    "step.permission_requested",
+                    "step.finished",
+                    "agent.started",
+                    "agent.finished",
+                    "provider.call",
+                    "check.result",
+                    "effect.result",
+                    "process.survivors",
+                    "service.state",
+                    "preview.state"
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "stream": {
+            "pattern": "^execution:"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "events": {
+            "contains": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "knowledge.progress",
+                    "knowledge.built",
+                    "knowledge.failed",
+                    "project.synced"
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "stream": {
+            "pattern": "^project:"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "events": {
+            "contains": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "machine.readiness",
+                    "machine.snapshot",
+                    "workspace.state",
+                    "host.update_state"
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "stream": {
+            "const": "machine"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stream": {
+            "pattern": "^execution:"
+          }
+        },
+        "required": [
+          "stream"
+        ]
+      },
+      "then": {
+        "properties": {
+          "events": {
+            "items": {
+              "required": [
+                "fence"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorktreeRemove",
+  "description": "Command worktree.remove: Answered by worktree.removed (03 Part C §1.4)",
+  "x-scope": "execution",
+  "x-fence": "required",
+  "x-ordinal": true,
+  "type": "object",
+  "properties": {
+    "worktree_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "worktree_id"
+  ],
+  "additionalProperties": false
+}

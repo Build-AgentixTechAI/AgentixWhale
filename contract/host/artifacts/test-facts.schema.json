@@ -1,0 +1,494 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TestFacts",
+  "description": "buildx.test-facts/1 1.0 (03 Part B §7.16.2)",
+  "$defs": {
+    "matcher": {
+      "type": "string",
+      "enum": [
+        "equal_exact",
+        "relation",
+        "not_null",
+        "truthy",
+        "no_op"
+      ]
+    },
+    "assertion": {
+      "type": "object",
+      "properties": {
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "x-export-class": "verbatim"
+        },
+        "matcher": {
+          "$ref": "#/$defs/matcher",
+          "x-export-class": "verbatim"
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4,
+          "x-export-class": "verbatim"
+        },
+        "source_call": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "verbatim"
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "literal",
+              "identifier",
+              "call",
+              "member",
+              "collection",
+              "other"
+            ],
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        },
+        "constant": {
+          "type": "boolean",
+          "x-export-class": "verbatim"
+        },
+        "self_compare": {
+          "type": "boolean",
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "line",
+        "matcher",
+        "rank",
+        "source_call",
+        "args",
+        "constant",
+        "self_compare"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "test": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "verbatim"
+        },
+        "markers": {
+          "type": "object",
+          "properties": {
+            "skip": {
+              "type": "boolean",
+              "x-export-class": "verbatim"
+            },
+            "only": {
+              "type": "boolean",
+              "x-export-class": "verbatim"
+            },
+            "xfail": {
+              "type": "boolean",
+              "x-export-class": "verbatim"
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-export-class": "text"
+            }
+          },
+          "required": [
+            "skip",
+            "only",
+            "xfail",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "x-export-class": "verbatim"
+        },
+        "body_sha256": {
+          "$ref": "../schemas/common.json#/$defs/sha256",
+          "x-export-class": "verbatim"
+        },
+        "wrapped_in_broad_try": {
+          "type": "boolean",
+          "x-export-class": "verbatim"
+        },
+        "assertions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assertion",
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "name",
+        "markers",
+        "body_sha256",
+        "wrapped_in_broad_try",
+        "assertions"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "ast_side": {
+      "type": "object",
+      "properties": {
+        "blob": {
+          "$ref": "../schemas/common.json#/$defs/object_id",
+          "x-export-class": "verbatim"
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/test",
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "blob",
+        "tests"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "line_count_side": {
+      "type": "object",
+      "properties": {
+        "blob": {
+          "$ref": "../schemas/common.json#/$defs/object_id",
+          "x-export-class": "verbatim"
+        },
+        "assertion_lines": {
+          "type": "integer",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "blob",
+        "assertion_lines"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "side": {
+      "description": "null when the file does not exist on that side",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/ast_side"
+        },
+        {
+          "$ref": "#/$defs/line_count_side"
+        }
+      ]
+    },
+    "matcher_table": {
+      "type": "object",
+      "description": "The shape of test-facts.matchers.json (03 Part B §7.16.2)",
+      "properties": {
+        "schema": {
+          "const": "buildx.test-facts.matchers/1",
+          "x-export-class": "verbatim"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "text"
+        },
+        "ranks": {
+          "type": "object",
+          "properties": {
+            "equal_exact": {
+              "const": 4,
+              "x-export-class": "verbatim"
+            },
+            "relation": {
+              "const": 3,
+              "x-export-class": "verbatim"
+            },
+            "not_null": {
+              "const": 2,
+              "x-export-class": "verbatim"
+            },
+            "truthy": {
+              "const": 1,
+              "x-export-class": "verbatim"
+            },
+            "no_op": {
+              "const": 0,
+              "x-export-class": "verbatim"
+            }
+          },
+          "required": [
+            "equal_exact",
+            "relation",
+            "not_null",
+            "truthy",
+            "no_op"
+          ],
+          "additionalProperties": false,
+          "x-export-class": "verbatim"
+        },
+        "languages": {
+          "type": "object",
+          "properties": {
+            "python": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "call": {
+                    "type": "string",
+                    "minLength": 1,
+                    "x-export-class": "verbatim"
+                  },
+                  "matcher": {
+                    "$ref": "#/$defs/matcher",
+                    "x-export-class": "verbatim"
+                  }
+                },
+                "required": [
+                  "call",
+                  "matcher"
+                ],
+                "additionalProperties": false,
+                "x-export-class": "verbatim"
+              },
+              "minItems": 1,
+              "x-export-class": "verbatim"
+            },
+            "typescript": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "call": {
+                    "type": "string",
+                    "minLength": 1,
+                    "x-export-class": "verbatim"
+                  },
+                  "matcher": {
+                    "$ref": "#/$defs/matcher",
+                    "x-export-class": "verbatim"
+                  }
+                },
+                "required": [
+                  "call",
+                  "matcher"
+                ],
+                "additionalProperties": false,
+                "x-export-class": "verbatim"
+              },
+              "minItems": 1,
+              "x-export-class": "verbatim"
+            },
+            "javascript": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "call": {
+                    "type": "string",
+                    "minLength": 1,
+                    "x-export-class": "verbatim"
+                  },
+                  "matcher": {
+                    "$ref": "#/$defs/matcher",
+                    "x-export-class": "verbatim"
+                  }
+                },
+                "required": [
+                  "call",
+                  "matcher"
+                ],
+                "additionalProperties": false,
+                "x-export-class": "verbatim"
+              },
+              "minItems": 1,
+              "x-export-class": "verbatim"
+            },
+            "java": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "call": {
+                    "type": "string",
+                    "minLength": 1,
+                    "x-export-class": "verbatim"
+                  },
+                  "matcher": {
+                    "$ref": "#/$defs/matcher",
+                    "x-export-class": "verbatim"
+                  }
+                },
+                "required": [
+                  "call",
+                  "matcher"
+                ],
+                "additionalProperties": false,
+                "x-export-class": "verbatim"
+              },
+              "minItems": 1,
+              "x-export-class": "verbatim"
+            },
+            "csharp": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "call": {
+                    "type": "string",
+                    "minLength": 1,
+                    "x-export-class": "verbatim"
+                  },
+                  "matcher": {
+                    "$ref": "#/$defs/matcher",
+                    "x-export-class": "verbatim"
+                  }
+                },
+                "required": [
+                  "call",
+                  "matcher"
+                ],
+                "additionalProperties": false,
+                "x-export-class": "verbatim"
+              },
+              "minItems": 1,
+              "x-export-class": "verbatim"
+            },
+            "go": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "call": {
+                    "type": "string",
+                    "minLength": 1,
+                    "x-export-class": "verbatim"
+                  },
+                  "matcher": {
+                    "$ref": "#/$defs/matcher",
+                    "x-export-class": "verbatim"
+                  }
+                },
+                "required": [
+                  "call",
+                  "matcher"
+                ],
+                "additionalProperties": false,
+                "x-export-class": "verbatim"
+              },
+              "minItems": 1,
+              "x-export-class": "verbatim"
+            }
+          },
+          "required": [
+            "python",
+            "typescript",
+            "javascript",
+            "java",
+            "csharp",
+            "go"
+          ],
+          "additionalProperties": false,
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "schema",
+        "description",
+        "ranks",
+        "languages"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "buildx.test-facts/1",
+      "x-export-class": "verbatim"
+    },
+    "base_commit": {
+      "$ref": "../schemas/common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "head_commit": {
+      "$ref": "../schemas/common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "path"
+          },
+          "language": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "verbatim"
+          },
+          "framework": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "verbatim"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "ast",
+              "line_count"
+            ],
+            "x-export-class": "verbatim"
+          },
+          "base": {
+            "$ref": "#/$defs/side",
+            "x-export-class": "verbatim"
+          },
+          "head": {
+            "$ref": "#/$defs/side",
+            "x-export-class": "verbatim"
+          }
+        },
+        "required": [
+          "path",
+          "language",
+          "method",
+          "base",
+          "head"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "schema",
+    "base_commit",
+    "head_commit",
+    "files"
+  ],
+  "additionalProperties": false
+}

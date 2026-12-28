@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StepResume",
+  "description": "Command step.resume: Always a new fence, attempt + 1 (05 §7 rule 1); answered by step.started {resumed: true} (03 Part C §1.4)",
+  "x-scope": "execution",
+  "x-fence": "required",
+  "x-ordinal": true,
+  "type": "object",
+  "properties": {
+    "from_attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "x-export-class": "verbatim"
+    },
+    "resume_session_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "guidance": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "text"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "question_id": {
+            "$ref": "../common.json#/$defs/id",
+            "x-export-class": "verbatim"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "text"
+          }
+        },
+        "required": [
+          "question_id",
+          "text"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "deadline_s": {
+      "type": "integer",
+      "minimum": 1,
+      "x-export-class": "verbatim"
+    },
+    "policy": {
+      "$ref": "../common.json#/$defs/digest_ref",
+      "x-export-class": "verbatim"
+    },
+    "provider": {
+      "$ref": "../common.json#/$defs/provider",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "from_attempt",
+    "resume_session_id",
+    "deadline_s",
+    "policy",
+    "provider"
+  ],
+  "additionalProperties": false
+}

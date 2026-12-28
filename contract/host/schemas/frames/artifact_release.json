@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ArtifactRelease",
+  "description": "orchestrator → host: files the backend has acknowledged (05 §10) (03 Part C §1.2)",
+  "x-direction": "orchestrator_to_host",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "artifact.release",
+      "x-export-class": "verbatim"
+    },
+    "v": {
+      "$ref": "../common.json#/$defs/version",
+      "x-export-class": "verbatim"
+    },
+    "sha256": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.json#/$defs/sha256",
+        "x-export-class": "verbatim"
+      },
+      "minItems": 1,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "type",
+    "v",
+    "sha256"
+  ],
+  "additionalProperties": false
+}

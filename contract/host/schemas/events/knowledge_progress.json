@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KnowledgeProgress",
+  "description": "Event knowledge.progress on the project stream; consumer: Orchestrator, relayed (Studio) (03 Part C §1.5)",
+  "x-stream": "project",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "phase": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "verbatim"
+    },
+    "components_done": {
+      "type": "integer",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    },
+    "components_total": {
+      "type": "integer",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "project_id",
+    "phase",
+    "components_done",
+    "components_total"
+  ],
+  "additionalProperties": false
+}

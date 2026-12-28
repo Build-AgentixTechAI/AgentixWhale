@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ScopeFacts",
+  "description": "The scope_facts artifact (02 §9.3)",
+  "type": "object",
+  "properties": {
+    "base_commit": {
+      "$ref": "../schemas/common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "head_commit": {
+      "$ref": "../schemas/common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "merged_commit": {
+      "$ref": "../schemas/common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "merge_base": {
+      "$ref": "../schemas/common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "path"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "A",
+              "D",
+              "M",
+              "T"
+            ],
+            "x-export-class": "verbatim"
+          },
+          "old_mode": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[0-7]{6}$",
+            "x-export-class": "verbatim"
+          },
+          "new_mode": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[0-7]{6}$",
+            "x-export-class": "verbatim"
+          },
+          "old_blob": {
+            "$ref": "../schemas/common.json#/$defs/object_id",
+            "x-export-class": "verbatim"
+          },
+          "new_blob": {
+            "$ref": "../schemas/common.json#/$defs/object_id",
+            "x-export-class": "verbatim"
+          },
+          "added_lines": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "x-export-class": "verbatim"
+          },
+          "removed_lines": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "x-export-class": "verbatim"
+          },
+          "eol_only": {
+            "type": "boolean",
+            "x-export-class": "verbatim"
+          }
+        },
+        "required": [
+          "path",
+          "status",
+          "old_mode",
+          "new_mode",
+          "old_blob",
+          "new_blob",
+          "added_lines",
+          "removed_lines",
+          "eol_only"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "added_text": {
+      "$ref": "../schemas/common.json#/$defs/digest_ref",
+      "x-export-class": "verbatim"
+    },
+    "outside_allowed": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "path"
+      },
+      "x-export-class": "path"
+    },
+    "protected_touched": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "path"
+      },
+      "x-export-class": "path"
+    },
+    "tests_deleted": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "path"
+      },
+      "x-export-class": "path"
+    },
+    "tests_modified": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "path"
+      },
+      "x-export-class": "path"
+    },
+    "test_config_changed": {
+      "type": "boolean",
+      "x-export-class": "verbatim"
+    },
+    "immutable_touched": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "path"
+      },
+      "x-export-class": "path"
+    },
+    "new_symlinks": {
+      "type": "array",
+      "items": {
+        "$ref": "../schemas/common.json#/$defs/symlink",
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "commits": {
+      "type": "array",
+      "items": {
+        "$ref": "../schemas/common.json#/$defs/commit_info",
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "base_commit",
+    "head_commit",
+    "merge_base",
+    "files",
+    "added_text",
+    "outside_allowed",
+    "protected_touched",
+    "tests_deleted",
+    "tests_modified",
+    "test_config_changed",
+    "immutable_touched",
+    "new_symlinks",
+    "commits"
+  ],
+  "additionalProperties": false
+}

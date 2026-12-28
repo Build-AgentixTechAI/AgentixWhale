@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MachineStatusRequest",
+  "description": "Command machine.status_request: Answered by machine.snapshot and a fresh machine.readiness (03 Part C §1.4)",
+  "x-scope": "machine",
+  "x-fence": "none",
+  "x-ordinal": true,
+  "type": "object",
+  "properties": {},
+  "additionalProperties": false
+}

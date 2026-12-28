@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Challenge",
+  "description": "host → orchestrator: the first frame after the caller check (02 §3) (03 Part C §1.2)",
+  "x-direction": "host_to_orchestrator",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "challenge",
+      "x-export-class": "verbatim"
+    },
+    "v": {
+      "$ref": "../common.json#/$defs/version",
+      "x-export-class": "verbatim"
+    },
+    "server_nonce": {
+      "$ref": "../common.json#/$defs/nonce",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "type",
+    "v",
+    "server_nonce"
+  ],
+  "additionalProperties": false
+}

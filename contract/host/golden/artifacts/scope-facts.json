@@ -1,0 +1,41 @@
+{
+  "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "head_commit": "dddddddddddddddddddddddddddddddddddddddd",
+  "merge_base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "files": [
+    {
+      "path": "src/shelf/list.ts",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644",
+      "old_blob": "5555555555555555555555555555555555555555",
+      "new_blob": "6666666666666666666666666666666666666666",
+      "added_lines": 12,
+      "removed_lines": 3,
+      "eol_only": false
+    }
+  ],
+  "added_text": {
+    "sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+  },
+  "outside_allowed": [],
+  "protected_touched": [],
+  "tests_deleted": [],
+  "tests_modified": [],
+  "test_config_changed": false,
+  "immutable_touched": [],
+  "new_symlinks": [],
+  "commits": [
+    {
+      "sha": "dddddddddddddddddddddddddddddddddddddddd",
+      "author": "BuildX Agent <agent+m_7q2k@buildx.invalid>",
+      "committer": "BuildX Agent <agent+m_7q2k@buildx.invalid>",
+      "trailers": [
+        {
+          "key": "BuildX-Step",
+          "value": "build.task.7"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "type": "events",
+  "v": "1.0",
+  "stream": "execution:00000001-0000-4000-8000-000000000001",
+  "events": [
+    {
+      "seq": 12,
+      "kind": "step.finished",
+      "at_mono": 120000,
+      "fence": {
+        "execution_id": "00000001-0000-4000-8000-000000000001",
+        "segment": 1,
+        "step_id": "build.task.7",
+        "attempt": 2,
+        "lease": 1
+      },
+      "data": {
+        "outcome": "succeeded",
+        "reason_code": "turn_completed",
+        "session_id": "ses_1",
+        "head_commit": "dddddddddddddddddddddddddddddddddddddddd",
+        "head_tree": "cccccccccccccccccccccccccccccccccccccccc",
+        "changed_files": [
+          {
+            "path": "src/shelf/list.ts",
+            "status": "M",
+            "eol_only": false
+          }
+        ],
+        "scope": {
+          "outside_allowed": [],
+          "protected_touched": [],
+          "tests_deleted": [],
+          "tests_modified": [],
+          "test_config_changed": false,
+          "immutable_touched": [],
+          "new_symlinks": [],
+          "commits": [
+            {
+              "sha": "dddddddddddddddddddddddddddddddddddddddd",
+              "author": "BuildX Agent <agent+m_7q2k@buildx.invalid>",
+              "committer": "BuildX Agent <agent+m_7q2k@buildx.invalid>",
+              "trailers": [
+                {
+                  "key": "BuildX-Step",
+                  "value": "build.task.7"
+                }
+              ]
+            }
+          ],
+          "files": [
+            "src/shelf/list.ts"
+          ],
+          "merge_base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "denials": [],
+        "git_tamper": [],
+        "security_findings": [],
+        "time": {
+          "ai_s": 240.0,
+          "commands_s": 60.0,
+          "waiting_s": 0.0,
+          "queue_s": 3.0
+        },
+        "duration_s": 303.0,
+        "sleep_s": 0.0,
+        "resources": {
+          "peak_commit_mb": 1400.0,
+          "cpu_s": 95.0
+        },
+        "artifacts": [
+          {
+            "kind": "step_log",
+            "sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          {
+            "kind": "diff",
+            "sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+          }
+        ],
+        "exit_code": 0,
+        "usage": {
+          "reservation_id": "rs_9",
+          "calls": [
+            {
+              "call_id": "c_1",
+              "model": "primary",
+              "outcome": "settled",
+              "input_tokens": 9000,
+              "output_tokens": 1200,
+              "cached_tokens": 4000
+            }
+          ],
+          "possibly_billed": []
+        }
+      }
+    }
+  ]
+}

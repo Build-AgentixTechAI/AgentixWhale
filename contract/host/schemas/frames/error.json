@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Error",
+  "description": "both: a protocol error; the sender closes the pipe (03 Part C §1.6) (03 Part C §1.2)",
+  "x-direction": "both",
+  "x-core": true,
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "error",
+      "x-export-class": "verbatim"
+    },
+    "v": {
+      "$ref": "../common.json#/$defs/version",
+      "x-export-class": "verbatim"
+    },
+    "code": {
+      "$ref": "../codes.json#/$defs/protocol_error",
+      "x-export-class": "verbatim"
+    },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "verbatim"
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "text"
+    }
+  },
+  "required": [
+    "type",
+    "v",
+    "code",
+    "ref",
+    "message"
+  ],
+  "additionalProperties": false
+}

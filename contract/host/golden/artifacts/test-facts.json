@@ -1,0 +1,82 @@
+{
+  "schema": "buildx.test-facts/1",
+  "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "head_commit": "dddddddddddddddddddddddddddddddddddddddd",
+  "files": [
+    {
+      "path": "tests/test_login.py",
+      "language": "python",
+      "framework": "pytest",
+      "method": "ast",
+      "base": {
+        "blob": "1111111111111111111111111111111111111111",
+        "tests": [
+          {
+            "name": "tests/test_login.py::TestLogin::test_bad_password",
+            "markers": {
+              "skip": false,
+              "only": false,
+              "xfail": false,
+              "reason": null
+            },
+            "body_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "wrapped_in_broad_try": false,
+            "assertions": [
+              {
+                "line": 14,
+                "matcher": "equal_exact",
+                "rank": 4,
+                "source_call": "assertEqual",
+                "args": [
+                  "call",
+                  "literal"
+                ],
+                "constant": false,
+                "self_compare": false
+              }
+            ]
+          }
+        ]
+      },
+      "head": {
+        "blob": "2222222222222222222222222222222222222222",
+        "tests": [
+          {
+            "name": "tests/test_login.py::TestLogin::test_bad_password",
+            "markers": {
+              "skip": false,
+              "only": false,
+              "xfail": false,
+              "reason": null
+            },
+            "body_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "wrapped_in_broad_try": false,
+            "assertions": [
+              {
+                "line": 14,
+                "matcher": "truthy",
+                "rank": 1,
+                "source_call": "assertTrue",
+                "args": [
+                  "call"
+                ],
+                "constant": false,
+                "self_compare": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "tests/login.spec.rb",
+      "language": "ruby",
+      "method": "line_count",
+      "base": {
+        "blob": "3333333333333333333333333333333333333333",
+        "assertion_lines": 6
+      },
+      "head": null
+    }
+  ]
+}

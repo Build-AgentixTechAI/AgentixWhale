@@ -1,0 +1,693 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Command",
+  "description": "orchestrator → host: one command; scope routes it, ordinal orders it (03 Part C §1.4, §1.7) (03 Part C §1.2)",
+  "x-direction": "orchestrator_to_host",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "command",
+      "x-export-class": "verbatim"
+    },
+    "v": {
+      "$ref": "../common.json#/$defs/version",
+      "x-export-class": "verbatim"
+    },
+    "command_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "kind": {
+      "$ref": "../common.json#/$defs/command_kind",
+      "x-export-class": "verbatim"
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(machine|execution:[0-9a-f-]{36})$",
+      "x-export-class": "verbatim"
+    },
+    "ordinal": {
+      "type": "integer",
+      "minimum": 1,
+      "x-export-class": "verbatim"
+    },
+    "fence": {
+      "$ref": "../common.json#/$defs/fence",
+      "x-export-class": "verbatim"
+    },
+    "issued_by": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "issued_at": {
+      "$ref": "../common.json#/$defs/timestamp",
+      "x-export-class": "verbatim"
+    },
+    "payload": {
+      "type": "object",
+      "x-dispatch": "kind",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "type",
+    "v",
+    "command_id",
+    "kind",
+    "scope",
+    "issued_by",
+    "issued_at",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "worktree.prepare"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/worktree_prepare.json"
+          },
+          "scope": {
+            "pattern": "^execution:"
+          }
+        },
+        "required": [
+          "fence",
+          "ordinal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "worktree.clean_checkout"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/worktree_clean_checkout.json"
+          },
+          "scope": {
+            "pattern": "^execution:"
+          }
+        },
+        "required": [
+          "fence",
+          "ordinal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "worktree.remove"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/worktree_remove.json"
+          },
+          "scope": {
+            "pattern": "^execution:"
+          }
+        },
+        "required": [
+          "fence",
+          "ordinal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "step.start"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/step_start.json"
+          },
+          "scope": {
+            "pattern": "^execution:"
+          }
+        },
+        "required": [
+          "fence",
+          "ordinal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "step.cancel"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/step_cancel.json"
+          },
+          "scope": {
+            "pattern": "^execution:"
+          }
+        },
+        "required": [
+          "fence",
+          "ordinal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "step.steer"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/step_steer.json"
+          },
+          "scope": {
+            "pattern": "^execution:"
+          }
+        },
+        "required": [
+          "fence",
+          "ordinal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "step.resume"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/step_resume.json"
+          },
+          "scope": {
+            "pattern": "^execution:"
+          }
+        },
+        "required": [
+          "fence",
+          "ordinal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "check.run"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/check_run.json"
+          },
+          "scope": {
+            "pattern": "^execution:"
+          }
+        },
+        "required": [
+          "fence",
+          "ordinal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "effect.perform"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/effect_perform.json"
+          },
+          "scope": {
+            "pattern": "^execution:"
+          }
+        },
+        "required": [
+          "fence",
+          "ordinal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "effect.reconcile"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/effect_reconcile.json"
+          },
+          "scope": {
+            "pattern": "^execution:"
+          }
+        },
+        "required": [
+          "fence",
+          "ordinal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "service.start"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/service_start.json"
+          },
+          "scope": {
+            "pattern": "^execution:"
+          }
+        },
+        "required": [
+          "fence",
+          "ordinal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "service.stop"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/service_stop.json"
+          },
+          "scope": {
+            "pattern": "^execution:"
+          }
+        },
+        "required": [
+          "fence",
+          "ordinal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "knowledge.build"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/knowledge_build.json"
+          },
+          "scope": {
+            "const": "machine"
+          }
+        },
+        "required": [
+          "fence",
+          "ordinal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "project.sync"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/project_sync.json"
+          },
+          "scope": {
+            "const": "machine"
+          }
+        },
+        "required": [
+          "ordinal"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "fence"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "preview.open"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/preview_open.json"
+          },
+          "scope": {
+            "pattern": "^execution:"
+          }
+        },
+        "required": [
+          "fence",
+          "ordinal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "preview.close"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/preview_close.json"
+          },
+          "scope": {
+            "pattern": "^execution:"
+          }
+        },
+        "required": [
+          "fence",
+          "ordinal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "workspace.add"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/workspace_add.json"
+          },
+          "scope": {
+            "const": "machine"
+          }
+        },
+        "required": [
+          "ordinal"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "fence"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "workspace.remove"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/workspace_remove.json"
+          },
+          "scope": {
+            "const": "machine"
+          }
+        },
+        "required": [
+          "ordinal"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "fence"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "machine.status_request"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/machine_status_request.json"
+          },
+          "scope": {
+            "const": "machine"
+          }
+        },
+        "required": [
+          "ordinal"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "fence"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "machine.disconnect"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/machine_disconnect.json"
+          },
+          "scope": {
+            "const": "machine"
+          }
+        },
+        "required": [
+          "ordinal"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "fence"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "host.update"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/host_update.json"
+          },
+          "scope": {
+            "const": "machine"
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "fence"
+              ]
+            },
+            {
+              "required": [
+                "ordinal"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "command.tombstone"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/command_tombstone.json"
+          }
+        },
+        "required": [
+          "ordinal"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "fence"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

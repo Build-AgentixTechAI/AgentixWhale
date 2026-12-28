@@ -1,0 +1,1073 @@
+{
+  "schema": "buildx.test-facts.matchers/1",
+  "description": "Assertion calls per language and the canonical matcher each maps to (03 Part B §7.16.2). In Python, `assert <op>` is an assert statement whose top-level comparison is <op>, and `assert` alone is a bare truthiness assert. Any assertion with constant or self_compare true is no_op, whatever its call.",
+  "ranks": {
+    "equal_exact": 4,
+    "relation": 3,
+    "not_null": 2,
+    "truthy": 1,
+    "no_op": 0
+  },
+  "languages": {
+    "python": [
+      {
+        "call": "assertEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assertEquals",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assertListEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assertDictEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assertTupleEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assertSetEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assertSequenceEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assertMultiLineEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assertCountEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assertAlmostEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assertIsNone",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assert ==",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assert is None",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assertIn",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertNotIn",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertIsInstance",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertNotIsInstance",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertGreater",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertGreaterEqual",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertLess",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertLessEqual",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertRegex",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertNotRegex",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertRaises",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertRaisesRegex",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertWarns",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertNotEqual",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertNotAlmostEqual",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertIs",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertIsNot",
+        "matcher": "relation"
+      },
+      {
+        "call": "pytest.raises",
+        "matcher": "relation"
+      },
+      {
+        "call": "pytest.warns",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert in",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert not in",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert <",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert <=",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert >",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert >=",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert !=",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert isinstance",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertIsNotNone",
+        "matcher": "not_null"
+      },
+      {
+        "call": "assert is not None",
+        "matcher": "not_null"
+      },
+      {
+        "call": "assertTrue",
+        "matcher": "truthy"
+      },
+      {
+        "call": "assertFalse",
+        "matcher": "truthy"
+      },
+      {
+        "call": "assert",
+        "matcher": "truthy"
+      }
+    ],
+    "typescript": [
+      {
+        "call": "toEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toStrictEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toBe",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toBeNull",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toBeUndefined",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toBeNaN",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toBeCloseTo",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toHaveText",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toHaveValue",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toHaveCount",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toHaveURL",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toHaveTitle",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assert.equal",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assert.strictEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assert.deepEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assert.deepStrictEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toContain",
+        "matcher": "relation"
+      },
+      {
+        "call": "toContainEqual",
+        "matcher": "relation"
+      },
+      {
+        "call": "toContainText",
+        "matcher": "relation"
+      },
+      {
+        "call": "toMatch",
+        "matcher": "relation"
+      },
+      {
+        "call": "toMatchObject",
+        "matcher": "relation"
+      },
+      {
+        "call": "toThrow",
+        "matcher": "relation"
+      },
+      {
+        "call": "toThrowError",
+        "matcher": "relation"
+      },
+      {
+        "call": "toHaveLength",
+        "matcher": "relation"
+      },
+      {
+        "call": "toHaveProperty",
+        "matcher": "relation"
+      },
+      {
+        "call": "toBeGreaterThan",
+        "matcher": "relation"
+      },
+      {
+        "call": "toBeGreaterThanOrEqual",
+        "matcher": "relation"
+      },
+      {
+        "call": "toBeLessThan",
+        "matcher": "relation"
+      },
+      {
+        "call": "toBeLessThanOrEqual",
+        "matcher": "relation"
+      },
+      {
+        "call": "toBeInstanceOf",
+        "matcher": "relation"
+      },
+      {
+        "call": "toHaveBeenCalledWith",
+        "matcher": "relation"
+      },
+      {
+        "call": "toHaveBeenCalledTimes",
+        "matcher": "relation"
+      },
+      {
+        "call": "toHaveClass",
+        "matcher": "relation"
+      },
+      {
+        "call": "toHaveAttribute",
+        "matcher": "relation"
+      },
+      {
+        "call": "not.toEqual",
+        "matcher": "relation"
+      },
+      {
+        "call": "not.toBe",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.throws",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.rejects",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.match",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.notEqual",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.notStrictEqual",
+        "matcher": "relation"
+      },
+      {
+        "call": "toBeDefined",
+        "matcher": "not_null"
+      },
+      {
+        "call": "not.toBeNull",
+        "matcher": "not_null"
+      },
+      {
+        "call": "not.toBeUndefined",
+        "matcher": "not_null"
+      },
+      {
+        "call": "toBeVisible",
+        "matcher": "not_null"
+      },
+      {
+        "call": "toBeAttached",
+        "matcher": "not_null"
+      },
+      {
+        "call": "toHaveBeenCalled",
+        "matcher": "not_null"
+      },
+      {
+        "call": "toBeTruthy",
+        "matcher": "truthy"
+      },
+      {
+        "call": "toBeFalsy",
+        "matcher": "truthy"
+      },
+      {
+        "call": "toBeChecked",
+        "matcher": "truthy"
+      },
+      {
+        "call": "toBeEnabled",
+        "matcher": "truthy"
+      },
+      {
+        "call": "toBeDisabled",
+        "matcher": "truthy"
+      },
+      {
+        "call": "assert",
+        "matcher": "truthy"
+      },
+      {
+        "call": "assert.ok",
+        "matcher": "truthy"
+      }
+    ],
+    "javascript": [
+      {
+        "call": "toEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toStrictEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toBe",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toBeNull",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toBeUndefined",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toBeNaN",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toBeCloseTo",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toHaveText",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toHaveValue",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toHaveCount",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toHaveURL",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toHaveTitle",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assert.equal",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assert.strictEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assert.deepEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assert.deepStrictEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "toContain",
+        "matcher": "relation"
+      },
+      {
+        "call": "toContainEqual",
+        "matcher": "relation"
+      },
+      {
+        "call": "toContainText",
+        "matcher": "relation"
+      },
+      {
+        "call": "toMatch",
+        "matcher": "relation"
+      },
+      {
+        "call": "toMatchObject",
+        "matcher": "relation"
+      },
+      {
+        "call": "toThrow",
+        "matcher": "relation"
+      },
+      {
+        "call": "toThrowError",
+        "matcher": "relation"
+      },
+      {
+        "call": "toHaveLength",
+        "matcher": "relation"
+      },
+      {
+        "call": "toHaveProperty",
+        "matcher": "relation"
+      },
+      {
+        "call": "toBeGreaterThan",
+        "matcher": "relation"
+      },
+      {
+        "call": "toBeGreaterThanOrEqual",
+        "matcher": "relation"
+      },
+      {
+        "call": "toBeLessThan",
+        "matcher": "relation"
+      },
+      {
+        "call": "toBeLessThanOrEqual",
+        "matcher": "relation"
+      },
+      {
+        "call": "toBeInstanceOf",
+        "matcher": "relation"
+      },
+      {
+        "call": "toHaveBeenCalledWith",
+        "matcher": "relation"
+      },
+      {
+        "call": "toHaveBeenCalledTimes",
+        "matcher": "relation"
+      },
+      {
+        "call": "toHaveClass",
+        "matcher": "relation"
+      },
+      {
+        "call": "toHaveAttribute",
+        "matcher": "relation"
+      },
+      {
+        "call": "not.toEqual",
+        "matcher": "relation"
+      },
+      {
+        "call": "not.toBe",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.throws",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.rejects",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.match",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.notEqual",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.notStrictEqual",
+        "matcher": "relation"
+      },
+      {
+        "call": "toBeDefined",
+        "matcher": "not_null"
+      },
+      {
+        "call": "not.toBeNull",
+        "matcher": "not_null"
+      },
+      {
+        "call": "not.toBeUndefined",
+        "matcher": "not_null"
+      },
+      {
+        "call": "toBeVisible",
+        "matcher": "not_null"
+      },
+      {
+        "call": "toBeAttached",
+        "matcher": "not_null"
+      },
+      {
+        "call": "toHaveBeenCalled",
+        "matcher": "not_null"
+      },
+      {
+        "call": "toBeTruthy",
+        "matcher": "truthy"
+      },
+      {
+        "call": "toBeFalsy",
+        "matcher": "truthy"
+      },
+      {
+        "call": "toBeChecked",
+        "matcher": "truthy"
+      },
+      {
+        "call": "toBeEnabled",
+        "matcher": "truthy"
+      },
+      {
+        "call": "toBeDisabled",
+        "matcher": "truthy"
+      },
+      {
+        "call": "assert",
+        "matcher": "truthy"
+      },
+      {
+        "call": "assert.ok",
+        "matcher": "truthy"
+      }
+    ],
+    "java": [
+      {
+        "call": "assertEquals",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assertArrayEquals",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assertIterableEquals",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assertSame",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assertNull",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "isEqualTo",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "containsExactly",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "isNull",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assertThrows",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertThrowsExactly",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertNotEquals",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertNotSame",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertInstanceOf",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertThat",
+        "matcher": "relation"
+      },
+      {
+        "call": "contains",
+        "matcher": "relation"
+      },
+      {
+        "call": "hasSize",
+        "matcher": "relation"
+      },
+      {
+        "call": "isInstanceOf",
+        "matcher": "relation"
+      },
+      {
+        "call": "isGreaterThan",
+        "matcher": "relation"
+      },
+      {
+        "call": "isLessThan",
+        "matcher": "relation"
+      },
+      {
+        "call": "startsWith",
+        "matcher": "relation"
+      },
+      {
+        "call": "matches",
+        "matcher": "relation"
+      },
+      {
+        "call": "isNotEqualTo",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertThatThrownBy",
+        "matcher": "relation"
+      },
+      {
+        "call": "assertNotNull",
+        "matcher": "not_null"
+      },
+      {
+        "call": "isNotNull",
+        "matcher": "not_null"
+      },
+      {
+        "call": "assertTrue",
+        "matcher": "truthy"
+      },
+      {
+        "call": "assertFalse",
+        "matcher": "truthy"
+      },
+      {
+        "call": "isTrue",
+        "matcher": "truthy"
+      },
+      {
+        "call": "isFalse",
+        "matcher": "truthy"
+      }
+    ],
+    "csharp": [
+      {
+        "call": "Assert.Equal",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "Assert.AreEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "Assert.StrictEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "Assert.Same",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "Assert.AreSame",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "Assert.Null",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "Assert.IsNull",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "CollectionAssert.AreEqual",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "Should().Be",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "Should().BeEquivalentTo",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "Assert.Contains",
+        "matcher": "relation"
+      },
+      {
+        "call": "Assert.DoesNotContain",
+        "matcher": "relation"
+      },
+      {
+        "call": "Assert.Throws",
+        "matcher": "relation"
+      },
+      {
+        "call": "Assert.ThrowsAsync",
+        "matcher": "relation"
+      },
+      {
+        "call": "Assert.ThrowsException",
+        "matcher": "relation"
+      },
+      {
+        "call": "Assert.IsInstanceOfType",
+        "matcher": "relation"
+      },
+      {
+        "call": "Assert.IsType",
+        "matcher": "relation"
+      },
+      {
+        "call": "Assert.InRange",
+        "matcher": "relation"
+      },
+      {
+        "call": "Assert.Matches",
+        "matcher": "relation"
+      },
+      {
+        "call": "Assert.NotEqual",
+        "matcher": "relation"
+      },
+      {
+        "call": "Assert.AreNotEqual",
+        "matcher": "relation"
+      },
+      {
+        "call": "Assert.Single",
+        "matcher": "relation"
+      },
+      {
+        "call": "Assert.Empty",
+        "matcher": "relation"
+      },
+      {
+        "call": "Assert.NotEmpty",
+        "matcher": "relation"
+      },
+      {
+        "call": "Assert.That",
+        "matcher": "relation"
+      },
+      {
+        "call": "StringAssert.Contains",
+        "matcher": "relation"
+      },
+      {
+        "call": "Should().Contain",
+        "matcher": "relation"
+      },
+      {
+        "call": "Should().Throw",
+        "matcher": "relation"
+      },
+      {
+        "call": "Should().HaveCount",
+        "matcher": "relation"
+      },
+      {
+        "call": "Assert.NotNull",
+        "matcher": "not_null"
+      },
+      {
+        "call": "Assert.IsNotNull",
+        "matcher": "not_null"
+      },
+      {
+        "call": "Should().NotBeNull",
+        "matcher": "not_null"
+      },
+      {
+        "call": "Assert.True",
+        "matcher": "truthy"
+      },
+      {
+        "call": "Assert.False",
+        "matcher": "truthy"
+      },
+      {
+        "call": "Assert.IsTrue",
+        "matcher": "truthy"
+      },
+      {
+        "call": "Assert.IsFalse",
+        "matcher": "truthy"
+      },
+      {
+        "call": "Should().BeTrue",
+        "matcher": "truthy"
+      },
+      {
+        "call": "Should().BeFalse",
+        "matcher": "truthy"
+      }
+    ],
+    "go": [
+      {
+        "call": "assert.Equal",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "require.Equal",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assert.EqualValues",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "require.EqualValues",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assert.Exactly",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "require.Exactly",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assert.Nil",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "require.Nil",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assert.NoError",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "require.NoError",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assert.JSONEq",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "require.JSONEq",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assert.Same",
+        "matcher": "equal_exact"
+      },
+      {
+        "call": "assert.Contains",
+        "matcher": "relation"
+      },
+      {
+        "call": "require.Contains",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.Error",
+        "matcher": "relation"
+      },
+      {
+        "call": "require.Error",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.ErrorIs",
+        "matcher": "relation"
+      },
+      {
+        "call": "require.ErrorIs",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.ErrorContains",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.Len",
+        "matcher": "relation"
+      },
+      {
+        "call": "require.Len",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.Greater",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.Less",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.Regexp",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.IsType",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.Panics",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.NotEqual",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.ElementsMatch",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.Subset",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.Empty",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.NotEmpty",
+        "matcher": "relation"
+      },
+      {
+        "call": "assert.NotNil",
+        "matcher": "not_null"
+      },
+      {
+        "call": "require.NotNil",
+        "matcher": "not_null"
+      },
+      {
+        "call": "assert.True",
+        "matcher": "truthy"
+      },
+      {
+        "call": "require.True",
+        "matcher": "truthy"
+      },
+      {
+        "call": "assert.False",
+        "matcher": "truthy"
+      },
+      {
+        "call": "require.False",
+        "matcher": "truthy"
+      },
+      {
+        "call": "t.Error",
+        "matcher": "truthy"
+      },
+      {
+        "call": "t.Errorf",
+        "matcher": "truthy"
+      },
+      {
+        "call": "t.Fatal",
+        "matcher": "truthy"
+      },
+      {
+        "call": "t.Fatalf",
+        "matcher": "truthy"
+      }
+    ]
+  }
+}

@@ -1,0 +1,429 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CheckRun",
+  "description": "Command check.run: Answered by check.result (02 §9; 03 Part B §7.16; 03 Part C §1.13) (03 Part C §1.4)",
+  "x-scope": "execution",
+  "x-fence": "required",
+  "x-ordinal": true,
+  "type": "object",
+  "properties": {
+    "check_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "kind": {
+      "$ref": "../common.json#/$defs/check_kind",
+      "x-export-class": "verbatim"
+    },
+    "spec_digest": {
+      "$ref": "../common.json#/$defs/sha256",
+      "x-export-class": "verbatim"
+    },
+    "worktree_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "argv": {
+      "$ref": "../common.json#/$defs/argv",
+      "x-export-class": "text"
+    },
+    "cwd": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "path"
+    },
+    "env": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 0,
+        "x-export-class": "text"
+      },
+      "x-export-class": "text"
+    },
+    "deadline_s": {
+      "type": "integer",
+      "minimum": 1,
+      "x-export-class": "verbatim"
+    },
+    "report": {
+      "$ref": "../common.json#/$defs/report_format",
+      "x-export-class": "verbatim"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "path"
+      },
+      "x-export-class": "path"
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.json#/$defs/id",
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "base_commit": {
+      "$ref": "../common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "head_commit": {
+      "$ref": "../common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "merged_commit": {
+      "$ref": "../common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "verbatim"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "seed",
+              "readback",
+              "up",
+              "down"
+            ],
+            "x-export-class": "verbatim"
+          },
+          "argv": {
+            "$ref": "../common.json#/$defs/argv",
+            "x-export-class": "text"
+          }
+        },
+        "required": [
+          "name",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "minItems": 1,
+      "x-export-class": "verbatim"
+    },
+    "invariants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "../common.json#/$defs/id",
+            "x-export-class": "verbatim"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "row_count",
+              "constraint_valid",
+              "query"
+            ],
+            "x-export-class": "verbatim"
+          },
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "verbatim"
+          },
+          "sql": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "text"
+          },
+          "expect": {
+            "type": [
+              "integer",
+              "boolean",
+              "string"
+            ],
+            "x-export-class": "verbatim"
+          }
+        },
+        "required": [
+          "id",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "seed": {
+      "type": "object",
+      "properties": {
+        "sha256": {
+          "$ref": "../common.json#/$defs/sha256",
+          "x-export-class": "verbatim"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "x-export-class": "path"
+              },
+              "sha256": {
+                "$ref": "../common.json#/$defs/sha256",
+                "x-export-class": "verbatim"
+              }
+            },
+            "required": [
+              "path",
+              "sha256"
+            ],
+            "additionalProperties": false,
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "sha256",
+        "files"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "snapshot": {
+      "$ref": "../common.json#/$defs/digest_ref",
+      "x-export-class": "verbatim"
+    },
+    "mutation": {
+      "type": "object",
+      "properties": {
+        "patch": {
+          "$ref": "../common.json#/$defs/digest_ref",
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "patch"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "build_argv": {
+      "$ref": "../common.json#/$defs/argv",
+      "x-export-class": "text"
+    },
+    "test_argv": {
+      "$ref": "../common.json#/$defs/argv",
+      "x-export-class": "text"
+    },
+    "frozen": {
+      "type": "object",
+      "properties": {
+        "bundle_digest": {
+          "$ref": "../common.json#/$defs/sha256",
+          "x-export-class": "verbatim"
+        },
+        "checks_commit": {
+          "$ref": "../common.json#/$defs/object_id",
+          "x-export-class": "verbatim"
+        },
+        "restore": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "x-export-class": "path"
+              },
+              "blob": {
+                "$ref": "../common.json#/$defs/object_id",
+                "x-export-class": "verbatim"
+              }
+            },
+            "required": [
+              "path",
+              "blob"
+            ],
+            "additionalProperties": false,
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "bundle_digest",
+        "checks_commit",
+        "restore"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "report_flag": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "text"
+    },
+    "hook_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "event": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "verbatim"
+    },
+    "script_digest": {
+      "$ref": "../common.json#/$defs/sha256",
+      "x-export-class": "verbatim"
+    },
+    "network": {
+      "type": "string",
+      "enum": [
+        "deny",
+        "preapproved"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "allowed_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "path"
+      },
+      "x-export-class": "path"
+    }
+  },
+  "required": [
+    "check_id",
+    "kind",
+    "spec_digest",
+    "worktree_id",
+    "argv",
+    "cwd",
+    "env",
+    "deadline_s",
+    "report",
+    "artifacts"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "scope"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "base_commit",
+          "head_commit"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "test_integrity"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "base_commit",
+          "head_commit"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "migration_roundtrip"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "services",
+          "phases",
+          "invariants"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "seed"
+            ]
+          },
+          {
+            "required": [
+              "snapshot"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "negative_control"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "mutation",
+          "test_argv"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "hook"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "hook_id",
+          "event",
+          "script_digest",
+          "network",
+          "allowed_paths"
+        ]
+      }
+    }
+  ]
+}

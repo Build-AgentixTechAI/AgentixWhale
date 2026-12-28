@@ -1,0 +1,31 @@
+{
+  "type": "command",
+  "v": "1.0",
+  "command_id": "cmd_step_resume",
+  "kind": "step.resume",
+  "scope": "execution:00000001-0000-4000-8000-000000000001",
+  "ordinal": 7,
+  "fence": {
+    "execution_id": "00000001-0000-4000-8000-000000000001",
+    "segment": 1,
+    "step_id": "build.task.7",
+    "attempt": 2,
+    "lease": 1
+  },
+  "issued_by": "orchestrator",
+  "issued_at": "2026-12-29T10:00:00Z",
+  "payload": {
+    "from_attempt": 1,
+    "resume_session_id": "ses_1",
+    "deadline_s": 3600,
+    "policy": {
+      "sha256": "9999999999999999999999999999999999999999999999999999999999999999"
+    },
+    "provider": {
+      "adapter": "buildx-credit",
+      "model": "primary",
+      "reservation_id": "rs_9",
+      "grant": "attempt-grant-value"
+    }
+  }
+}

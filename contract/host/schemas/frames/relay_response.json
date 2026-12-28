@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RelayResponse",
+  "description": "host_to_relay: preview relay frame (03 Part C §1.12) (03 Part C §1.2)",
+  "x-direction": "host_to_relay",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "relay.response",
+      "x-export-class": "verbatim"
+    },
+    "v": {
+      "$ref": "../common.json#/$defs/version",
+      "x-export-class": "verbatim"
+    },
+    "request_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "status": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 599,
+      "x-export-class": "verbatim"
+    },
+    "headers": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.json#/$defs/header",
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "type",
+    "v",
+    "request_id",
+    "status",
+    "headers"
+  ],
+  "additionalProperties": false
+}

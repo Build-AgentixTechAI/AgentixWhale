@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LogLine",
+  "description": "buildx.export/1 1.0: one tracing JSON line of a daemon or attempt log (02 §17)",
+  "type": "object",
+  "properties": {
+    "at": {
+      "$ref": "../schemas/common.json#/$defs/timestamp",
+      "x-export-class": "verbatim"
+    },
+    "level": {
+      "type": "string",
+      "enum": [
+        "trace",
+        "debug",
+        "info",
+        "warn",
+        "error"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "verbatim"
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "text"
+    },
+    "execution_id": {
+      "$ref": "../schemas/common.json#/$defs/uuid",
+      "x-export-class": "verbatim"
+    },
+    "segment": {
+      "type": "integer",
+      "minimum": 1,
+      "x-export-class": "verbatim"
+    },
+    "step_id": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "verbatim"
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "x-export-class": "verbatim"
+    },
+    "agent_id": {
+      "$ref": "../schemas/common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "command_id": {
+      "$ref": "../schemas/common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "at",
+    "level",
+    "target",
+    "message"
+  ],
+  "additionalProperties": false
+}

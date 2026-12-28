@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StepStart",
+  "description": "Command step.start: Answered by step.started, then step.finished (03 Part C §1.4)",
+  "x-scope": "execution",
+  "x-fence": "required",
+  "x-ordinal": true,
+  "type": "object",
+  "properties": {
+    "session": {
+      "type": "object",
+      "properties": {
+        "posture": {
+          "$ref": "../common.json#/$defs/posture",
+          "x-export-class": "verbatim"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "verbatim"
+        },
+        "worktree_id": {
+          "$ref": "../common.json#/$defs/id",
+          "x-export-class": "verbatim"
+        },
+        "mcp_servers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "$ref": "../common.json#/$defs/id",
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "posture",
+        "model",
+        "worktree_id"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "work_package": {
+      "$ref": "../common.json#/$defs/digest_ref",
+      "x-export-class": "verbatim"
+    },
+    "policy": {
+      "$ref": "../common.json#/$defs/digest_ref",
+      "x-export-class": "verbatim"
+    },
+    "deadline_s": {
+      "type": "integer",
+      "minimum": 1,
+      "x-export-class": "verbatim"
+    },
+    "provider": {
+      "$ref": "../common.json#/$defs/provider",
+      "x-export-class": "verbatim"
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sha256": {
+            "$ref": "../common.json#/$defs/sha256",
+            "x-export-class": "verbatim"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "path"
+          }
+        },
+        "required": [
+          "sha256",
+          "name"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "child_key": {
+            "$ref": "../common.json#/$defs/id",
+            "x-export-class": "verbatim"
+          },
+          "task_id": {
+            "$ref": "../common.json#/$defs/id",
+            "x-export-class": "verbatim"
+          },
+          "work_package": {
+            "$ref": "../common.json#/$defs/digest_ref",
+            "x-export-class": "verbatim"
+          },
+          "exact_files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "x-export-class": "path"
+            },
+            "x-export-class": "path"
+          }
+        },
+        "required": [
+          "child_key",
+          "task_id",
+          "work_package",
+          "exact_files"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "session",
+    "work_package",
+    "policy",
+    "deadline_s",
+    "provider"
+  ],
+  "additionalProperties": false
+}

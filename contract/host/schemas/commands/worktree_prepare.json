@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorktreePrepare",
+  "description": "Command worktree.prepare: Answered by worktree.prepared; idempotent by worktree_id (03 Part C §1.4)",
+  "x-scope": "execution",
+  "x-fence": "required",
+  "x-ordinal": true,
+  "type": "object",
+  "properties": {
+    "worktree_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "workspace_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "branch": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "verbatim"
+    },
+    "base_commit": {
+      "$ref": "../common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "expected_head": {
+      "$ref": "../common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "exclude": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "path"
+      },
+      "x-export-class": "path"
+    },
+    "purpose": {
+      "const": "work",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "worktree_id",
+    "workspace_id",
+    "branch",
+    "base_commit",
+    "exclude",
+    "purpose"
+  ],
+  "additionalProperties": false
+}

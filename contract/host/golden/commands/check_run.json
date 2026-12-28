@@ -1,0 +1,77 @@
+{
+  "type": "command",
+  "v": "1.0",
+  "command_id": "cmd_check_run",
+  "kind": "check.run",
+  "scope": "execution:00000001-0000-4000-8000-000000000001",
+  "ordinal": 7,
+  "fence": {
+    "execution_id": "00000001-0000-4000-8000-000000000001",
+    "segment": 1,
+    "step_id": "build.task.7",
+    "attempt": 2,
+    "lease": 1
+  },
+  "issued_by": "orchestrator",
+  "issued_at": "2026-12-29T10:00:00Z",
+  "payload": {
+    "check_id": "chk_mig",
+    "kind": "migration_roundtrip",
+    "spec_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "worktree_id": "wt_v1",
+    "argv": [
+      "npm",
+      "run",
+      "migrate"
+    ],
+    "cwd": ".",
+    "env": {
+      "NODE_ENV": "test"
+    },
+    "deadline_s": 900,
+    "report": "none",
+    "artifacts": [],
+    "services": [
+      "svc_db"
+    ],
+    "phases": [
+      {
+        "name": "seed",
+        "kind": "seed",
+        "argv": [
+          "node",
+          "seed.js"
+        ]
+      },
+      {
+        "name": "readback_before",
+        "kind": "readback"
+      },
+      {
+        "name": "up",
+        "kind": "up",
+        "argv": [
+          "npm",
+          "run",
+          "migrate:up"
+        ]
+      }
+    ],
+    "invariants": [
+      {
+        "id": "inv_rows",
+        "kind": "row_count",
+        "table": "books"
+      }
+    ],
+    "seed": {
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "files": [
+        {
+          "path": "testdata/books.sql",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        }
+      ]
+    }
+  }
+}

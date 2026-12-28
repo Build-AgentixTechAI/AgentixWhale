@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Activity",
+  "description": "Live signal activity: At most once per 2 s per attempt; the fence is the live frame's (03 Part C §1.5)",
+  "type": "object",
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "text"
+    },
+    "tool_title": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "text"
+    },
+    "files_touched": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "path"
+      },
+      "x-export-class": "path"
+    },
+    "quiet_s": {
+      "type": "number",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Welcome",
+  "description": "orchestrator → host: the agreed contract, stored positions and every command not yet taken (03 Part C §1.2)",
+  "x-direction": "orchestrator_to_host",
+  "x-core": true,
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "welcome",
+      "x-export-class": "verbatim"
+    },
+    "v": {
+      "$ref": "../common.json#/$defs/version",
+      "x-export-class": "verbatim"
+    },
+    "contract": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(1\\.[0-9]+|none)$",
+      "x-export-class": "verbatim"
+    },
+    "now": {
+      "$ref": "../common.json#/$defs/timestamp",
+      "x-export-class": "verbatim"
+    },
+    "streams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "stream": {
+            "$ref": "../common.json#/$defs/stream",
+            "x-export-class": "verbatim"
+          },
+          "stored_through": {
+            "type": "integer",
+            "minimum": 0,
+            "x-export-class": "verbatim"
+          }
+        },
+        "required": [
+          "stream",
+          "stored_through"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "$ref": "command.json",
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "ordinal_base": {
+      "type": "integer",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    },
+    "doctor_provider": {
+      "type": "object",
+      "properties": {
+        "adapter": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "verbatim"
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "text"
+        }
+      },
+      "required": [
+        "adapter",
+        "grant"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "type",
+    "v",
+    "contract",
+    "now",
+    "streams",
+    "commands"
+  ],
+  "additionalProperties": false
+}

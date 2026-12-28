@@ -1,0 +1,31 @@
+{
+  "type": "events",
+  "v": "1.0",
+  "stream": "execution:00000001-0000-4000-8000-000000000001",
+  "events": [
+    {
+      "seq": 12,
+      "kind": "step.started",
+      "at_mono": 120000,
+      "fence": {
+        "execution_id": "00000001-0000-4000-8000-000000000001",
+        "segment": 1,
+        "step_id": "build.task.7",
+        "attempt": 2,
+        "lease": 1
+      },
+      "data": {
+        "session_id": "ses_1",
+        "resumed": false,
+        "pid_identity": {
+          "pid": 4120,
+          "create_time": 133800000000000000
+        },
+        "engine": {
+          "name": "codewhale",
+          "commit": "4f134c5000000000000000000000000000000000"
+        }
+      }
+    }
+  ]
+}

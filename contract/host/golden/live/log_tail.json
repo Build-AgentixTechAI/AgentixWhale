@@ -1,0 +1,19 @@
+{
+  "type": "live",
+  "v": "1.0",
+  "signal": "log.tail",
+  "fence": {
+    "execution_id": "00000001-0000-4000-8000-000000000001",
+    "segment": 1,
+    "step_id": "build.task.7",
+    "attempt": 2,
+    "lease": 1
+  },
+  "data": {
+    "agent_id": "ag_lead",
+    "first_line": 120,
+    "lines": [
+      "PASS tests/shelf/list.test.ts"
+    ]
+  }
+}

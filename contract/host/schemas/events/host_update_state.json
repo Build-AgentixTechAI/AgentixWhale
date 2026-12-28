@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HostUpdateState",
+  "description": "Event host.update_state on the machine stream; consumer: Orchestrator: admits no new step while staged; relayed (03 Part C §1.5)",
+  "x-stream": "machine",
+  "type": "object",
+  "properties": {
+    "component": {
+      "$ref": "../common.json#/$defs/update_component",
+      "x-export-class": "verbatim"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "verbatim"
+    },
+    "state": {
+      "$ref": "../common.json#/$defs/update_state",
+      "x-export-class": "verbatim"
+    },
+    "reason_code": {
+      "$ref": "../codes.json#/$defs/reason_code",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "component",
+    "version",
+    "state"
+  ],
+  "additionalProperties": false
+}

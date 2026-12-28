@@ -1,0 +1,961 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AtriumHostCommon",
+  "description": "Shared definitions of atrium-host/1 1.0 (03 Part C §1; 05 §2)",
+  "$defs": {
+    "version": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$",
+      "description": "A contract version, 1.<minor>"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "prefixed_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "object_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+      "description": "A full git object id (SHA-1 or SHA-256)"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC wall clock (05 §7 rule 5)"
+    },
+    "nonce": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "256 random bits, lowercase hex"
+    },
+    "mac": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "HMAC-SHA256, lowercase hex (02 §3)"
+    },
+    "stream": {
+      "type": "string",
+      "pattern": "^(machine|telemetry|execution:[0-9a-f-]{36}|project:.+)$"
+    },
+    "port": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "fence": {
+      "type": "object",
+      "description": "The fence (03 Part C §1.3)",
+      "properties": {
+        "execution_id": {
+          "$ref": "common.json#/$defs/uuid",
+          "x-export-class": "verbatim"
+        },
+        "segment": {
+          "type": "integer",
+          "minimum": 1,
+          "x-export-class": "verbatim"
+        },
+        "step_id": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "verbatim"
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "x-export-class": "verbatim"
+        },
+        "lease": {
+          "type": "integer",
+          "minimum": 1,
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "execution_id",
+        "segment",
+        "step_id",
+        "attempt",
+        "lease"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "digest_ref": {
+      "type": "object",
+      "description": "A file in the shared artifact folder, by content hash",
+      "properties": {
+        "sha256": {
+          "$ref": "common.json#/$defs/sha256",
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "artifact_ref": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "step_log",
+            "diff",
+            "result",
+            "authority_audit",
+            "log",
+            "scope_facts",
+            "test_facts",
+            "qa_screenshot",
+            "playwright_trace",
+            "report",
+            "added_text",
+            "project_layer",
+            "blob_listing",
+            "kb_summary",
+            "kb_map",
+            "kb_card"
+          ],
+          "x-export-class": "verbatim"
+        },
+        "sha256": {
+          "$ref": "common.json#/$defs/sha256",
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "kind",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "counts": {
+      "type": "object",
+      "description": "Test counts, from the machine-readable report only",
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "errored": {
+          "type": "integer",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "total",
+        "passed",
+        "failed",
+        "skipped",
+        "errored"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "pid_identity": {
+      "type": "object",
+      "description": "A process by pid and creation time (02 §7.2)",
+      "properties": {
+        "pid": {
+          "type": "integer",
+          "minimum": 1,
+          "x-export-class": "verbatim"
+        },
+        "create_time": {
+          "type": "integer",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "pid",
+        "create_time"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "survivor": {
+      "type": "object",
+      "properties": {
+        "pid": {
+          "type": "integer",
+          "minimum": 1,
+          "x-export-class": "verbatim"
+        },
+        "create_time": {
+          "type": "integer",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "path"
+        }
+      },
+      "required": [
+        "pid",
+        "create_time",
+        "image"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "kill_proof": {
+      "type": "object",
+      "description": "The Job's process count after the stop and the processes left (02 §7.3)",
+      "properties": {
+        "active_processes": {
+          "type": "integer",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "survivors": {
+          "type": "array",
+          "items": {
+            "$ref": "common.json#/$defs/survivor",
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "active_processes",
+        "survivors"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "provider": {
+      "type": "object",
+      "description": "D2: the attempt's provider access; grant is held in memory only (02 §3)",
+      "properties": {
+        "adapter": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "verbatim"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "verbatim"
+        },
+        "reservation_id": {
+          "$ref": "common.json#/$defs/id",
+          "x-export-class": "verbatim"
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "text"
+        }
+      },
+      "required": [
+        "adapter",
+        "model",
+        "reservation_id",
+        "grant"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "posture": {
+      "type": "string",
+      "enum": [
+        "engineer",
+        "reviewer"
+      ]
+    },
+    "attempt_state": {
+      "type": "string",
+      "enum": [
+        "taken",
+        "preparing",
+        "running",
+        "finishing",
+        "finished_unacked"
+      ]
+    },
+    "step_outcome": {
+      "type": "string",
+      "enum": [
+        "succeeded",
+        "failed",
+        "interrupted",
+        "cancelled",
+        "permission_required",
+        "deadline_exceeded",
+        "not_started"
+      ]
+    },
+    "check_kind": {
+      "type": "string",
+      "enum": [
+        "build",
+        "test",
+        "lint",
+        "scope",
+        "test_integrity",
+        "playwright_journey",
+        "migration_roundtrip",
+        "negative_control",
+        "hook"
+      ]
+    },
+    "check_outcome": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "failed",
+        "deadline_exceeded",
+        "crashed",
+        "cancelled",
+        "not_started"
+      ]
+    },
+    "effect_kind": {
+      "type": "string",
+      "enum": [
+        "git.push",
+        "pr.open",
+        "pr.ready",
+        "pr.update",
+        "pr.comment",
+        "pr.close",
+        "ci.rerun"
+      ]
+    },
+    "effect_outcome": {
+      "type": "string",
+      "enum": [
+        "succeeded",
+        "failed",
+        "unknown"
+      ]
+    },
+    "worktree_purpose": {
+      "type": "string",
+      "enum": [
+        "work",
+        "review",
+        "verify"
+      ]
+    },
+    "service_kind": {
+      "type": "string",
+      "enum": [
+        "qa_app",
+        "test_db",
+        "playwright_mcp"
+      ]
+    },
+    "service_state": {
+      "type": "string",
+      "enum": [
+        "starting",
+        "ready",
+        "stopped",
+        "failed"
+      ]
+    },
+    "preview_state": {
+      "type": "string",
+      "enum": [
+        "open",
+        "closed",
+        "expired",
+        "refused"
+      ]
+    },
+    "workspace_state": {
+      "type": "string",
+      "enum": [
+        "ready",
+        "failed",
+        "removed"
+      ]
+    },
+    "update_component": {
+      "type": "string",
+      "enum": [
+        "bundle",
+        "host",
+        "engine",
+        "python"
+      ]
+    },
+    "update_state": {
+      "type": "string",
+      "enum": [
+        "staged",
+        "installed",
+        "rolled_back",
+        "failed"
+      ]
+    },
+    "report_format": {
+      "type": "string",
+      "enum": [
+        "junit",
+        "jest_json",
+        "vitest_json",
+        "pytest_junit",
+        "playwright_json",
+        "none"
+      ]
+    },
+    "counts_source": {
+      "type": "string",
+      "enum": [
+        "report",
+        "none"
+      ]
+    },
+    "command_kind": {
+      "type": "string",
+      "enum": [
+        "worktree.prepare",
+        "worktree.clean_checkout",
+        "worktree.remove",
+        "step.start",
+        "step.cancel",
+        "step.steer",
+        "step.resume",
+        "check.run",
+        "effect.perform",
+        "effect.reconcile",
+        "service.start",
+        "service.stop",
+        "knowledge.build",
+        "project.sync",
+        "preview.open",
+        "preview.close",
+        "workspace.add",
+        "workspace.remove",
+        "machine.status_request",
+        "machine.disconnect",
+        "host.update",
+        "command.tombstone"
+      ]
+    },
+    "event_kind": {
+      "type": "string",
+      "enum": [
+        "worktree.prepared",
+        "worktree.checkout_ready",
+        "worktree.removed",
+        "step.started",
+        "step.permission_requested",
+        "step.finished",
+        "agent.started",
+        "agent.finished",
+        "provider.call",
+        "check.result",
+        "effect.result",
+        "process.survivors",
+        "service.state",
+        "preview.state",
+        "knowledge.progress",
+        "knowledge.built",
+        "knowledge.failed",
+        "project.synced",
+        "artifact.published",
+        "machine.readiness",
+        "machine.snapshot",
+        "workspace.state",
+        "host.update_state"
+      ]
+    },
+    "argv": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "text"
+      },
+      "minItems": 1,
+      "description": "A list, never a shell string"
+    },
+    "trailer": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "verbatim"
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "text"
+        }
+      },
+      "required": [
+        "key",
+        "value"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "commit_info": {
+      "type": "object",
+      "description": "Identities as `name <email>` (03 Part B §7.16.6)",
+      "properties": {
+        "sha": {
+          "$ref": "common.json#/$defs/object_id",
+          "x-export-class": "verbatim"
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "text"
+        },
+        "committer": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "text"
+        },
+        "trailers": {
+          "type": "array",
+          "items": {
+            "$ref": "common.json#/$defs/trailer",
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "sha",
+        "author",
+        "committer",
+        "trailers"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "symlink": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "path"
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "path"
+        }
+      },
+      "required": [
+        "path",
+        "target"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "security_finding": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "remote_ref_rewritten",
+            "agent_pushed",
+            "reviewer_write_attempt",
+            "reviewer_tree_changed",
+            "foreign_author",
+            "unrecorded_container"
+          ],
+          "x-export-class": "verbatim"
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "text"
+        },
+        "before": {
+          "$ref": "common.json#/$defs/object_id",
+          "x-export-class": "verbatim"
+        },
+        "after": {
+          "$ref": "common.json#/$defs/object_id",
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "action": {
+      "description": "A canonical action (02 §6.4); action_digest is the SHA-256 of its RFC 8785 form",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "write",
+              "x-export-class": "verbatim"
+            },
+            "op": {
+              "type": "string",
+              "enum": [
+                "create",
+                "edit",
+                "delete",
+                "move"
+              ],
+              "x-export-class": "verbatim"
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "x-export-class": "path"
+            },
+            "to": {
+              "type": "string",
+              "minLength": 1,
+              "x-export-class": "path"
+            }
+          },
+          "required": [
+            "kind",
+            "op",
+            "path"
+          ],
+          "additionalProperties": false,
+          "x-export-class": "verbatim"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "shell",
+              "x-export-class": "verbatim"
+            },
+            "program": {
+              "type": "string",
+              "minLength": 1,
+              "x-export-class": "verbatim"
+            },
+            "verb": {
+              "type": "string",
+              "minLength": 1,
+              "x-export-class": "verbatim"
+            },
+            "targets": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "x-export-class": "text"
+              },
+              "x-export-class": "text"
+            },
+            "flags": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "x-export-class": "verbatim"
+              },
+              "x-export-class": "verbatim"
+            }
+          },
+          "required": [
+            "kind",
+            "program",
+            "targets",
+            "flags"
+          ],
+          "additionalProperties": false,
+          "x-export-class": "verbatim"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "network",
+              "x-export-class": "verbatim"
+            },
+            "host": {
+              "type": "string",
+              "minLength": 1,
+              "x-export-class": "verbatim"
+            },
+            "port": {
+              "$ref": "common.json#/$defs/port",
+              "x-export-class": "verbatim"
+            }
+          },
+          "required": [
+            "kind",
+            "host"
+          ],
+          "additionalProperties": false,
+          "x-export-class": "verbatim"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "mcp",
+              "x-export-class": "verbatim"
+            },
+            "server": {
+              "type": "string",
+              "minLength": 1,
+              "x-export-class": "verbatim"
+            },
+            "tool": {
+              "type": "string",
+              "minLength": 1,
+              "x-export-class": "verbatim"
+            },
+            "target": {
+              "type": "string",
+              "minLength": 1,
+              "x-export-class": "text"
+            }
+          },
+          "required": [
+            "kind",
+            "server",
+            "tool"
+          ],
+          "additionalProperties": false,
+          "x-export-class": "verbatim"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "plugin",
+              "x-export-class": "verbatim"
+            },
+            "plugin": {
+              "type": "string",
+              "minLength": 1,
+              "x-export-class": "verbatim"
+            },
+            "tool": {
+              "type": "string",
+              "minLength": 1,
+              "x-export-class": "verbatim"
+            }
+          },
+          "required": [
+            "kind",
+            "plugin",
+            "tool"
+          ],
+          "additionalProperties": false,
+          "x-export-class": "verbatim"
+        }
+      ]
+    },
+    "project_version": {
+      "type": "object",
+      "properties": {
+        "project_id": {
+          "$ref": "common.json#/$defs/id",
+          "x-export-class": "verbatim"
+        },
+        "knowledge_version": {
+          "type": "integer",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "memory_version": {
+          "type": "integer",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "project_id",
+        "knowledge_version",
+        "memory_version"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "held_attempt": {
+      "type": "object",
+      "properties": {
+        "fence": {
+          "$ref": "common.json#/$defs/fence",
+          "x-export-class": "verbatim"
+        },
+        "state": {
+          "$ref": "common.json#/$defs/attempt_state",
+          "x-export-class": "verbatim"
+        },
+        "session_id": {
+          "$ref": "common.json#/$defs/id",
+          "x-export-class": "verbatim"
+        },
+        "pid_identity": {
+          "$ref": "common.json#/$defs/pid_identity",
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "fence",
+        "state"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "header": {
+      "type": "object",
+      "description": "One HTTP header; a list keeps repeated names",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "verbatim"
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "text"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "base64_chunk": {
+      "type": "string",
+      "maxLength": 87384,
+      "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+      "description": "At most 64 KB of bytes, base64"
+    },
+    "usage_tokens": {
+      "type": "object",
+      "properties": {
+        "input_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "output_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "cached_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "input_tokens",
+        "output_tokens",
+        "cached_tokens"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "step_resources": {
+      "type": "object",
+      "properties": {
+        "peak_commit_mb": {
+          "type": "number",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "cpu_s": {
+          "type": "number",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "peak_commit_mb",
+        "cpu_s"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "admission": {
+      "type": "object",
+      "description": "The admission figures of a refused or not-started step (02 §7.5)",
+      "properties": {
+        "avail_gb": {
+          "type": "number",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "need_gb": {
+          "type": "number",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "cpu_idle_pct": {
+          "type": "number",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "free_disk_gb": {
+          "type": "number",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "battery_pct": {
+          "type": "number",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "avail_gb",
+        "need_gb",
+        "cpu_idle_pct",
+        "free_disk_gb"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    }
+  }
+}

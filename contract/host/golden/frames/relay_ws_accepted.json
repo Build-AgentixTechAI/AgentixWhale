@@ -1,0 +1,8 @@
+{
+  "type": "relay.ws.accepted",
+  "v": "1.0",
+  "request_id": "rq_2",
+  "status": 101,
+  "headers": [],
+  "subprotocol": "vite-hmr"
+}

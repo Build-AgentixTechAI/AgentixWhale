@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HostUpdate",
+  "description": "Command host.update: No ordinal; answered by host.update_state (02 §15.3) (03 Part C §1.4)",
+  "x-scope": "machine",
+  "x-fence": "none",
+  "x-ordinal": false,
+  "type": "object",
+  "properties": {
+    "component": {
+      "$ref": "../common.json#/$defs/update_component",
+      "x-export-class": "verbatim"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "verbatim"
+    },
+    "url": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "text"
+    },
+    "sha256": {
+      "$ref": "../common.json#/$defs/sha256",
+      "x-export-class": "verbatim"
+    },
+    "manifest": {
+      "$ref": "../common.json#/$defs/digest_ref",
+      "x-export-class": "verbatim"
+    },
+    "signature": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "component",
+    "version",
+    "url",
+    "sha256",
+    "manifest",
+    "signature"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ServiceStop",
+  "description": "Command service.stop: Answered by service.state {stopped} (03 Part C §1.4)",
+  "x-scope": "execution",
+  "x-fence": "required",
+  "x-ordinal": true,
+  "type": "object",
+  "properties": {
+    "service_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "service_id"
+  ],
+  "additionalProperties": false
+}

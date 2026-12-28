@@ -1,0 +1,19 @@
+{
+  "type": "command",
+  "v": "1.0",
+  "command_id": "cmd_host_update",
+  "kind": "host.update",
+  "scope": "machine",
+  "issued_by": "orchestrator",
+  "issued_at": "2026-12-29T10:00:00Z",
+  "payload": {
+    "component": "host",
+    "version": "1.0.4",
+    "url": "https://updates.example/host-1.0.4.zip",
+    "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "manifest": {
+      "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    },
+    "signature": "c2lnbmF0dXJl"
+  }
+}

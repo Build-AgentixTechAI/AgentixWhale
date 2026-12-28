@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LauncherPipe",
+  "description": "launcher-pipe/1 1.0: the launcher ↔ daemon messages, length-prefixed JSON on the inherited pipe (02 §15.2). Nothing else crosses it.",
+  "$defs": {
+    "peer": {
+      "type": "object",
+      "properties": {
+        "pid": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "create_time": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "image_path": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "pid",
+        "create_time",
+        "image_path"
+      ],
+      "additionalProperties": false
+    },
+    "init": {
+      "type": "object",
+      "x-direction": "launcher_to_daemon",
+      "properties": {
+        "type": {
+          "const": "init"
+        },
+        "token": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "peer": {
+          "$ref": "#/$defs/peer"
+        },
+        "work_job_handle": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "type",
+        "token",
+        "peer",
+        "work_job_handle"
+      ],
+      "additionalProperties": false
+    },
+    "peer_changed": {
+      "type": "object",
+      "x-direction": "launcher_to_daemon",
+      "properties": {
+        "type": {
+          "const": "peer_changed"
+        },
+        "peer": {
+          "$ref": "#/$defs/peer"
+        }
+      },
+      "required": [
+        "type",
+        "peer"
+      ],
+      "additionalProperties": false
+    },
+    "stop": {
+      "type": "object",
+      "x-direction": "launcher_to_daemon",
+      "properties": {
+        "type": {
+          "const": "stop"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "ready": {
+      "type": "object",
+      "x-direction": "daemon_to_launcher",
+      "properties": {
+        "type": {
+          "const": "ready"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "peer_unresponsive": {
+      "type": "object",
+      "x-direction": "host_to_launcher",
+      "properties": {
+        "type": {
+          "const": "peer_unresponsive"
+        },
+        "since": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "type",
+        "since"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/init"
+    },
+    {
+      "$ref": "#/$defs/peer_changed"
+    },
+    {
+      "$ref": "#/$defs/stop"
+    },
+    {
+      "$ref": "#/$defs/ready"
+    },
+    {
+      "$ref": "#/$defs/peer_unresponsive"
+    }
+  ]
+}

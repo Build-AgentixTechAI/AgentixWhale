@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CommandTombstone",
+  "description": "Command command.tombstone: Fills a withdrawn ordinal; answered by command.ack taken (03 Part C §1.8) (03 Part C §1.4)",
+  "x-scope": "any",
+  "x-fence": "none",
+  "x-ordinal": true,
+  "type": "object",
+  "properties": {
+    "ordinal": {
+      "type": "integer",
+      "minimum": 1,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "ordinal"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MachineSnapshot",
+  "description": "Event machine.snapshot on the machine stream; consumer: Orchestrator (reconciliation, §1.7 item 4); folded into its machine.snapshot (03 Part C §1.5)",
+  "x-stream": "machine",
+  "type": "object",
+  "properties": {
+    "readiness": {
+      "$ref": "machine_readiness.json",
+      "x-export-class": "verbatim"
+    },
+    "attempts": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.json#/$defs/held_attempt",
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "worktrees": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "worktree_id": {
+            "$ref": "../common.json#/$defs/id",
+            "x-export-class": "verbatim"
+          },
+          "execution_id": {
+            "$ref": "../common.json#/$defs/uuid",
+            "x-export-class": "verbatim"
+          },
+          "purpose": {
+            "$ref": "../common.json#/$defs/worktree_purpose",
+            "x-export-class": "verbatim"
+          }
+        },
+        "required": [
+          "worktree_id",
+          "execution_id",
+          "purpose"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "service_id": {
+            "$ref": "../common.json#/$defs/id",
+            "x-export-class": "verbatim"
+          },
+          "execution_id": {
+            "$ref": "../common.json#/$defs/uuid",
+            "x-export-class": "verbatim"
+          },
+          "kind": {
+            "$ref": "../common.json#/$defs/service_kind",
+            "x-export-class": "verbatim"
+          },
+          "state": {
+            "$ref": "../common.json#/$defs/service_state",
+            "x-export-class": "verbatim"
+          },
+          "port": {
+            "$ref": "../common.json#/$defs/port",
+            "x-export-class": "verbatim"
+          }
+        },
+        "required": [
+          "service_id",
+          "execution_id",
+          "kind",
+          "state"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "previews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "preview_id": {
+            "$ref": "../common.json#/$defs/id",
+            "x-export-class": "verbatim"
+          },
+          "execution_id": {
+            "$ref": "../common.json#/$defs/uuid",
+            "x-export-class": "verbatim"
+          },
+          "state": {
+            "$ref": "../common.json#/$defs/preview_state",
+            "x-export-class": "verbatim"
+          },
+          "expires_at": {
+            "$ref": "../common.json#/$defs/timestamp",
+            "x-export-class": "verbatim"
+          }
+        },
+        "required": [
+          "preview_id",
+          "execution_id",
+          "state",
+          "expires_at"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "effects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "effect_key": {
+            "$ref": "../common.json#/$defs/id",
+            "x-export-class": "verbatim"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "intended",
+              "succeeded",
+              "failed",
+              "unknown"
+            ],
+            "x-export-class": "verbatim"
+          }
+        },
+        "required": [
+          "effect_key",
+          "state"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.json#/$defs/project_version",
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "resources": {
+      "$ref": "../live/resources.json",
+      "x-export-class": "verbatim"
+    },
+    "update": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "$ref": "../common.json#/$defs/update_state",
+          "x-export-class": "verbatim"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "state",
+        "version"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "command_id": {
+            "$ref": "../common.json#/$defs/id",
+            "x-export-class": "verbatim"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "taken",
+              "refused"
+            ],
+            "x-export-class": "verbatim"
+          },
+          "reason_code": {
+            "$ref": "../codes.json#/$defs/reason_code",
+            "x-export-class": "verbatim"
+          }
+        },
+        "required": [
+          "command_id",
+          "state"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "maxItems": 50,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "readiness",
+    "attempts",
+    "worktrees",
+    "services",
+    "previews",
+    "effects",
+    "projects",
+    "resources",
+    "commands"
+  ],
+  "additionalProperties": false
+}

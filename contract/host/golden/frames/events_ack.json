@@ -1,0 +1,6 @@
+{
+  "type": "events.ack",
+  "v": "1.0",
+  "stream": "execution:00000001-0000-4000-8000-000000000001",
+  "through_seq": 41
+}

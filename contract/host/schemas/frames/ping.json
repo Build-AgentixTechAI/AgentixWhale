@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ping",
+  "description": "both: every 10 s each way; 30 s without a frame aborts the pipe (05 §3) (03 Part C §1.2)",
+  "x-direction": "both",
+  "x-core": true,
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "ping",
+      "x-export-class": "verbatim"
+    },
+    "v": {
+      "$ref": "../common.json#/$defs/version",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "type",
+    "v"
+  ],
+  "additionalProperties": false
+}

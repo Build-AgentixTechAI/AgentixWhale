@@ -1,0 +1,26 @@
+{
+  "outcome": "passed",
+  "phases": [
+    {
+      "name": "seed",
+      "kind": "seed",
+      "exit_code": 0,
+      "duration_s": 2.0
+    },
+    {
+      "name": "readback_before",
+      "kind": "readback",
+      "exit_code": 0,
+      "duration_s": 0.4,
+      "invariants": [
+        {
+          "id": "inv_rows",
+          "value": 42,
+          "value_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+        }
+      ]
+    }
+  ],
+  "data": "seed",
+  "data_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+}

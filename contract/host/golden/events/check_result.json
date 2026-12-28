@@ -1,0 +1,63 @@
+{
+  "type": "events",
+  "v": "1.0",
+  "stream": "execution:00000001-0000-4000-8000-000000000001",
+  "events": [
+    {
+      "seq": 12,
+      "kind": "check.result",
+      "at_mono": 120000,
+      "fence": {
+        "execution_id": "00000001-0000-4000-8000-000000000001",
+        "segment": 1,
+        "step_id": "build.task.7",
+        "attempt": 2,
+        "lease": 1
+      },
+      "data": {
+        "check_id": "chk_neg",
+        "kind": "negative_control",
+        "outcome": "passed",
+        "exit_code": 1,
+        "duration_s": 41.0,
+        "sleep_s": 0.0,
+        "counts": {
+          "total": 12,
+          "passed": 11,
+          "failed": 1,
+          "skipped": 0,
+          "errored": 0
+        },
+        "counts_source": "report",
+        "phases": [
+          {
+            "name": "apply",
+            "exit_code": 0
+          },
+          {
+            "name": "test",
+            "exit_code": 1
+          }
+        ],
+        "failed_tests": [
+          "tests/shelf/list.test.ts::sorts by title"
+        ],
+        "command_digest": "8888888888888888888888888888888888888888888888888888888888888888",
+        "log": {
+          "sha256": "9999999999999999999999999999999999999999999999999999999999999999"
+        },
+        "artifacts": [
+          {
+            "kind": "report",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "resources": {
+          "peak_commit_mb": 800.0,
+          "cpu_s": 30.0
+        },
+        "report_path": "<appdata>/scratch/report.json"
+      }
+    }
+  ]
+}

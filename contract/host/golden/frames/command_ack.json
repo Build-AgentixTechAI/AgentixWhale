@@ -1,0 +1,13 @@
+{
+  "type": "command.ack",
+  "v": "1.0",
+  "command_id": "cmd_step_start",
+  "state": "refused",
+  "reason_code": "waiting_for_resources",
+  "admission": {
+    "avail_gb": 1.5,
+    "need_gb": 3.0,
+    "cpu_idle_pct": 20.0,
+    "free_disk_gb": 40.0
+  }
+}

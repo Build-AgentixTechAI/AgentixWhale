@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StepSteer",
+  "description": "Command step.steer: Steers the running turn (02 §5.6); answered by activity and step.finished (03 Part C §1.4)",
+  "x-scope": "execution",
+  "x-fence": "required",
+  "x-ordinal": true,
+  "type": "object",
+  "properties": {
+    "guidance": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "text"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "guidance"
+  ],
+  "additionalProperties": false
+}

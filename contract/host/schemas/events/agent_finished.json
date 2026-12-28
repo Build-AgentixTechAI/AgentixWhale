@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentFinished",
+  "description": "Event agent.finished on the execution stream; consumer: Orchestrator: agent_sessions, relayed as agent.finished (03 Part C §1.5)",
+  "x-stream": "execution",
+  "type": "object",
+  "properties": {
+    "agent_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "child_key": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "succeeded",
+        "failed",
+        "cancelled",
+        "deadline_exceeded",
+        "schema_invalid",
+        "needs_person"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "reason_code": {
+      "$ref": "../codes.json#/$defs/reason_code",
+      "x-export-class": "verbatim"
+    },
+    "result": {
+      "$ref": "../common.json#/$defs/digest_ref",
+      "x-export-class": "verbatim"
+    },
+    "schema_valid": {
+      "type": "boolean",
+      "x-export-class": "verbatim"
+    },
+    "commit_sha": {
+      "$ref": "../common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "scope": {
+      "$ref": "../common.json#/$defs/digest_ref",
+      "x-export-class": "verbatim"
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "agent_id",
+    "child_key",
+    "outcome",
+    "schema_valid",
+    "duration_ms"
+  ],
+  "additionalProperties": false
+}

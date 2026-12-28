@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StepCancel",
+  "description": "Command step.cancel: Answered by step.finished {outcome: cancelled} and process.survivors (03 Part C §1.4)",
+  "x-scope": "execution",
+  "x-fence": "required",
+  "x-ordinal": true,
+  "type": "object",
+  "properties": {
+    "mode": {
+      "type": "string",
+      "enum": [
+        "now",
+        "boundary"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "reason_code": {
+      "$ref": "../codes.json#/$defs/reason_code",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "mode",
+    "reason_code"
+  ],
+  "additionalProperties": false
+}

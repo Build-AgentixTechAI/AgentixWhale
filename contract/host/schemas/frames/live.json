@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Live",
+  "description": "host → orchestrator: the latest value of a signal; never stored or replayed (03 Part C §1.2)",
+  "x-direction": "host_to_orchestrator",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "live",
+      "x-export-class": "verbatim"
+    },
+    "v": {
+      "$ref": "../common.json#/$defs/version",
+      "x-export-class": "verbatim"
+    },
+    "signal": {
+      "type": "string",
+      "enum": [
+        "activity",
+        "log.tail",
+        "resources"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "fence": {
+      "$ref": "../common.json#/$defs/fence",
+      "x-export-class": "verbatim"
+    },
+    "data": {
+      "type": "object",
+      "x-dispatch": "signal",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "type",
+    "v",
+    "signal",
+    "data"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "activity"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "../live/activity.json"
+          }
+        },
+        "required": [
+          "fence"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "log.tail"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "../live/log_tail.json"
+          }
+        },
+        "required": [
+          "fence"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "resources"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "../live/resources.json"
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "fence"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

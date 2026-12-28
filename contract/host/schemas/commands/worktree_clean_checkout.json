@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorktreeCleanCheckout",
+  "description": "Command worktree.clean_checkout: Answered by worktree.checkout_ready (03 Part C §1.4)",
+  "x-scope": "execution",
+  "x-fence": "required",
+  "x-ordinal": true,
+  "type": "object",
+  "properties": {
+    "worktree_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "commit": {
+      "$ref": "../common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "expected_tree": {
+      "$ref": "../common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "purpose": {
+      "type": "string",
+      "enum": [
+        "verify",
+        "review"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "exclude": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "path"
+      },
+      "x-export-class": "path"
+    },
+    "install_argv": {
+      "$ref": "../common.json#/$defs/argv",
+      "x-export-class": "text"
+    }
+  },
+  "required": [
+    "worktree_id",
+    "commit",
+    "expected_tree",
+    "purpose"
+  ],
+  "additionalProperties": false
+}

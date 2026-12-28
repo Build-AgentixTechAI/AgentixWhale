@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NegativeControlResult",
+  "description": "buildx.negative-control-result/1 1.0: the check.result fields of a negative control (03 Part C §1.13)",
+  "$defs": {
+    "phase": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "apply",
+            "build",
+            "test"
+          ],
+          "x-export-class": "verbatim"
+        },
+        "exit_code": {
+          "type": "integer",
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "name",
+        "exit_code"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    }
+  },
+  "type": "object",
+  "properties": {
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "failed"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/phase",
+        "x-export-class": "verbatim"
+      },
+      "minItems": 1,
+      "x-export-class": "verbatim"
+    },
+    "counts": {
+      "$ref": "../schemas/common.json#/$defs/counts",
+      "x-export-class": "verbatim"
+    },
+    "counts_source": {
+      "$ref": "../schemas/common.json#/$defs/counts_source",
+      "x-export-class": "verbatim"
+    },
+    "failed_tests": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "text"
+      },
+      "x-export-class": "text"
+    }
+  },
+  "required": [
+    "outcome",
+    "phases",
+    "counts_source",
+    "failed_tests"
+  ],
+  "additionalProperties": false
+}

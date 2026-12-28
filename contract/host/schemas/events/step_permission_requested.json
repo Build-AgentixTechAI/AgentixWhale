@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StepPermissionRequested",
+  "description": "Event step.permission_requested on the execution stream; consumer: Orchestrator (opens the permission gate) (03 Part C §1.5)",
+  "x-stream": "execution",
+  "type": "object",
+  "properties": {
+    "request_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "action": {
+      "$ref": "../common.json#/$defs/action",
+      "x-export-class": "verbatim"
+    },
+    "action_digest": {
+      "$ref": "../common.json#/$defs/prefixed_sha256",
+      "x-export-class": "verbatim"
+    },
+    "display": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "text"
+    },
+    "tier": {
+      "const": "privileged",
+      "x-export-class": "verbatim"
+    },
+    "agent_reason": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "text"
+    }
+  },
+  "required": [
+    "request_id",
+    "action",
+    "action_digest",
+    "display",
+    "tier",
+    "agent_reason"
+  ],
+  "additionalProperties": false
+}

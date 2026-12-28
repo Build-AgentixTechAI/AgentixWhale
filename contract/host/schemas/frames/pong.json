@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pong",
+  "description": "both: the answer to ping (03 Part C §1.2)",
+  "x-direction": "both",
+  "x-core": true,
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "pong",
+      "x-export-class": "verbatim"
+    },
+    "v": {
+      "$ref": "../common.json#/$defs/version",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "type",
+    "v"
+  ],
+  "additionalProperties": false
+}

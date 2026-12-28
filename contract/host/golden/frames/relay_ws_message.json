@@ -1,0 +1,8 @@
+{
+  "type": "relay.ws.message",
+  "v": "1.0",
+  "request_id": "rq_2",
+  "opcode": "text",
+  "chunk": "eyJ0eXBlIjoicGluZyJ9",
+  "fin": true
+}

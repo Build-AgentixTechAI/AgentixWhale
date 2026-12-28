@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProcessSurvivors",
+  "description": "Event process.survivors on the execution stream; consumer: Orchestrator (03 Part C §1.5)",
+  "x-stream": "execution",
+  "type": "object",
+  "properties": {
+    "after": {
+      "type": "string",
+      "enum": [
+        "cancel",
+        "crash",
+        "reboot"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "survivors": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.json#/$defs/survivor",
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "after",
+    "survivors"
+  ],
+  "additionalProperties": false
+}

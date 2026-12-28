@@ -1,0 +1,12 @@
+{
+  "type": "relay.response",
+  "v": "1.0",
+  "request_id": "rq_1",
+  "status": 200,
+  "headers": [
+    {
+      "name": "content-type",
+      "value": "text/html"
+    }
+  ]
+}

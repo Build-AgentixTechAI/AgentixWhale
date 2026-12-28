@@ -1,0 +1,29 @@
+{
+  "type": "events",
+  "v": "1.0",
+  "stream": "execution:00000001-0000-4000-8000-000000000001",
+  "events": [
+    {
+      "seq": 12,
+      "kind": "agent.started",
+      "at_mono": 120000,
+      "fence": {
+        "execution_id": "00000001-0000-4000-8000-000000000001",
+        "segment": 1,
+        "step_id": "build.task.7",
+        "attempt": 2,
+        "lease": 1
+      },
+      "data": {
+        "agent_id": "ag_2",
+        "child_key": "task_3",
+        "parent_agent_id": "ag_lead",
+        "workflow_run_id": "wf_1",
+        "role": "test-author",
+        "kind": "sub_agent",
+        "profile": "test-author",
+        "fresh_context": true
+      }
+    }
+  ]
+}

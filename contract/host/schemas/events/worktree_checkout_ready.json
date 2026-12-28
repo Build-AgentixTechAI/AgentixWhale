@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorktreeCheckoutReady",
+  "description": "Event worktree.checkout_ready on the execution stream; consumer: Orchestrator (03 Part C §1.5)",
+  "x-stream": "execution",
+  "type": "object",
+  "properties": {
+    "worktree_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "ready",
+        "failed"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "reason_code": {
+      "$ref": "../codes.json#/$defs/reason_code",
+      "x-export-class": "verbatim"
+    },
+    "commit": {
+      "$ref": "../common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "tree": {
+      "$ref": "../common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "worktree_id",
+    "outcome",
+    "commit",
+    "tree"
+  ],
+  "additionalProperties": false
+}

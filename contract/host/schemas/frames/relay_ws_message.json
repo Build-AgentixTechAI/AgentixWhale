@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RelayWsMessage",
+  "description": "both: preview relay frame (03 Part C §1.12) (03 Part C §1.2)",
+  "x-direction": "both",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "relay.ws.message",
+      "x-export-class": "verbatim"
+    },
+    "v": {
+      "$ref": "../common.json#/$defs/version",
+      "x-export-class": "verbatim"
+    },
+    "request_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "opcode": {
+      "type": "string",
+      "enum": [
+        "text",
+        "binary"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "chunk": {
+      "$ref": "../common.json#/$defs/base64_chunk",
+      "x-export-class": "binary"
+    },
+    "fin": {
+      "type": "boolean",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "type",
+    "v",
+    "request_id",
+    "opcode",
+    "chunk",
+    "fin"
+  ],
+  "additionalProperties": false
+}

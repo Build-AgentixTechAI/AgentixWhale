@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KnowledgeBuild",
+  "description": "Command knowledge.build: Project-level; full and targeted only on the reader (02 §12) (03 Part C §1.4)",
+  "x-scope": "machine",
+  "x-fence": "required",
+  "x-ordinal": true,
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "full",
+        "refresh",
+        "targeted"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "commit": {
+      "$ref": "../common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "inputs_version": {
+      "type": "integer",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    },
+    "budget_tokens": {
+      "type": "integer",
+      "minimum": 1,
+      "x-export-class": "verbatim"
+    },
+    "provider": {
+      "$ref": "../common.json#/$defs/provider",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "project_id",
+    "mode",
+    "commit",
+    "inputs_version",
+    "budget_tokens",
+    "provider"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PreviewState",
+  "description": "Event preview.state on the execution stream; consumer: Orchestrator; preview relay (03 Part C §1.5)",
+  "x-stream": "execution",
+  "type": "object",
+  "properties": {
+    "preview_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "state": {
+      "$ref": "../common.json#/$defs/preview_state",
+      "x-export-class": "verbatim"
+    },
+    "reason_code": {
+      "$ref": "../codes.json#/$defs/reason_code",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "preview_id",
+    "state"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RelayWsClose",
+  "description": "both: preview relay frame (03 Part C §1.12) (03 Part C §1.2)",
+  "x-direction": "both",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "relay.ws.close",
+      "x-export-class": "verbatim"
+    },
+    "v": {
+      "$ref": "../common.json#/$defs/version",
+      "x-export-class": "verbatim"
+    },
+    "request_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "code": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 4999,
+      "x-export-class": "verbatim"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "text"
+    }
+  },
+  "required": [
+    "type",
+    "v",
+    "request_id",
+    "code"
+  ],
+  "additionalProperties": false
+}

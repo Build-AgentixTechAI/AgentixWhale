@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EventsResend",
+  "description": "orchestrator → host: restart the drain of a stream (03 Part C §1.2)",
+  "x-direction": "orchestrator_to_host",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "events.resend",
+      "x-export-class": "verbatim"
+    },
+    "v": {
+      "$ref": "../common.json#/$defs/version",
+      "x-export-class": "verbatim"
+    },
+    "stream": {
+      "$ref": "../common.json#/$defs/stream",
+      "x-export-class": "verbatim"
+    },
+    "from_seq": {
+      "type": "integer",
+      "minimum": 1,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "type",
+    "v",
+    "stream",
+    "from_seq"
+  ],
+  "additionalProperties": false
+}

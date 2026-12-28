@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hello",
+  "description": "host → orchestrator: the host store, its attempts and its numbering; mac over the reversed nonces (03 Part C §1.2)",
+  "x-direction": "host_to_orchestrator",
+  "x-core": true,
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "hello",
+      "x-export-class": "verbatim"
+    },
+    "v": {
+      "$ref": "../common.json#/$defs/version",
+      "x-export-class": "verbatim"
+    },
+    "machine_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "store_id": {
+      "$ref": "../common.json#/$defs/uuid",
+      "x-export-class": "verbatim"
+    },
+    "boot_nonce": {
+      "$ref": "../common.json#/$defs/nonce",
+      "x-export-class": "verbatim"
+    },
+    "mac": {
+      "$ref": "../common.json#/$defs/mac",
+      "x-export-class": "verbatim"
+    },
+    "host_version": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "verbatim"
+    },
+    "engine": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "verbatim"
+        },
+        "commit": {
+          "$ref": "../common.json#/$defs/object_id",
+          "x-export-class": "verbatim"
+        },
+        "sha256": {
+          "$ref": "../common.json#/$defs/sha256",
+          "x-export-class": "verbatim"
+        },
+        "path": {
+          "type": "string",
+          "enum": [
+            "library",
+            "acp"
+          ],
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "name",
+        "commit",
+        "sha256",
+        "path"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "contracts": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.json#/$defs/version",
+        "x-export-class": "verbatim"
+      },
+      "minItems": 1,
+      "x-export-class": "verbatim"
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.json#/$defs/command_kind",
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "capabilities": {
+      "type": "object",
+      "properties": {
+        "postures": {
+          "type": "array",
+          "items": {
+            "$ref": "../common.json#/$defs/posture",
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        },
+        "check_kinds": {
+          "type": "array",
+          "items": {
+            "$ref": "../common.json#/$defs/check_kind",
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        },
+        "effect_kinds": {
+          "type": "array",
+          "items": {
+            "$ref": "../common.json#/$defs/effect_kind",
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        },
+        "service_kinds": {
+          "type": "array",
+          "items": {
+            "$ref": "../common.json#/$defs/service_kind",
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        },
+        "preview": {
+          "type": "object",
+          "properties": {
+            "http": {
+              "type": "boolean",
+              "x-export-class": "verbatim"
+            },
+            "websocket": {
+              "type": "boolean",
+              "x-export-class": "verbatim"
+            }
+          },
+          "required": [
+            "http",
+            "websocket"
+          ],
+          "additionalProperties": false,
+          "x-export-class": "verbatim"
+        },
+        "provider_adapters": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "postures",
+        "check_kinds",
+        "effect_kinds",
+        "service_kinds",
+        "preview",
+        "provider_adapters"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "streams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "stream": {
+            "$ref": "../common.json#/$defs/stream",
+            "x-export-class": "verbatim"
+          },
+          "last_seq": {
+            "type": "integer",
+            "minimum": 0,
+            "x-export-class": "verbatim"
+          },
+          "first_seq": {
+            "type": "integer",
+            "minimum": 0,
+            "x-export-class": "verbatim"
+          }
+        },
+        "required": [
+          "stream",
+          "last_seq",
+          "first_seq"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "attempts": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.json#/$defs/held_attempt",
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "ordinals": {
+      "type": "object",
+      "properties": {
+        "highest_taken": {
+          "type": "integer",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "highest_taken",
+        "missing"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.json#/$defs/project_version",
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "resources": {
+      "$ref": "../live/resources.json",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "type",
+    "v",
+    "machine_id",
+    "store_id",
+    "boot_nonce",
+    "mac",
+    "host_version",
+    "engine",
+    "contracts",
+    "commands",
+    "capabilities",
+    "streams",
+    "attempts",
+    "ordinals",
+    "projects",
+    "resources"
+  ],
+  "additionalProperties": false
+}

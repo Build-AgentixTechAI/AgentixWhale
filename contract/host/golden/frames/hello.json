@@ -1,0 +1,103 @@
+{
+  "type": "hello",
+  "v": "1.0",
+  "machine_id": "m_7q2k",
+  "store_id": "00000002-0000-4000-8000-000000000002",
+  "boot_nonce": "4444444444444444444444444444444444444444444444444444444444444444",
+  "mac": "5555555555555555555555555555555555555555555555555555555555555555",
+  "host_version": "1.0.0",
+  "engine": {
+    "name": "codewhale",
+    "commit": "4f134c5000000000000000000000000000000000",
+    "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "path": "library"
+  },
+  "contracts": [
+    "1.0"
+  ],
+  "commands": [
+    "worktree.prepare",
+    "step.start",
+    "check.run"
+  ],
+  "capabilities": {
+    "postures": [
+      "engineer",
+      "reviewer"
+    ],
+    "check_kinds": [
+      "build",
+      "test"
+    ],
+    "effect_kinds": [
+      "git.push",
+      "pr.open"
+    ],
+    "service_kinds": [
+      "qa_app"
+    ],
+    "preview": {
+      "http": true,
+      "websocket": true
+    },
+    "provider_adapters": [
+      "buildx-credit"
+    ]
+  },
+  "streams": [
+    {
+      "stream": "execution:00000001-0000-4000-8000-000000000001",
+      "last_seq": 41,
+      "first_seq": 1
+    }
+  ],
+  "attempts": [
+    {
+      "fence": {
+        "execution_id": "00000001-0000-4000-8000-000000000001",
+        "segment": 1,
+        "step_id": "build.task.7",
+        "attempt": 2,
+        "lease": 1
+      },
+      "state": "finished_unacked",
+      "session_id": "ses_1"
+    }
+  ],
+  "ordinals": {
+    "highest_taken": 12,
+    "missing": [
+      10
+    ]
+  },
+  "projects": [
+    {
+      "project_id": "prj_app",
+      "knowledge_version": 3,
+      "memory_version": 7
+    }
+  ],
+  "resources": {
+    "avail_mem_gb": 6.5,
+    "commit_headroom_gb": 9.0,
+    "cpu_idle_pct": 71.0,
+    "free_disk_gb": {
+      "worktrees": 120.0,
+      "appdata": 120.0
+    },
+    "on_battery": false,
+    "max_parallel_sessions": 2,
+    "running": [
+      {
+        "fence": {
+          "execution_id": "00000001-0000-4000-8000-000000000001",
+          "segment": 1,
+          "step_id": "build.task.7",
+          "attempt": 2,
+          "lease": 1
+        },
+        "commit_mb": 1400.0
+      }
+    ]
+  }
+}

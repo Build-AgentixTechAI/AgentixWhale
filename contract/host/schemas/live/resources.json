@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Resources",
+  "description": "Live signal resources: Machine-wide, every 10 s (02 §7.5) (03 Part C §1.5)",
+  "type": "object",
+  "properties": {
+    "avail_mem_gb": {
+      "type": "number",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    },
+    "commit_headroom_gb": {
+      "type": "number",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    },
+    "cpu_idle_pct": {
+      "type": "number",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    },
+    "free_disk_gb": {
+      "type": "object",
+      "properties": {
+        "worktrees": {
+          "type": "number",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "appdata": {
+          "type": "number",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "worktrees",
+        "appdata"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "on_battery": {
+      "type": "boolean",
+      "x-export-class": "verbatim"
+    },
+    "battery_pct": {
+      "type": "number",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    },
+    "max_parallel_sessions": {
+      "type": "integer",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    },
+    "running": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fence": {
+            "$ref": "../common.json#/$defs/fence",
+            "x-export-class": "verbatim"
+          },
+          "commit_mb": {
+            "type": "number",
+            "minimum": 0,
+            "x-export-class": "verbatim"
+          }
+        },
+        "required": [
+          "fence",
+          "commit_mb"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "avail_mem_gb",
+    "commit_headroom_gb",
+    "cpu_idle_pct",
+    "free_disk_gb",
+    "on_battery",
+    "max_parallel_sessions",
+    "running"
+  ],
+  "additionalProperties": false
+}

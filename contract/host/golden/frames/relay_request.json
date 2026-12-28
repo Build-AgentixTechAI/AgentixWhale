@@ -1,0 +1,14 @@
+{
+  "type": "relay.request",
+  "v": "1.0",
+  "preview_id": "pv_1",
+  "request_id": "rq_1",
+  "method": "GET",
+  "path": "/shelf",
+  "headers": [
+    {
+      "name": "accept",
+      "value": "text/html"
+    }
+  ]
+}

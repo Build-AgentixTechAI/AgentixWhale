@@ -1,0 +1,419 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StepFinished",
+  "description": "Event step.finished on the execution stream; consumer: Orchestrator (03 Part C §1.5)",
+  "x-stream": "execution",
+  "type": "object",
+  "properties": {
+    "outcome": {
+      "$ref": "../common.json#/$defs/step_outcome",
+      "x-export-class": "verbatim"
+    },
+    "reason_code": {
+      "$ref": "../codes.json#/$defs/reason_code",
+      "x-export-class": "verbatim"
+    },
+    "detail": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "text"
+    },
+    "session_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "stop_reason": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "verbatim"
+    },
+    "head_commit": {
+      "$ref": "../common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "head_tree": {
+      "$ref": "../common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "changed_files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "path"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "A",
+              "D",
+              "M",
+              "T"
+            ],
+            "x-export-class": "verbatim"
+          },
+          "eol_only": {
+            "type": "boolean",
+            "x-export-class": "verbatim"
+          }
+        },
+        "required": [
+          "path",
+          "status",
+          "eol_only"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "scope": {
+      "type": "object",
+      "description": "The path summary of the scope facts (02 §9.3)",
+      "properties": {
+        "outside_allowed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "path"
+          },
+          "x-export-class": "path"
+        },
+        "protected_touched": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "path"
+          },
+          "x-export-class": "path"
+        },
+        "tests_deleted": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "path"
+          },
+          "x-export-class": "path"
+        },
+        "tests_modified": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "path"
+          },
+          "x-export-class": "path"
+        },
+        "test_config_changed": {
+          "type": "boolean",
+          "x-export-class": "verbatim"
+        },
+        "immutable_touched": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "path"
+          },
+          "x-export-class": "path"
+        },
+        "new_symlinks": {
+          "type": "array",
+          "items": {
+            "$ref": "../common.json#/$defs/symlink",
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        },
+        "commits": {
+          "type": "array",
+          "items": {
+            "$ref": "../common.json#/$defs/commit_info",
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "path"
+          },
+          "x-export-class": "path"
+        },
+        "merge_base": {
+          "$ref": "../common.json#/$defs/object_id",
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "outside_allowed",
+        "protected_touched",
+        "tests_deleted",
+        "tests_modified",
+        "test_config_changed",
+        "immutable_touched",
+        "new_symlinks",
+        "commits",
+        "files",
+        "merge_base"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "denials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "scope_denied",
+              "tool_denied"
+            ],
+            "x-export-class": "verbatim"
+          },
+          "action_digest": {
+            "$ref": "../common.json#/$defs/prefixed_sha256",
+            "x-export-class": "verbatim"
+          },
+          "display": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "text"
+          }
+        },
+        "required": [
+          "kind",
+          "action_digest",
+          "display"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "git_tamper": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "path"
+          },
+          "restored": {
+            "type": "boolean",
+            "x-export-class": "verbatim"
+          }
+        },
+        "required": [
+          "path",
+          "restored"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "security_findings": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.json#/$defs/security_finding",
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "time": {
+      "type": "object",
+      "properties": {
+        "ai_s": {
+          "type": "number",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "commands_s": {
+          "type": "number",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "waiting_s": {
+          "type": "number",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "queue_s": {
+          "type": "number",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "ai_s",
+        "commands_s",
+        "waiting_s",
+        "queue_s"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "duration_s": {
+      "type": "number",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    },
+    "sleep_s": {
+      "type": "number",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    },
+    "resources": {
+      "oneOf": [
+        {
+          "$ref": "../common.json#/$defs/step_resources"
+        },
+        {
+          "$ref": "../common.json#/$defs/admission"
+        }
+      ],
+      "x-export-class": "verbatim"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.json#/$defs/artifact_ref",
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "kill_proof": {
+      "$ref": "../common.json#/$defs/kill_proof",
+      "x-export-class": "verbatim"
+    },
+    "exit_code": {
+      "type": "integer",
+      "x-export-class": "verbatim"
+    },
+    "usage": {
+      "type": "object",
+      "properties": {
+        "reservation_id": {
+          "$ref": "../common.json#/$defs/id",
+          "x-export-class": "verbatim"
+        },
+        "calls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "call_id": {
+                "$ref": "../common.json#/$defs/id",
+                "x-export-class": "verbatim"
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1,
+                "x-export-class": "verbatim"
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "settled",
+                  "possibly_billed"
+                ],
+                "x-export-class": "verbatim"
+              },
+              "input_tokens": {
+                "type": "integer",
+                "minimum": 0,
+                "x-export-class": "verbatim"
+              },
+              "output_tokens": {
+                "type": "integer",
+                "minimum": 0,
+                "x-export-class": "verbatim"
+              },
+              "cached_tokens": {
+                "type": "integer",
+                "minimum": 0,
+                "x-export-class": "verbatim"
+              }
+            },
+            "required": [
+              "call_id",
+              "model",
+              "outcome",
+              "input_tokens",
+              "output_tokens",
+              "cached_tokens"
+            ],
+            "additionalProperties": false,
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        },
+        "possibly_billed": {
+          "type": "array",
+          "items": {
+            "$ref": "../common.json#/$defs/id",
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "reservation_id",
+        "calls",
+        "possibly_billed"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z_]+$",
+          "x-export-class": "verbatim"
+        },
+        "retry_after_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "category"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "outcome",
+    "reason_code",
+    "changed_files",
+    "scope",
+    "denials",
+    "git_tamper",
+    "security_findings",
+    "time",
+    "duration_s",
+    "sleep_s",
+    "resources",
+    "artifacts",
+    "usage"
+  ],
+  "additionalProperties": false
+}

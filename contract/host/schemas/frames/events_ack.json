@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EventsAck",
+  "description": "orchestrator → host: after the run-store transaction commits (03 Part C §1.2)",
+  "x-direction": "orchestrator_to_host",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "events.ack",
+      "x-export-class": "verbatim"
+    },
+    "v": {
+      "$ref": "../common.json#/$defs/version",
+      "x-export-class": "verbatim"
+    },
+    "stream": {
+      "$ref": "../common.json#/$defs/stream",
+      "x-export-class": "verbatim"
+    },
+    "through_seq": {
+      "type": "integer",
+      "minimum": 1,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "type",
+    "v",
+    "stream",
+    "through_seq"
+  ],
+  "additionalProperties": false
+}

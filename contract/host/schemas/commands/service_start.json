@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ServiceStart",
+  "description": "Command service.start: Answered by service.state; spec per kind (02 §11) (03 Part C §1.4)",
+  "x-scope": "execution",
+  "x-fence": "required",
+  "x-ordinal": true,
+  "type": "object",
+  "properties": {
+    "service_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "kind": {
+      "$ref": "../common.json#/$defs/service_kind",
+      "x-export-class": "verbatim"
+    },
+    "spec": {
+      "type": "object",
+      "x-dispatch": "kind",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "service_id",
+    "kind",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "qa_app"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "properties": {
+              "argv": {
+                "$ref": "../common.json#/$defs/argv",
+                "x-export-class": "text"
+              },
+              "cwd": {
+                "type": "string",
+                "minLength": 1,
+                "x-export-class": "path"
+              },
+              "env": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 0,
+                  "x-export-class": "text"
+                },
+                "x-export-class": "text"
+              },
+              "port_flag": {
+                "type": "string",
+                "minLength": 1,
+                "x-export-class": "verbatim"
+              },
+              "ready_probe": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "x-export-class": "text"
+                  },
+                  "deadline_s": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "x-export-class": "verbatim"
+                  }
+                },
+                "required": [
+                  "path",
+                  "deadline_s"
+                ],
+                "additionalProperties": false,
+                "x-export-class": "verbatim"
+              },
+              "uses": {
+                "type": "array",
+                "items": {
+                  "$ref": "../common.json#/$defs/id",
+                  "x-export-class": "verbatim"
+                },
+                "x-export-class": "verbatim"
+              },
+              "secrets": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 0,
+                  "x-export-class": "text"
+                },
+                "x-export-class": "text"
+              }
+            },
+            "required": [
+              "argv",
+              "cwd",
+              "env",
+              "ready_probe",
+              "uses"
+            ],
+            "additionalProperties": false,
+            "x-export-class": "verbatim"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "test_db"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "properties": {
+              "engine": {
+                "type": "string",
+                "enum": [
+                  "postgres",
+                  "mysql",
+                  "sqlite"
+                ],
+                "x-export-class": "verbatim"
+              },
+              "runtime": {
+                "type": "string",
+                "enum": [
+                  "docker",
+                  "local",
+                  "sqlite"
+                ],
+                "x-export-class": "verbatim"
+              },
+              "compose_file": {
+                "type": "string",
+                "minLength": 1,
+                "x-export-class": "path"
+              },
+              "image": {
+                "type": "string",
+                "minLength": 1,
+                "x-export-class": "verbatim"
+              },
+              "mem_limit_mb": {
+                "type": "integer",
+                "minimum": 1,
+                "x-export-class": "verbatim"
+              }
+            },
+            "required": [
+              "engine",
+              "runtime",
+              "mem_limit_mb"
+            ],
+            "additionalProperties": false,
+            "x-export-class": "verbatim"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "playwright_mcp"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "properties": {
+              "qa_service_id": {
+                "$ref": "../common.json#/$defs/id",
+                "x-export-class": "verbatim"
+              }
+            },
+            "required": [
+              "qa_service_id"
+            ],
+            "additionalProperties": false,
+            "x-export-class": "verbatim"
+          }
+        }
+      }
+    }
+  ]
+}

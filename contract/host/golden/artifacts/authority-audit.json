@@ -1,0 +1,33 @@
+{
+  "fence": {
+    "execution_id": "00000001-0000-4000-8000-000000000001",
+    "segment": 1,
+    "step_id": "build.task.7",
+    "attempt": 2,
+    "lease": 1
+  },
+  "authority_observed": {
+    "tools": [
+      "read_file",
+      "grep"
+    ],
+    "mcp_servers": [],
+    "plugins": [],
+    "plan_mode": true,
+    "shell_registered": false,
+    "write_tools_registered": false,
+    "read_guard_digest": "8888888888888888888888888888888888888888888888888888888888888888",
+    "checkout_readonly": true,
+    "tree_before": "cccccccccccccccccccccccccccccccccccccccc"
+  },
+  "calls": [
+    {
+      "tool": "read_file",
+      "decision": "allowed",
+      "display": "src/shelf/list.ts"
+    }
+  ],
+  "tree_after": "cccccccccccccccccccccccccccccccccccccccc",
+  "status_clean": true,
+  "readonly_ace_kept": true
+}

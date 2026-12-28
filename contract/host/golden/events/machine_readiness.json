@@ -1,0 +1,29 @@
+{
+  "type": "events",
+  "v": "1.0",
+  "stream": "machine",
+  "events": [
+    {
+      "seq": 12,
+      "kind": "machine.readiness",
+      "at_mono": 120000,
+      "data": {
+        "ready": true,
+        "checks": [
+          {
+            "id": "local_link",
+            "state": "ok",
+            "detail": "Proven 2 s ago",
+            "fix": "Restart BuildX Host"
+          }
+        ],
+        "host_version": "1.0.0",
+        "engine": {
+          "name": "codewhale",
+          "commit": "4f134c5000000000000000000000000000000000",
+          "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,346 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BuildxPolicy",
+  "description": "buildx.policy/1 1.0: the permission policy artifact (02 §6.1)",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1,
+      "x-export-class": "verbatim"
+    },
+    "allowed_write_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "path"
+      },
+      "x-export-class": "path"
+    },
+    "protected_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "path"
+      },
+      "x-export-class": "path"
+    },
+    "test_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "path"
+      },
+      "x-export-class": "path"
+    },
+    "immutable_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "path"
+      },
+      "x-export-class": "path"
+    },
+    "secret_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "path"
+      },
+      "x-export-class": "path"
+    },
+    "routine_commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "schemas/common.json#/$defs/id",
+            "x-export-class": "verbatim"
+          },
+          "argv": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "x-export-class": "text"
+            },
+            "minItems": 1,
+            "x-export-class": "text"
+          }
+        },
+        "required": [
+          "id",
+          "argv"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "tiers": {
+      "type": "object",
+      "properties": {
+        "privileged": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "class": {
+                "type": "string",
+                "minLength": 1,
+                "x-export-class": "verbatim"
+              },
+              "argv": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "x-export-class": "text"
+                },
+                "minItems": 1,
+                "x-export-class": "text"
+              }
+            },
+            "required": [
+              "class",
+              "argv"
+            ],
+            "additionalProperties": false,
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        },
+        "forbidden": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "class": {
+                "type": "string",
+                "minLength": 1,
+                "x-export-class": "verbatim"
+              },
+              "argv": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "x-export-class": "text"
+                },
+                "minItems": 1,
+                "x-export-class": "text"
+              }
+            },
+            "required": [
+              "class",
+              "argv"
+            ],
+            "additionalProperties": false,
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "privileged",
+        "forbidden"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "network_allow": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "pre_approved": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "grants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "action_digest": {
+            "$ref": "schemas/common.json#/$defs/prefixed_sha256",
+            "x-export-class": "verbatim"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "once",
+              "execution",
+              "project_on_machine"
+            ],
+            "x-export-class": "verbatim"
+          },
+          "action": {
+            "$ref": "schemas/common.json#/$defs/action",
+            "x-export-class": "verbatim"
+          }
+        },
+        "required": [
+          "action_digest",
+          "scope",
+          "action"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "tools": {
+      "type": "object",
+      "properties": {
+        "mcp": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "allow": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "x-export-class": "verbatim"
+                },
+                "x-export-class": "verbatim"
+              },
+              "navigate_origins": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "x-export-class": "text"
+                },
+                "x-export-class": "text"
+              }
+            },
+            "required": [
+              "allow"
+            ],
+            "additionalProperties": false,
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "mcp"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "subagents": {
+      "type": "object",
+      "properties": {
+        "workflow": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "verbatim"
+        },
+        "max_concurrent": {
+          "type": "integer",
+          "minimum": 1,
+          "x-export-class": "verbatim"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "$ref": "schemas/common.json#/$defs/id",
+                "x-export-class": "verbatim"
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1,
+                "x-export-class": "verbatim"
+              },
+              "write_roots": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "x-export-class": "path"
+                },
+                "x-export-class": "path"
+              },
+              "exact_files": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "x-export-class": "path"
+                },
+                "x-export-class": "path"
+              },
+              "disallowed_tools": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "x-export-class": "verbatim"
+                },
+                "x-export-class": "verbatim"
+              },
+              "deadline_s": {
+                "type": "integer",
+                "minimum": 1,
+                "x-export-class": "verbatim"
+              }
+            },
+            "required": [
+              "key",
+              "role",
+              "write_roots",
+              "exact_files",
+              "disallowed_tools",
+              "deadline_s"
+            ],
+            "additionalProperties": false,
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "workflow",
+        "max_concurrent",
+        "children"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "version",
+    "allowed_write_paths",
+    "protected_paths",
+    "test_paths",
+    "immutable_paths",
+    "secret_paths",
+    "routine_commands",
+    "tiers",
+    "network_allow",
+    "pre_approved",
+    "grants"
+  ],
+  "additionalProperties": false
+}

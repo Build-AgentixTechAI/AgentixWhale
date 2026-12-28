@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CheckResult",
+  "description": "Event check.result on the execution stream; consumer: Orchestrator (03 Part C §1.5)",
+  "x-stream": "execution",
+  "type": "object",
+  "properties": {
+    "check_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "kind": {
+      "$ref": "../common.json#/$defs/check_kind",
+      "x-export-class": "verbatim"
+    },
+    "outcome": {
+      "$ref": "../common.json#/$defs/check_outcome",
+      "x-export-class": "verbatim"
+    },
+    "reason_code": {
+      "$ref": "../codes.json#/$defs/reason_code",
+      "x-export-class": "verbatim"
+    },
+    "exit_code": {
+      "type": "integer",
+      "x-export-class": "verbatim"
+    },
+    "duration_s": {
+      "type": "number",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    },
+    "sleep_s": {
+      "type": "number",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    },
+    "counts": {
+      "$ref": "../common.json#/$defs/counts",
+      "x-export-class": "verbatim"
+    },
+    "counts_source": {
+      "$ref": "../common.json#/$defs/counts_source",
+      "x-export-class": "verbatim"
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "../../artifacts/migration-result.schema.json#/$defs/phase"
+          },
+          {
+            "$ref": "../../artifacts/negative-control-result.schema.json#/$defs/phase"
+          }
+        ],
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "failed_tests": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "text"
+      },
+      "x-export-class": "text"
+    },
+    "data": {
+      "type": "string",
+      "enum": [
+        "seed",
+        "snapshot"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "data_sha256": {
+      "$ref": "../common.json#/$defs/sha256",
+      "x-export-class": "verbatim"
+    },
+    "security_findings": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.json#/$defs/security_finding",
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "facts": {
+      "$ref": "../common.json#/$defs/digest_ref",
+      "x-export-class": "verbatim"
+    },
+    "command_digest": {
+      "$ref": "../common.json#/$defs/sha256",
+      "x-export-class": "verbatim"
+    },
+    "frozen_blobs_verified": {
+      "type": "boolean",
+      "x-export-class": "verbatim"
+    },
+    "log": {
+      "$ref": "../common.json#/$defs/digest_ref",
+      "x-export-class": "verbatim"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.json#/$defs/artifact_ref",
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "resources": {
+      "$ref": "../common.json#/$defs/step_resources",
+      "x-export-class": "verbatim"
+    },
+    "report_path": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "path"
+    },
+    "script_digest_observed": {
+      "$ref": "../common.json#/$defs/sha256",
+      "x-export-class": "verbatim"
+    },
+    "scope": {
+      "$ref": "../common.json#/$defs/digest_ref",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "check_id",
+    "kind",
+    "outcome",
+    "duration_s",
+    "sleep_s",
+    "counts_source",
+    "command_digest",
+    "log",
+    "artifacts",
+    "resources"
+  ],
+  "additionalProperties": false
+}

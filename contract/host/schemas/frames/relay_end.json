@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RelayEnd",
+  "description": "both: preview relay frame (03 Part C §1.12) (03 Part C §1.2)",
+  "x-direction": "both",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "relay.end",
+      "x-export-class": "verbatim"
+    },
+    "v": {
+      "$ref": "../common.json#/$defs/version",
+      "x-export-class": "verbatim"
+    },
+    "request_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "error": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z_]+$",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "type",
+    "v",
+    "request_id"
+  ],
+  "additionalProperties": false
+}

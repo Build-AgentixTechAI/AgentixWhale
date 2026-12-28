@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MachineReadiness",
+  "description": "Event machine.readiness on the machine stream; consumer: Orchestrator (dispatch); folded into its machine.readiness (03 Part C §1.5)",
+  "x-stream": "machine",
+  "type": "object",
+  "properties": {
+    "ready": {
+      "type": "boolean",
+      "x-export-class": "verbatim"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "../codes.json#/$defs/doctor_check",
+            "x-export-class": "verbatim"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "warn",
+              "fail"
+            ],
+            "x-export-class": "verbatim"
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "text"
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "text"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "detail",
+          "fix"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "host_version": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "verbatim"
+    },
+    "engine": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "verbatim"
+        },
+        "commit": {
+          "$ref": "../common.json#/$defs/object_id",
+          "x-export-class": "verbatim"
+        },
+        "sha256": {
+          "$ref": "../common.json#/$defs/sha256",
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "name",
+        "commit",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "ready",
+    "checks",
+    "host_version",
+    "engine"
+  ],
+  "additionalProperties": false
+}

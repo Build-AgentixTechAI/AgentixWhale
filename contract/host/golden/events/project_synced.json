@@ -1,0 +1,18 @@
+{
+  "type": "events",
+  "v": "1.0",
+  "stream": "project:prj_app",
+  "events": [
+    {
+      "seq": 12,
+      "kind": "project.synced",
+      "at_mono": 120000,
+      "data": {
+        "project_id": "prj_app",
+        "knowledge_version": 4,
+        "inputs_version": 4,
+        "memory_version": 7
+      }
+    }
+  ]
+}

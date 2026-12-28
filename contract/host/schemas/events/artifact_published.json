@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ArtifactPublished",
+  "description": "Event artifact.published on the any stream; consumer: Orchestrator, which uploads the file and relays the event (03 Part C §1.5)",
+  "x-stream": "any",
+  "type": "object",
+  "properties": {
+    "sha256": {
+      "$ref": "../common.json#/$defs/sha256",
+      "x-export-class": "verbatim"
+    },
+    "kind": {
+      "$ref": "../common.json#/$defs/artifact_ref/properties/kind",
+      "x-export-class": "verbatim"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "path"
+    },
+    "content_type": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "verbatim"
+    },
+    "size": {
+      "type": "integer",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "sha256",
+    "kind",
+    "name",
+    "content_type",
+    "size"
+  ],
+  "additionalProperties": false
+}

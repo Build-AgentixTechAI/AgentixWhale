@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProjectSync",
+  "description": "Command project.sync: Answered by project.synced (05 §1) (03 Part C §1.4)",
+  "x-scope": "machine",
+  "x-fence": "none",
+  "x-ordinal": true,
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "knowledge_version": {
+      "type": "integer",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    },
+    "memory_version": {
+      "type": "integer",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.json#/$defs/sha256",
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "project_id",
+    "knowledge_version",
+    "memory_version",
+    "artifacts"
+  ],
+  "additionalProperties": false
+}

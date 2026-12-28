@@ -1,0 +1,19 @@
+{
+  "type": "telemetry",
+  "v": "1.0",
+  "stream": "telemetry",
+  "records": [
+    {
+      "seq": 5,
+      "kind": "step.timing",
+      "at": "2026-12-29T10:00:00Z",
+      "data": {
+        "step_id": "build.task.7",
+        "duration_s": 312
+      }
+    }
+  ],
+  "drops": {
+    "export_unknown_field": 0
+  }
+}

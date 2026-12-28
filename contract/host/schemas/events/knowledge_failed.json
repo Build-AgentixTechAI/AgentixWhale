@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KnowledgeFailed",
+  "description": "Event knowledge.failed on the project stream; consumer: As knowledge.built (03 Part C §1.5)",
+  "x-stream": "project",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "reason_code": {
+      "$ref": "../codes.json#/$defs/reason_code",
+      "x-export-class": "verbatim"
+    },
+    "detail": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "text"
+    }
+  },
+  "required": [
+    "project_id",
+    "reason_code"
+  ],
+  "additionalProperties": false
+}

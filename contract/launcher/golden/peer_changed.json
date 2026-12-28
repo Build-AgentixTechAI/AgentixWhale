@@ -1,0 +1,8 @@
+{
+  "type": "peer_changed",
+  "peer": {
+    "pid": 5120,
+    "create_time": 133800000000000000,
+    "image_path": "C:/Users/u/AppData/Local/BuildX/python/3.12.8-1/python.exe"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "command",
+  "v": "1.0",
+  "command_id": "cmd_workspace_add",
+  "kind": "workspace.add",
+  "scope": "machine",
+  "ordinal": 7,
+  "issued_by": "orchestrator",
+  "issued_at": "2026-12-29T10:00:00Z",
+  "payload": {
+    "workspace_id": "ws_app",
+    "project_id": "prj_app",
+    "path": "C:/work/app",
+    "remote_url": "https://gitlab.example/team/app.git",
+    "base_branch": "main"
+  }
+}

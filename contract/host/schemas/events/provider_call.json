@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProviderCall",
+  "description": "Event provider.call on the execution stream; consumer: Orchestrator: the credit client's settlement (03 Part C §1.5)",
+  "x-stream": "execution",
+  "type": "object",
+  "properties": {
+    "call_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "reservation_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "verbatim"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "completed",
+        "failed",
+        "possibly_billed"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "usage": {
+      "$ref": "../common.json#/$defs/usage_tokens",
+      "x-export-class": "verbatim"
+    },
+    "retry_after_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "call_id",
+    "reservation_id",
+    "model",
+    "outcome",
+    "duration_ms"
+  ],
+  "additionalProperties": false
+}

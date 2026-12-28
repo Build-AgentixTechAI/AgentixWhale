@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorkspaceRemove",
+  "description": "Command workspace.remove: Answered by workspace.state {removed} (03 Part C §1.4)",
+  "x-scope": "machine",
+  "x-fence": "none",
+  "x-ordinal": true,
+  "type": "object",
+  "properties": {
+    "workspace_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "workspace_id"
+  ],
+  "additionalProperties": false
+}

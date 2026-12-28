@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentStarted",
+  "description": "Event agent.started on the execution stream; consumer: Orchestrator: agent_sessions, relayed as agent.started (03 Part C §1.5)",
+  "x-stream": "execution",
+  "type": "object",
+  "properties": {
+    "agent_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "child_key": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "parent_agent_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "workflow_run_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "role": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "verbatim"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "lead",
+        "sub_agent"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "profile": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "verbatim"
+    },
+    "fresh_context": {
+      "type": "boolean",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "agent_id",
+    "child_key",
+    "role",
+    "kind",
+    "profile",
+    "fresh_context"
+  ],
+  "additionalProperties": false
+}

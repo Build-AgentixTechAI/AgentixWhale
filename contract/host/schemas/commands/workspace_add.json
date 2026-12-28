@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorkspaceAdd",
+  "description": "Command workspace.add: Answered by workspace.state (03 Part C §1.4)",
+  "x-scope": "machine",
+  "x-fence": "none",
+  "x-ordinal": true,
+  "type": "object",
+  "properties": {
+    "workspace_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "project_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "path"
+    },
+    "remote_url": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "text"
+    },
+    "base_branch": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "workspace_id",
+    "project_id",
+    "path",
+    "remote_url",
+    "base_branch"
+  ],
+  "additionalProperties": false
+}

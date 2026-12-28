@@ -1,0 +1,17 @@
+{
+  "type": "events",
+  "v": "1.0",
+  "stream": "machine",
+  "events": [
+    {
+      "seq": 12,
+      "kind": "host.update_state",
+      "at_mono": 120000,
+      "data": {
+        "component": "host",
+        "version": "1.0.4",
+        "state": "staged"
+      }
+    }
+  ]
+}

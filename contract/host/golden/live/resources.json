@@ -1,0 +1,28 @@
+{
+  "type": "live",
+  "v": "1.0",
+  "signal": "resources",
+  "data": {
+    "avail_mem_gb": 6.5,
+    "commit_headroom_gb": 9.0,
+    "cpu_idle_pct": 71.0,
+    "free_disk_gb": {
+      "worktrees": 120.0,
+      "appdata": 120.0
+    },
+    "on_battery": false,
+    "max_parallel_sessions": 2,
+    "running": [
+      {
+        "fence": {
+          "execution_id": "00000001-0000-4000-8000-000000000001",
+          "segment": 1,
+          "step_id": "build.task.7",
+          "attempt": 2,
+          "lease": 1
+        },
+        "commit_mb": 1400.0
+      }
+    ]
+  }
+}

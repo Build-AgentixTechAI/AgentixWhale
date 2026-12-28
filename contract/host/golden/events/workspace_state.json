@@ -1,0 +1,19 @@
+{
+  "type": "events",
+  "v": "1.0",
+  "stream": "machine",
+  "events": [
+    {
+      "seq": 12,
+      "kind": "workspace.state",
+      "at_mono": 120000,
+      "data": {
+        "workspace_id": "ws_app",
+        "state": "ready",
+        "mirror_ok": true,
+        "remote_url": "https://gitlab.example/team/app.git",
+        "warnings": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "type": "relay.ws.close",
+  "v": "1.0",
+  "request_id": "rq_2",
+  "code": 1001,
+  "reason": "idle"
+}

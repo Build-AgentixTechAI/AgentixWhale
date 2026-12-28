@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Telemetry",
+  "description": "host → orchestrator: a batch on the telemetry stream with cumulative drop counters (02 §17) (03 Part C §1.2)",
+  "x-direction": "host_to_orchestrator",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "telemetry",
+      "x-export-class": "verbatim"
+    },
+    "v": {
+      "$ref": "../common.json#/$defs/version",
+      "x-export-class": "verbatim"
+    },
+    "stream": {
+      "const": "telemetry",
+      "x-export-class": "verbatim"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1,
+            "x-export-class": "verbatim"
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_.]*$",
+            "x-export-class": "verbatim"
+          },
+          "at": {
+            "$ref": "../common.json#/$defs/timestamp",
+            "x-export-class": "verbatim"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ],
+              "pattern": "^[A-Za-z0-9_.:-]+$",
+              "maxLength": 200,
+              "x-export-class": "verbatim"
+            },
+            "x-export-class": "verbatim"
+          }
+        },
+        "required": [
+          "seq",
+          "kind",
+          "at",
+          "data"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "minItems": 1,
+      "maxItems": 500,
+      "x-export-class": "verbatim"
+    },
+    "drops": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "type",
+    "v",
+    "stream",
+    "records",
+    "drops"
+  ],
+  "additionalProperties": false
+}

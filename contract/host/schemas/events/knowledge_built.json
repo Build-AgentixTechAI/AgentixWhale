@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KnowledgeBuilt",
+  "description": "Event knowledge.built on the project stream; consumer: Orchestrator: uploads the artifacts and relays the event (03 Part C §1.5)",
+  "x-stream": "project",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "commit": {
+      "$ref": "../common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "inputs_version": {
+      "type": "integer",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "components_total": {
+          "type": "integer",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "components_covered": {
+          "type": "integer",
+          "minimum": 0,
+          "x-export-class": "verbatim"
+        },
+        "incomplete": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "components_total",
+        "components_covered",
+        "incomplete"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "kb_summary",
+              "kb_map",
+              "kb_card"
+            ],
+            "x-export-class": "verbatim"
+          },
+          "sha256": {
+            "$ref": "../common.json#/$defs/sha256",
+            "x-export-class": "verbatim"
+          }
+        },
+        "required": [
+          "kind",
+          "sha256"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "project_id",
+    "commit",
+    "inputs_version",
+    "coverage",
+    "artifacts"
+  ],
+  "additionalProperties": false
+}

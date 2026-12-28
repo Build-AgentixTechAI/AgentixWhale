@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProjectSynced",
+  "description": "Event project.synced on the project stream; consumer: Orchestrator, relayed (03 Part C §1.5)",
+  "x-stream": "project",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "knowledge_version": {
+      "type": "integer",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    },
+    "inputs_version": {
+      "type": "integer",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    },
+    "memory_version": {
+      "type": "integer",
+      "minimum": 0,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "project_id",
+    "knowledge_version",
+    "inputs_version",
+    "memory_version"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,95 @@
+{
+  "type": "events",
+  "v": "1.0",
+  "stream": "machine",
+  "events": [
+    {
+      "seq": 12,
+      "kind": "machine.snapshot",
+      "at_mono": 120000,
+      "data": {
+        "readiness": {
+          "ready": true,
+          "checks": [
+            {
+              "id": "local_link",
+              "state": "ok",
+              "detail": "Proven 2 s ago",
+              "fix": "Restart BuildX Host"
+            }
+          ],
+          "host_version": "1.0.0",
+          "engine": {
+            "name": "codewhale",
+            "commit": "4f134c5000000000000000000000000000000000",
+            "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          }
+        },
+        "attempts": [
+          {
+            "fence": {
+              "execution_id": "00000001-0000-4000-8000-000000000001",
+              "segment": 1,
+              "step_id": "build.task.7",
+              "attempt": 2,
+              "lease": 1
+            },
+            "state": "running",
+            "session_id": "ses_1"
+          }
+        ],
+        "worktrees": [
+          {
+            "worktree_id": "wt_1",
+            "execution_id": "00000001-0000-4000-8000-000000000001",
+            "purpose": "work"
+          }
+        ],
+        "services": [],
+        "previews": [],
+        "effects": [
+          {
+            "effect_key": "fx_push_1",
+            "state": "succeeded"
+          }
+        ],
+        "projects": [
+          {
+            "project_id": "prj_app",
+            "knowledge_version": 4,
+            "memory_version": 7
+          }
+        ],
+        "resources": {
+          "avail_mem_gb": 6.5,
+          "commit_headroom_gb": 9.0,
+          "cpu_idle_pct": 71.0,
+          "free_disk_gb": {
+            "worktrees": 120.0,
+            "appdata": 120.0
+          },
+          "on_battery": false,
+          "max_parallel_sessions": 2,
+          "running": [
+            {
+              "fence": {
+                "execution_id": "00000001-0000-4000-8000-000000000001",
+                "segment": 1,
+                "step_id": "build.task.7",
+                "attempt": 2,
+                "lease": 1
+              },
+              "commit_mb": 1400.0
+            }
+          ]
+        },
+        "commands": [
+          {
+            "command_id": "cmd_step_start",
+            "state": "taken"
+          }
+        ]
+      }
+    }
+  ]
+}

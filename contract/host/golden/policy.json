@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "allowed_write_paths": [
+    "src/shelf/**",
+    "tests/shelf/**"
+  ],
+  "protected_paths": [
+    ".buildx/**",
+    ".gitlab-ci.yml",
+    ".github/**",
+    "package.json",
+    "package-lock.json"
+  ],
+  "test_paths": [
+    "tests/**",
+    "**/*.test.ts"
+  ],
+  "immutable_paths": [
+    "tests/acceptance/**"
+  ],
+  "secret_paths": [
+    "config/secrets/**"
+  ],
+  "routine_commands": [
+    {
+      "id": "test",
+      "argv": [
+        "pytest",
+        "<rest>"
+      ]
+    }
+  ],
+  "tiers": {
+    "privileged": [
+      {
+        "class": "dependency_add",
+        "argv": [
+          "npm",
+          "install",
+          "<arg>",
+          "<rest>"
+        ]
+      }
+    ],
+    "forbidden": [
+      {
+        "class": "force_push",
+        "argv": [
+          "git",
+          "push",
+          "<rest>",
+          "--force|-f|--force-with-lease",
+          "<rest>"
+        ]
+      }
+    ]
+  },
+  "network_allow": [
+    "registry.npmjs.org",
+    "pypi.org",
+    "files.pythonhosted.org"
+  ],
+  "pre_approved": [
+    "dependency_add"
+  ],
+  "grants": [
+    {
+      "action_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "scope": "once",
+      "action": {
+        "kind": "shell",
+        "program": "npm",
+        "verb": "install",
+        "targets": [
+          "lodash"
+        ],
+        "flags": []
+      }
+    }
+  ],
+  "tools": {
+    "mcp": {
+      "playwright_mcp": {
+        "allow": [
+          "browser_navigate",
+          "browser_click",
+          "browser_snapshot"
+        ],
+        "navigate_origins": [
+          "http://127.0.0.1:{qa_port}"
+        ]
+      }
+    }
+  },
+  "subagents": {
+    "workflow": "build-task",
+    "max_concurrent": 2,
+    "children": [
+      {
+        "key": "test_author",
+        "role": "test-author",
+        "write_roots": [
+          "tests/shelf/"
+        ],
+        "exact_files": [],
+        "disallowed_tools": [
+          "shell"
+        ],
+        "deadline_s": 1800
+      }
+    ]
+  }
+}

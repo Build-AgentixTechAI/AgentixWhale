@@ -1,0 +1,16 @@
+{
+  "type": "live",
+  "v": "1.0",
+  "signal": "activity",
+  "fence": {
+    "execution_id": "00000001-0000-4000-8000-000000000001",
+    "segment": 1,
+    "step_id": "build.task.7",
+    "attempt": 2,
+    "lease": 1
+  },
+  "data": {
+    "text": "Running the unit tests",
+    "quiet_s": 4
+  }
+}

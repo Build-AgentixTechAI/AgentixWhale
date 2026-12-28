@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AuthorityAudit",
+  "description": "The reviewer authority_audit artifact (02 §14.6)",
+  "type": "object",
+  "properties": {
+    "fence": {
+      "$ref": "../schemas/common.json#/$defs/fence",
+      "x-export-class": "verbatim"
+    },
+    "authority_observed": {
+      "type": "object",
+      "properties": {
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        },
+        "mcp_servers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        },
+        "plugins": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "verbatim"
+          },
+          "x-export-class": "verbatim"
+        },
+        "plan_mode": {
+          "type": "boolean",
+          "x-export-class": "verbatim"
+        },
+        "shell_registered": {
+          "type": "boolean",
+          "x-export-class": "verbatim"
+        },
+        "write_tools_registered": {
+          "type": "boolean",
+          "x-export-class": "verbatim"
+        },
+        "read_guard_digest": {
+          "$ref": "../schemas/common.json#/$defs/sha256",
+          "x-export-class": "verbatim"
+        },
+        "checkout_readonly": {
+          "type": "boolean",
+          "x-export-class": "verbatim"
+        },
+        "tree_before": {
+          "$ref": "../schemas/common.json#/$defs/object_id",
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "tools",
+        "mcp_servers",
+        "plugins",
+        "plan_mode",
+        "shell_registered",
+        "write_tools_registered",
+        "read_guard_digest",
+        "checkout_readonly",
+        "tree_before"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "calls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "verbatim"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "allowed",
+              "denied"
+            ],
+            "x-export-class": "verbatim"
+          },
+          "action_digest": {
+            "$ref": "../schemas/common.json#/$defs/prefixed_sha256",
+            "x-export-class": "verbatim"
+          },
+          "display": {
+            "type": "string",
+            "minLength": 1,
+            "x-export-class": "text"
+          }
+        },
+        "required": [
+          "tool",
+          "decision",
+          "display"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
+    },
+    "tree_after": {
+      "$ref": "../schemas/common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "status_clean": {
+      "type": "boolean",
+      "x-export-class": "verbatim"
+    },
+    "readonly_ace_kept": {
+      "type": "boolean",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "fence",
+    "authority_observed",
+    "calls",
+    "tree_after",
+    "status_clean",
+    "readonly_ace_kept"
+  ],
+  "additionalProperties": false
+}

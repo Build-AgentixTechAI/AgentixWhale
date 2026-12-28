@@ -1,0 +1,16 @@
+{
+  "type": "relay.ws.open",
+  "v": "1.0",
+  "preview_id": "pv_1",
+  "request_id": "rq_2",
+  "path": "/_hmr",
+  "headers": [
+    {
+      "name": "origin",
+      "value": "https://studio.example"
+    }
+  ],
+  "subprotocols": [
+    "vite-hmr"
+  ]
+}

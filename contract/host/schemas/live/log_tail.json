@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LogTail",
+  "description": "Live signal log.tail: At most once per 2 s per attempt, 50 lines or 8 KB; the fence is the live frame's (03 Part C §1.5)",
+  "type": "object",
+  "properties": {
+    "agent_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "first_line": {
+      "type": "integer",
+      "minimum": 1,
+      "x-export-class": "verbatim"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 0,
+        "x-export-class": "text"
+      },
+      "maxItems": 50,
+      "x-export-class": "text"
+    }
+  },
+  "required": [
+    "first_line",
+    "lines"
+  ],
+  "additionalProperties": false
+}

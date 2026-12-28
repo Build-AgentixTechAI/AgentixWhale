@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MachineDisconnect",
+  "description": "Command machine.disconnect: The host closes and stops reconnecting (03 Part C §1.4)",
+  "x-scope": "machine",
+  "x-fence": "none",
+  "x-ordinal": true,
+  "type": "object",
+  "properties": {
+    "stop_work": {
+      "type": "boolean",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "stop_work"
+  ],
+  "additionalProperties": false
+}

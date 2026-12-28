@@ -1,0 +1,13 @@
+{
+  "type": "command",
+  "v": "1.0",
+  "command_id": "cmd_workspace_remove",
+  "kind": "workspace.remove",
+  "scope": "machine",
+  "ordinal": 7,
+  "issued_by": "orchestrator",
+  "issued_at": "2026-12-29T10:00:00Z",
+  "payload": {
+    "workspace_id": "ws_app"
+  }
+}
