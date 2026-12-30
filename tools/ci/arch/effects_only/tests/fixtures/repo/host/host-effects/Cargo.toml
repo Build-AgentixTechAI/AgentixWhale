@@ -1,0 +1,7 @@
+[package]
+name = "buildx-host-effects"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+octocrab = "0.44"
