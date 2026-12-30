@@ -1,0 +1,27 @@
+# Settings of the code-quality lints (02#32; 01 §15), read by tools/ci/quality/check_quality.py.
+
+[scope]
+# Workspace members (root Cargo.toml) whose path starts with one of these are linted; upstream's crates/,
+# vendor/ and tests/ never are.
+roots = ["host/"]
+
+[limits]
+max_file_lines = 500
+# Function length is clippy's too_many_lines; its threshold is in clippy.toml here and must equal this.
+max_function_lines = 80
+
+[logging]
+# The host's one logging module (02 §2.1 host-telemetry: export allowlist, redaction, bounded queue, sinks).
+# Only crates under these folders may use or depend on a logging crate. host-telemetry does not exist yet.
+logging_module = ["host/host-telemetry/"]
+logging_crates = ["log", "tracing", "tracing-subscriber", "tracing-appender", "tracing-log", "env_logger",
+                  "slog", "fern", "log4rs", "flexi_logger", "simplelog"]
+# Files whose print!/println!/eprint!/eprintln! are the command line's own output (stdout and usage errors),
+# not logging. dbg! is allowed nowhere.
+cli_output = ["host/host-bin/src/main.rs"]
+
+[reason_codes]
+# The reason codes of 05 (03 Part C §1.6), mirrored in the host contract.
+codes_file = "contract/host/schemas/codes.json"
+# Codes agreed in the plan but not yet in codes_file. Each entry is removed once codes_file has it.
+pending = "tools/ci/quality/reason_codes_pending.toml"

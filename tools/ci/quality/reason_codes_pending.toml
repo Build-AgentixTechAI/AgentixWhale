@@ -1,0 +1,6 @@
+# Reason codes agreed in the plan's 03 Part C §1.6 table but not yet in contract/host/schemas/codes.json
+# (contract changes belong to 02#33's branch). check_quality.py allows them, and fails once codes.json has one,
+# so this overlay shrinks to nothing and is then deleted. Never add a code here that the plan does not list.
+
+[pending.usage_error]
+note = "D-IMP-52; in codes.json once 02#33-or-later lands"

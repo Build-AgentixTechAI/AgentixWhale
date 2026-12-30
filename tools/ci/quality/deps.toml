@@ -1,0 +1,5 @@
+# Why each host crate depends on each of its crates (02#32; 01 §15: a new dependency needs a written reason).
+# One table per host crate's package name; one line per entry of its [dependencies], [dev-dependencies] and
+# [build-dependencies] (workspace = true entries too):   [<package>]  <dep> = "why"
+# check_quality.py fails on a dependency with no line here, and on a line for a dependency the crate dropped.
+# buildx-host-bin has no dependencies (std only), so there are no tables yet.
