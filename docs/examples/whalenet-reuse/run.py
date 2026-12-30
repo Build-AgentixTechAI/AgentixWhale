@@ -9,8 +9,6 @@ import subprocess
 import sys
 import time
 
-import utils.transport
-import utils.session
 HERE = Path(__file__).resolve().parent
 
 
