@@ -49,3 +49,24 @@ uv run --no-project --python 3.12 --with jsonschema==4.23.0 --with pytest==8.3.4
 ```
 
 The kit fails on a schema that is not valid 2020-12, a property without `x-export-class`, an open object, a schema without a golden file or a golden file without a schema, a golden file that fails its schema (the fence, ordinal, scope and stream rules included), and an execution-stream event whose fence names another execution, the one rule a schema cannot state.
+
+## 1.0 amendment (29 Dec 2026)
+
+Phase 1 is not closed, so the contract is not frozen: the amendment is made in place and `VERSION` stays `1.0` (BuildX task 02#33; 03 Part C §1.4 to §1.6). A frame that fails an amended schema is refused `contract_invalid`. Every new property carries its `x-export-class`: `verbatim`, except `worktree.refreshed.files[]` (`path`), `check.result.server_errors` (`text`) and the argv lists of the `qa_app` steps (`text`, as the existing `argv`).
+
+**Owner changes OC2 and OC4 (01 §13.7).**
+- `provider.call` has outcome `completed`, `failed`, `cancelled` or `possibly_billed`; `sent` and `started_at` are required; `cancel_reason?` (a reason code, only on a `cancelled` call), `agent_id?` and `usage.cache_write_tokens?` are new. Every `usage` token field is optional: one the provider did not report is absent, never 0. The event travels on the execution's stream or, for the knowledge coordinator's own attempt, the machine stream, with its fence in the envelope either way.
+- `effect.reconcile` has kind `merge_followup` with `natural_key {host, repo, target, merged_sha, pr}`; `effect.result` answers it with `observed {ci_state, parent_ci_state, reverted_by?, reverted_at?, revert_pr?, checked_through_sha}`.
+- `knowledge.build` already requires its fence; a golden frame shows the coordinator's own attempt.
+
+**LR3 (01 §13.8).**
+- Command `worktree.refresh_base {worktree_id, target}` and event `worktree.refreshed {worktree_id, outcome: updated | unchanged | conflict | failed, target, target_commit, head_commit, tree, files[]?, reason_code?: git_error | workspace_locked}`; `conflict` requires `files[]`.
+- The `resources` signal carries `executions [{execution_id, jobs, sessions, commit_mb, reserved_mb, cpu_pct}]`, required; the `resources` inside `hello` and `machine.snapshot` carry it too.
+
+**D-IMP-28 (01 §13.9).**
+- Service kinds `mail_sink` (`spec {}`) and `http_stub` (`spec {responses {sha256}, oidc?}`); the `qa_app` spec gains `before[]`, `seed[]`, `stub_env`, `personas[]` and `marker`, its `secrets` entries may be `{generate: true}` (a value beside `generate` is refused), and the `playwright_mcp` spec gains `persona_id?`.
+- Commands `service.snapshot` and `service.restore` and events `service.snapshotted` and `service.restored`.
+- `service.state.reason_code` may be `qa_env_failed`; the reason codes also list `apply_now`, which `step.cancel` and `provider.call.cancel_reason` already named in the plans.
+- `check.run` kind `qa_case` with `case {case_id, scenario_id, persona_id, kind: ui | api | cli | data, check_ref}` and `snapshot_id`; `check.result` gains `server_errors` and `outbound_hosts[]`, both required for `qa_case`, whose artifacts include a `qa_result` (`buildx.qa-result/1`). The check kind `playwright_journey` is removed.
+
+**Conformance.** Besides its own golden frame, a message may have variants, `golden/<category>/<name>.<variant>.json`, one per case its schema tells apart (the outcomes of `provider.call`, the four results of `worktree.refresh_base`, each `qa_case` kind). The kit validates each against the same schema and refuses a variant that carries another message or has none.

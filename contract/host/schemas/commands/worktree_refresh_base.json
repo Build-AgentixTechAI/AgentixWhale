@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorktreeRefreshBase",
+  "description": "Command worktree.refresh_base: Merges the target branch's head into the execution's branch; never rebases, never pushes; answered by worktree.refreshed (03 Part C §1.4; 02 §8.6)",
+  "x-scope": "execution",
+  "x-fence": "required",
+  "x-ordinal": true,
+  "type": "object",
+  "properties": {
+    "worktree_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "worktree_id",
+    "target"
+  ],
+  "additionalProperties": false
+}

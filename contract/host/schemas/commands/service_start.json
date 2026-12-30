@@ -99,11 +99,123 @@
               "secrets": {
                 "type": "object",
                 "additionalProperties": {
-                  "type": "string",
-                  "minLength": 0,
+                  "x-export-class": "text",
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 0,
+                      "x-export-class": "text"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "generate": {
+                          "const": true,
+                          "x-export-class": "verbatim"
+                        }
+                      },
+                      "required": [
+                        "generate"
+                      ],
+                      "additionalProperties": false,
+                      "x-export-class": "verbatim"
+                    }
+                  ]
+                },
+                "x-export-class": "text"
+              },
+              "before": {
+                "type": "array",
+                "items": {
+                  "$ref": "../common.json#/$defs/argv",
                   "x-export-class": "text"
                 },
                 "x-export-class": "text"
+              },
+              "seed": {
+                "type": "array",
+                "items": {
+                  "$ref": "../common.json#/$defs/argv",
+                  "x-export-class": "text"
+                },
+                "x-export-class": "text"
+              },
+              "stub_env": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "../common.json#/$defs/id",
+                  "x-export-class": "verbatim"
+                },
+                "x-export-class": "verbatim"
+              },
+              "personas": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "persona_id": {
+                      "$ref": "../common.json#/$defs/id",
+                      "x-export-class": "verbatim"
+                    },
+                    "provisioning": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "seed",
+                            "command",
+                            "api"
+                          ],
+                          "x-export-class": "verbatim"
+                        },
+                        "ref": {
+                          "type": "string",
+                          "minLength": 1,
+                          "x-export-class": "verbatim"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "ref"
+                      ],
+                      "additionalProperties": false,
+                      "x-export-class": "verbatim"
+                    },
+                    "sign_in": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "form",
+                            "api_token",
+                            "sso_stub"
+                          ],
+                          "x-export-class": "verbatim"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ],
+                      "additionalProperties": false,
+                      "x-export-class": "verbatim"
+                    }
+                  },
+                  "required": [
+                    "persona_id",
+                    "provisioning",
+                    "sign_in"
+                  ],
+                  "additionalProperties": false,
+                  "x-export-class": "verbatim"
+                },
+                "x-export-class": "verbatim"
+              },
+              "marker": {
+                "type": "string",
+                "pattern": "^qa-.{8}$",
+                "x-export-class": "verbatim"
               }
             },
             "required": [
@@ -199,10 +311,71 @@
               "qa_service_id": {
                 "$ref": "../common.json#/$defs/id",
                 "x-export-class": "verbatim"
+              },
+              "persona_id": {
+                "$ref": "../common.json#/$defs/id",
+                "x-export-class": "verbatim"
               }
             },
             "required": [
               "qa_service_id"
+            ],
+            "additionalProperties": false,
+            "x-export-class": "verbatim"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "mail_sink"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false,
+            "x-export-class": "verbatim"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "http_stub"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "properties": {
+              "responses": {
+                "$ref": "../common.json#/$defs/digest_ref",
+                "x-export-class": "verbatim"
+              },
+              "oidc": {
+                "type": "boolean",
+                "x-export-class": "verbatim"
+              }
+            },
+            "required": [
+              "responses"
             ],
             "additionalProperties": false,
             "x-export-class": "verbatim"

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ServiceRestored",
+  "description": "Event service.restored on the execution stream; consumer: Orchestrator: qa_run, before each scenario (03 Part C §1.5; 02 §11.2)",
+  "x-stream": "execution",
+  "type": "object",
+  "properties": {
+    "service_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "snapshot_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "restored",
+        "failed"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "reason_code": {
+      "const": "qa_env_failed",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "service_id",
+    "snapshot_id",
+    "outcome"
+  ],
+  "additionalProperties": false
+}

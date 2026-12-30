@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorktreeRefreshed",
+  "description": "Event worktree.refreshed on the execution stream; consumer: Orchestrator: Deliver's refresh against the target (03 Part C §1.5; 02 §8.6)",
+  "x-stream": "execution",
+  "type": "object",
+  "properties": {
+    "worktree_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "updated",
+        "unchanged",
+        "conflict",
+        "failed"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "verbatim"
+    },
+    "target_commit": {
+      "$ref": "../common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "head_commit": {
+      "$ref": "../common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "tree": {
+      "$ref": "../common.json#/$defs/object_id",
+      "x-export-class": "verbatim"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "path"
+      },
+      "minItems": 1,
+      "x-export-class": "path"
+    },
+    "reason_code": {
+      "$ref": "../codes.json#/$defs/reason_code",
+      "enum": [
+        "git_error",
+        "workspace_locked"
+      ],
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "worktree_id",
+    "outcome",
+    "target",
+    "head_commit",
+    "tree"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "conflict"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "required": [
+          "files"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "updated",
+              "unchanged",
+              "conflict"
+            ]
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "required": [
+          "target_commit"
+        ]
+      }
+    }
+  ]
+}
