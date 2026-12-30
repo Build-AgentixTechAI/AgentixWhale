@@ -50,6 +50,7 @@ members = [
     "tests/portable-session",
     "tests/portable-config",
     "tests/portable-core-navigation",
+    "host/host-bin",
 ]
 default-members = ["crates/cli"]
 resolver = "2"

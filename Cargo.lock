@@ -738,6 +738,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "buildx-host-bin"
+version = "0.10.6"
+
+[[package]]
 name = "bumpalo"
 version = "3.20.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -1,0 +1,15 @@
+[package]
+name = "buildx-host-bin"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "The buildx-host binary: BuildX's host process for the Codewhale engine."
+
+[[bin]]
+name = "buildx-host"
+path = "src/main.rs"
+
+[lints]
+workspace = true
