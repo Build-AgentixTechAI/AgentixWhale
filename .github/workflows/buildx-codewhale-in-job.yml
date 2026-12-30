@@ -1,0 +1,44 @@
+name: BuildX Codewhale only inside a host worker
+
+# Task 02#29 (02 §20, rule R5): Codewhale runs only inside a host worker, under policy. Static part: among the
+# host crates (under host/) only host/host-worker/ links crates/engine (codewhale-engine), and only
+# host/host-session/ spawns buildx-engine.exe. A finding fails the run, naming the crate or the file and line.
+# Reads cargo metadata only, so no build and no cache. The process monitor half waits for 02#8, 02#12, 02#13.
+# A separate workflow so buildx-ci.yml (02#1) is untouched (02#29 adds to .github/workflows/).
+
+on:
+  push:
+    branches: [buildx/main]
+  pull_request:
+    branches: [buildx/main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buildx-codewhale-in-job-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  codewhale-in-job:
+    name: Codewhale only inside a host worker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # Same toolchain as rust-toolchain.toml and buildx-ci.yml; only cargo metadata runs.
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.100.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Install the pinned test packages
+        run: python -m pip install --disable-pip-version-check --require-hashes -r tools/ci/conformance/codewhale_in_job/requirements.txt
+      - name: Unit and integration tests of the check
+        run: python -m pytest -q tools/ci/conformance/codewhale_in_job
+      - name: The check on the host crates
+        run: python tools/ci/conformance/codewhale_in_job/check_codewhale_in_job.py
