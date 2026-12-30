@@ -1,0 +1,17 @@
+# Recorded exceptions to the change-tracking check (02#30). Each names the decision that records it
+# and the checks it waives: "trailer", "scope" and "contract". Every commit reachable from the
+# Codewhale base (`upstream_base`, inclusive) is upstream history and is never checked.
+
+upstream_base = "4f134c53cc0b5feb6ed6c0f2586fe136c7fa4022"
+
+[[commit]]
+sha = "7cd95ef6081bc97ed2b06030e9bffc7605a7a25b"
+waives = ["trailer", "scope"]
+decision = "D-IMP-42"
+note = "the 02#4 commit pushed without a Task: trailer; it swept 30 files outside 02#4's paths; history is not rewritten"
+
+[[commit]]
+sha = "2bf70c4f9e2fb2168d65230f78f2f68f29f63d74"
+waives = ["scope"]
+decision = "D-IMP-42"
+note = "Task: 02#4's scope fix: it removes the 30 files 7cd95ef60 swept in, all outside 02#4's paths; its trailer is still checked"

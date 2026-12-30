@@ -1,0 +1,8 @@
+# Plan gaps: paths a task changes that the pinned tasks.yaml does not give it yet (02#30).
+# Each entry is merged into the generated tools/ci/ownership.toml under `gap_paths` / `gap_adds_to`,
+# so it stays visible there. Remove an entry once BuildX's tasks.yaml carries it and the copy is
+# re-vendored; the generator fails on an entry the pinned tasks.yaml already has.
+
+[gaps."02#30"]
+adds_to = [".github/workflows/"]
+note = "02#30 adds its job to .github/workflows/ so the check runs in CI (as D-IMP-38 for 03B#13); pending D-IMP, Developer B 30 Dec 2026"

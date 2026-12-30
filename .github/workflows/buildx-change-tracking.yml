@@ -1,0 +1,60 @@
+name: BuildX change tracking
+
+# Task 02#30 (01 §15): every commit carries `Task: 02#<n>` with an id in the pinned tasks.yaml, changes
+# only its task's paths (tools/ci/ownership.toml, generated from tasks.yaml), and a contract schema
+# change bumps its VERSION (or, at 1.0, adds a CHANGELOG "1.0 amendment" entry) and updates its
+# contract tests. A finding fails the run, naming the commit, the path and the owning task.
+# A separate workflow so buildx-ci.yml's build job is untouched (02#30 adds to .github/workflows/).
+
+on:
+  push:
+    branches: [buildx/main]
+  pull_request:
+    branches: [buildx/main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buildx-change-tracking-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  change-tracking:
+    name: Task trailers, ownership and contract versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Install the pinned tools
+        run: python -m pip install --disable-pip-version-check --require-hashes -r tools/ci/task_trailer/requirements.txt
+      - name: Unit and integration tests of the check
+        run: python -m pytest -q tools/ci/task_trailer
+      - name: The vendored tasks.yaml digest and the generated ownership map
+        run: python tools/ci/task_trailer/generate_ownership.py --check
+      - name: The commits of this change set
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "pull_request" ]; then
+            base="$(git merge-base "$PR_BASE" "$PR_HEAD")"
+            head="$PR_HEAD"
+          elif [ -z "$PUSH_BEFORE" ] || [ "$PUSH_BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            head="$PUSH_AFTER"
+            base="$(git rev-parse "$head^")"   # a new branch: check only the pushed head commit
+          else
+            base="$PUSH_BEFORE"
+            head="$PUSH_AFTER"
+          fi
+          python tools/ci/task_trailer/check_changes.py --base "$base" --head "$head"

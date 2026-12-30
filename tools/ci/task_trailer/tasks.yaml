@@ -1,0 +1,2177 @@
+# The BuildX execution engine tasks: one entry per task of 02 §20 and 03 Parts A (§16), B (§11) and C (§12).
+# Field meanings and the checks run on this file: 01 §15. Names: 05 §12. Phases and the rule that test tasks
+# never depend on implementation tasks: 01 §11.1. Validation levels: 06 §14.1.
+# Paths: BuildX paths are repository-relative; "agentixwhale:" marks a path in the AgentixWhale repository.
+# The ownership maps and the progress tracker rows are generated from this file by 03C#51 (BuildX) and 02#30 (AgentixWhale).
+version: 1
+features:
+  foundations: "Contracts and test doubles (Phase 1; 01 §11.1, §15)"
+  conformance: "Architecture rules and change tracking (01 §1.4, §15)"
+  02-19.1: "Results that survive any disconnect (02 §19.1)"
+  02-19.2: "Codewhale integrated deeply through its library, and model access (02 §19.2, §5.12)"
+  02-19.3: "Local permission decisions with escalation (02 §19.3)"
+  02-19.4: "Processes that cannot escape or be mistaken (02 §19.4)"
+  02-19.5: "Admission and resource governance (02 §19.5)"
+  02-19.6: "Isolated worktrees from an immutable baseline (02 §19.6)"
+  02-19.7: "Deterministic checks and facts, not judgements (02 §19.7)"
+  02-19.8: "Idempotent delivery with read-back (02 §19.8)"
+  02-19.9: "Services and previews per execution (02 §19.9)"
+  02-19.10: "Knowledge builds on the reader (02 §19.10)"
+  02-19.11: "Secrets off disk and out of output (02 §19.11)"
+  02-19.12: "Install, update and retire safely (02 §19.12)"
+  02-19.13: "The QA environment (02 §19.13)"
+  03A-13.1: "The orchestrator daemon (03 Part A §13.1)"
+  03A-13.2: "The fenced checkpointer (03 Part A §13.2)"
+  03A-13.3: "The effects ledger (03 Part A §13.3)"
+  03A-13.4: "The step dispatch and await pattern (03 Part A §13.4)"
+  03A-13.5: "Clarification and scope (03 Part A §13.5)"
+  03A-13.6: "Chat (03 Part A §13.6)"
+  03A-13.7: "Recovery (03 Part A §13.7)"
+  03A-13.8: "The backend link and the replica (03 Part A §13.8)"
+  03A-13.9: "Credits and machine autonomy (03 Part A §13.9)"
+  03A-13.10: "User memory on the machine (03 Part A §13.10)"
+  03A-13.11: "Several executions per machine (03 Part A §13.11)"
+  03A-13.12: "Functional QA on the machine (03 Part A §13.12)"
+  03B-10.1: "Packs and the registry (03 Part B §10.1)"
+  03B-10.2: "The untrusted-input boundary (03 Part B §10.2)"
+  03B-10.3: "Verification and the evidence seal (03 Part B §10.3)"
+  03B-10.4: "Playwright journeys, migrations and negative controls (03 Part B §10.4)"
+  03B-10.5: "Decomposed success metrics (03 Part B §10.5)"
+  03B-10.6: "Knowledge hygiene (03 Part B §10.6)"
+  03B-10.7: "Post-merge metrics and quality-area acceptance (03 Part B §10.7)"
+  03B-10.8: "Learning from each finished execution (03 Part B §10.8)"
+  03B-10.9: "Functional QA planning and acceptance (03 Part B §10.9)"
+  03C-11.1: "`atrium-engine/1`, the ordered replica and the projection (03 Part C §11.1)"
+  03C-11.2: "Credit usage, budgets and provider settings (03 Part C §11.2)"
+  03C-11.3: "Machine management, alerts and health (03 Part C §11.3)"
+  03C-11.4: "Approval integrity (03 Part C §11.4)"
+  03C-11.5: "Durable intents (03 Part C §11.5)"
+  03C-11.6: "Database single ownership (03 Part C §11.6)"
+  03C-11.7: "Parking, limits, single link owner and the lock load test (03 Part C §11.7)"
+  03C-11.8: "PMS on the server (03 Part C §11.8)"
+  03C-11.9: "The Needs You inbox and Studio states (03 Part C §11.9)"
+  03C-11.10: "Per-device sessions, stream re-check and step-up (03 Part C §11.10)"
+  03C-11.11: "Responsive, PWA and push (03 Part C §11.11)"
+  03C-11.12: "The preview relay (03 Part C §11.12)"
+  03C-11.13: "The evidence seal on the backend (D1) (03 Part C §11.13)"
+  03C-11.14: "Machine identity: pairing, fast reboot, restore and adopt (03 Part C §11.14)"
+  03C-11.15: "Pack settings from Studio (03 Part C §11.15)"
+  03C-11.16: "The memory service and user memory (03 Part C §11.16)"
+  03C-11.17: "Usage analytics and human time (03 Part C §11.17)"
+  03C-11.18: "Operating modes, estimates and the start form (03 Part C §11.18)"
+  03C-11.19: "Adobe Lens and Development Insights (03 Part C §11.19)"
+  03C-11.20: "Project QA settings and the QA report (03 Part C §11.20)"
+tasks:
+  - id: "02#1"
+    title: "AgentixWhale repository"
+    phase: "1"
+    kind: setup
+    component: "CI conformance"
+    feature: foundations
+    paths: ["agentixwhale:Cargo.toml", "agentixwhale:.github/workflows/", "agentixwhale:AGENTS.md", "agentixwhale:CLAUDE.md", "agentixwhale:host/host-bin/"]
+    also_changes: "repository root; upstream CLAUDE.md and AGENTS.md replaced by BuildX's; upstream CI workflows switched off"
+    interfaces: []
+    depends_on: []
+    rules: []
+    tests: [unit, integration]
+    level: 1
+  - id: "02#2"
+    title: "Pinned build, the five patches, `codewhale.lock`, the drift test"
+    phase: "1"
+    kind: implementation
+    component: "Session runner and worker"
+    feature: 02-19.2
+    paths: ["agentixwhale:crates/", "agentixwhale:engine/", "agentixwhale:tools/build-codewhale/", "agentixwhale:host/host-worker/tests/drift.rs"]
+    interfaces: ["codewhale-library"]
+    depends_on: ["02#1"]
+    rules: [R5]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "02#3"
+    title: "Scripted model provider and the simulated orchestrator"
+    phase: "1"
+    kind: test
+    component: "Test doubles"
+    feature: foundations
+    paths: ["agentixwhale:testing/scripted-provider/", "agentixwhale:testing/simulated-orchestrator/"]
+    interfaces: ["openai-chat", "atrium-host/1", "launcher-pipe/1"]
+    depends_on: ["02#1", "02#4", "02#33"]
+    rules: []
+    tests: [unit, contract, integration]
+    level: 3
+  - id: "02#4"
+    title: "`atrium-host/1` schemas, golden frames and the conformance kit"
+    phase: "1"
+    kind: test
+    component: "Host local link and store"
+    also: ["Test doubles"]
+    feature: foundations
+    paths: ["agentixwhale:contract/host/", "agentixwhale:contract/launcher/"]
+    interfaces: ["atrium-host/1", "buildx.export/1", "buildx.migration-result/1", "buildx.negative-control-result/1", "buildx.policy/1", "buildx.test-facts/1", "launcher-pipe/1"]
+    depends_on: []
+    rules: [R2]
+    tests: [unit, contract, integration]
+    level: 3
+  - id: "02#5"
+    title: "Local store"
+    phase: "2-3"
+    kind: implementation
+    component: "Host local link and store"
+    feature: 02-19.1
+    paths: ["agentixwhale:host/host-store/"]
+    interfaces: ["host-inspect/1", "sqlite"]
+    depends_on: ["02#1"]
+    rules: [R1]
+    tests: [unit, integration]
+    level: 1
+  - id: "02#6"
+    title: "Local link server"
+    phase: "2-3"
+    kind: implementation
+    component: "Host local link and store"
+    feature: 02-19.1
+    paths: ["agentixwhale:host/host-link/"]
+    interfaces: ["atrium-host/1", "launcher-pipe/1"]
+    depends_on: ["02#3", "02#4", "02#5"]
+    rules: [R1, R2]
+    tests: [unit, contract, integration]
+    level: 3
+  - id: "02#7"
+    title: "Platform layer"
+    phase: "2-3"
+    kind: implementation
+    component: "Supervisor and governor"
+    feature: 02-19.4
+    paths: ["agentixwhale:host/host-platform/"]
+    interfaces: []
+    depends_on: ["02#1"]
+    rules: [R5]
+    tests: [unit, integration]
+    level: 1
+  - id: "02#8"
+    title: "Supervisor"
+    phase: "2-3"
+    kind: implementation
+    component: "Supervisor and governor"
+    feature: 02-19.4
+    paths: ["agentixwhale:host/host-supervisor/"]
+    interfaces: []
+    depends_on: ["02#5", "02#7"]
+    rules: [R5]
+    tests: [unit, integration]
+    level: 1
+  - id: "02#9"
+    title: "Governor"
+    phase: "2-3"
+    kind: implementation
+    component: "Supervisor and governor"
+    feature: 02-19.5
+    paths: ["agentixwhale:host/host-supervisor/src/governor/"]
+    interfaces: []
+    depends_on: ["02#8", "02#33"]
+    rules: [R2]
+    tests: [unit, integration]
+    level: 1
+  - id: "02#10"
+    title: "Worktree manager"
+    phase: "2-3"
+    kind: implementation
+    component: "Worktree manager"
+    feature: 02-19.6
+    paths: ["agentixwhale:host/host-worktree/"]
+    interfaces: ["atrium-host/1"]
+    depends_on: ["02#5", "02#8", "02#33"]
+    rules: [R6]
+    tests: [unit, integration]
+    level: 1
+  - id: "02#11"
+    title: "Policy enforcer"
+    phase: "2-3"
+    kind: implementation
+    component: "Policy enforcer"
+    feature: 02-19.3
+    paths: ["agentixwhale:host/host-policy/", "agentixwhale:host/host-policy/tests/corpus/*.toml"]
+    interfaces: ["buildx.policy/1"]
+    depends_on: ["02#4"]
+    rules: [R5]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "02#12"
+    title: "Worker and session runner"
+    phase: "2-3"
+    kind: implementation
+    component: "Session runner and worker"
+    feature: 02-19.2
+    paths: ["agentixwhale:host/host-worker/", "agentixwhale:host/host-session/"]
+    interfaces: ["atrium-host/1", "codewhale-library"]
+    depends_on: ["02#2", "02#3", "02#8", "02#10", "02#11", "02#27"]
+    rules: [R2, R5]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "02#13"
+    title: "Secondary paths and the egress test"
+    phase: "2-3"
+    kind: implementation
+    component: "Session runner and worker"
+    feature: 02-19.2
+    paths: ["agentixwhale:host/host-session/src/acp/", "agentixwhale:host/host-session/tests/", "agentixwhale:tools/egress/"]
+    interfaces: ["codewhale-acp", "codewhale-exec"]
+    depends_on: ["02#12"]
+    rules: [R5]
+    tests: [contract, integration]
+    level: 1
+  - id: "02#14"
+    title: "Check runner"
+    phase: "2-3"
+    kind: implementation
+    component: "Check runner"
+    feature: 02-19.7
+    paths: ["agentixwhale:host/host-checks/"]
+    interfaces: ["atrium-host/1", "buildx.migration-result/1", "buildx.negative-control-result/1", "buildx.test-facts/1"]
+    depends_on: ["02#4", "02#8", "02#10", "02#11", "02#16"]
+    rules: [R2]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "02#15"
+    title: "Effect executor"
+    phase: "2-3"
+    kind: implementation
+    component: "Effect executor"
+    feature: 02-19.8
+    paths: ["agentixwhale:host/host-effects/", "agentixwhale:host/host-bin/src/git_credential.rs"]
+    interfaces: ["atrium-host/1", "github-graphql", "github-rest-2022-11-28", "gitlab-rest-v4"]
+    depends_on: ["02#4", "02#5", "02#10", "02#33"]
+    rules: [R6]
+    tests: [unit, integration]
+    level: 1
+  - id: "02#16"
+    title: "Service manager"
+    phase: "2-3"
+    kind: implementation
+    component: "Service manager and preview endpoint"
+    feature: 02-19.9
+    paths: ["agentixwhale:host/host-services/"]
+    interfaces: ["atrium-host/1", "docker-engine", "playwright-mcp"]
+    depends_on: ["02#7", "02#8"]
+    rules: [R5]
+    tests: [unit, integration]
+    level: 1
+  - id: "02#17"
+    title: "Preview endpoint"
+    phase: "2-3"
+    kind: implementation
+    component: "Service manager and preview endpoint"
+    feature: 02-19.9
+    paths: ["agentixwhale:host/host-preview/"]
+    interfaces: ["atrium-host/1"]
+    depends_on: ["02#6", "02#16"]
+    rules: [R2]
+    tests: [unit, integration]
+    level: 1
+  - id: "02#18"
+    title: "Knowledge runner"
+    phase: "2-3"
+    kind: implementation
+    component: "Knowledge runner"
+    feature: 02-19.10
+    paths: ["agentixwhale:host/host-knowledge/", "agentixwhale:runtime/python/"]
+    interfaces: ["atrium-host/1", "provider-adapter/1"]
+    depends_on: ["02#6", "02#8", "02#10", "02#27"]
+    rules: [R2]
+    tests: [unit, integration]
+    level: 1
+  - id: "02#19"
+    title: "Secrets and the export allowlist"
+    phase: "2-3"
+    kind: implementation
+    component: "Host security, telemetry, doctor and lifecycle"
+    feature: 02-19.11
+    paths: ["agentixwhale:host/host-lifecycle/src/keys.rs", "agentixwhale:host/host-telemetry/src/export/"]
+    interfaces: ["buildx.export/1"]
+    depends_on: ["02#4", "02#5"]
+    rules: []
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "02#20"
+    title: "Telemetry"
+    phase: "2-3"
+    kind: implementation
+    component: "Host security, telemetry, doctor and lifecycle"
+    feature: 02-19.11
+    paths: ["agentixwhale:host/host-telemetry/"]
+    interfaces: ["atrium-host/1"]
+    depends_on: ["02#6", "02#19"]
+    rules: []
+    tests: [unit, integration]
+    level: 1
+  - id: "02#21"
+    title: "Doctor"
+    phase: "2-3"
+    kind: implementation
+    component: "Host security, telemetry, doctor and lifecycle"
+    feature: 02-19.12
+    paths: ["agentixwhale:host/host-lifecycle/src/doctor/"]
+    interfaces: ["atrium-host/1"]
+    depends_on: ["02#6", "02#12", "02#13", "02#15", "02#16", "02#18", "02#19", "02#27"]
+    rules: []
+    tests: [unit, integration]
+    level: 1
+  - id: "02#22"
+    title: "Installer and launcher"
+    phase: "2-3"
+    kind: implementation
+    component: "Launcher"
+    also: ["Host security, telemetry, doctor and lifecycle"]
+    feature: 02-19.12
+    paths: ["agentixwhale:host/launcher/", "agentixwhale:host/host-lifecycle/src/install/", "agentixwhale:tools/installer/"]
+    interfaces: ["launcher-pipe/1"]
+    depends_on: ["02#4", "02#8", "02#21"]
+    rules: [R5]
+    tests: [unit, integration]
+    level: 1
+  - id: "02#23"
+    title: "Signed atomic updates"
+    phase: "2-3"
+    kind: implementation
+    component: "Host security, telemetry, doctor and lifecycle"
+    feature: 02-19.12
+    paths: ["agentixwhale:host/host-lifecycle/src/update/"]
+    interfaces: ["atrium-host/1"]
+    depends_on: ["02#22"]
+    rules: []
+    tests: [unit, integration]
+    level: 1
+  - id: "02#24"
+    title: "SBOM and dependency scanning"
+    phase: "2-3"
+    kind: test
+    component: "CI conformance"
+    feature: conformance
+    paths: ["agentixwhale:tools/sbom/", "agentixwhale:deny.toml"]
+    interfaces: ["cyclonedx-1.5"]
+    depends_on: ["02#1"]
+    runs_against: ["02#2"]
+    rules: []
+    tests: [integration]
+    level: 1
+  - id: "02#25"
+    title: "Red-team fixture and the low-spec benchmark"
+    phase: "2-3"
+    kind: test
+    component: "Test doubles"
+    feature: foundations
+    paths: ["agentixwhale:testing/fixtures/shelf/", "agentixwhale:testing/fixtures/red-team/", "agentixwhale:testing/fixtures/pg-migrate/", "agentixwhale:tools/bench/", "agentixwhale:tools/bench/uiprobe/"]
+    interfaces: ["atrium-host/1"]
+    depends_on: ["02#1", "02#3", "02#4"]
+    runs_against: ["02#12", "02#14", "02#15", "02#16"]
+    rules: [R5]
+    tests: [integration]
+    level: 5
+  - id: "02#26"
+    title: "macOS acceptance and lanes"
+    phase: "2-3"
+    kind: implementation
+    component: "Supervisor and governor"
+    also: ["Session runner and worker"]
+    feature: 02-19.2
+    paths: ["agentixwhale:host/host-platform/src/macos/", "agentixwhale:host/host-platform/src/lanes/", "agentixwhale:host/host-session/src/attach.rs"]
+    interfaces: ["codewhale-lane"]
+    depends_on: ["02#7", "02#8", "02#12"]
+    rules: [R5]
+    tests: [unit, integration]
+    level: 5
+  - id: "02#27"
+    title: "Provider proxy and the adapter seam"
+    phase: "2-3"
+    kind: implementation
+    component: "Provider proxy and adapter"
+    feature: 02-19.2
+    paths: ["agentixwhale:host/host-provider/"]
+    interfaces: ["credit-api", "provider-adapter/1"]
+    depends_on: ["02#3", "02#5", "02#6", "02#33"]
+    rules: [R6]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "02#28"
+    title: "CI check: host executes, never decides"
+    phase: "2-3"
+    kind: test
+    component: "CI conformance"
+    feature: conformance
+    paths: ["agentixwhale:tools/ci/conformance/host_decides/"]
+    interfaces: ["atrium-host/1"]
+    depends_on: ["02#4"]
+    runs_against: ["02#6"]
+    rules: [R2]
+    tests: [contract, integration]
+    level: 4
+  - id: "02#29"
+    title: "CI check: Codewhale only inside a host worker, under policy"
+    phase: "2-3"
+    kind: test
+    component: "CI conformance"
+    feature: conformance
+    paths: ["agentixwhale:tools/ci/conformance/codewhale_in_job/"]
+    interfaces: []
+    depends_on: ["02#1"]
+    runs_against: ["02#8", "02#12", "02#13"]
+    rules: [R5]
+    tests: [contract, integration]
+    level: 4
+  - id: "02#30"
+    title: "`Task:` trailers and the component ownership map"
+    phase: "1"
+    kind: test
+    component: "CI conformance"
+    feature: conformance
+    paths: ["agentixwhale:tools/ci/task_trailer/", "agentixwhale:tools/ci/ownership.toml"]
+    interfaces: ["tasks.yaml"]
+    depends_on: ["02#1"]
+    rules: [R1, R2, R3, R4, R5, R6, R7, R8, R9]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "02#31"
+    title: "CI check: only the effect executor calls the code host"
+    phase: "2-3"
+    kind: test
+    component: "CI conformance"
+    also: ["Effect executor"]
+    feature: conformance
+    paths: ["agentixwhale:tools/ci/arch/effects_only/"]
+    interfaces: ["atrium-host/1"]
+    depends_on: ["02#30"]
+    rules: [R6]
+    tests: [unit, integration]
+    level: 1
+  - id: "03A#1"
+    title: "Spike: the SQLite fenced checkpointer (the gate for Phase 2)"
+    phase: "1"
+    kind: setup
+    component: "Run store and fenced checkpointer"
+    feature: 03A-13.2
+    paths: ["orchestrator/spikes/fenced_sqlite_saver/", "docs/history/plans/buildx-execution-engine/evidence/"]
+    interfaces: ["langgraph-1.3.6", "sqlite"]
+    depends_on: []
+    rules: [R1, R6]
+    tests: [integration]
+    level: 1
+  - id: "03A#2"
+    title: "Package, bundle, versioned folders and supervision"
+    phase: "2-3"
+    kind: implementation
+    component: "Execution manager and graph runner"
+    also: ["BuildX CLI"]
+    feature: 03A-13.1
+    paths: ["orchestrator/pyproject.toml", "orchestrator/bundle/", "orchestrator/src/buildx_orchestrator/__init__.py", "orchestrator/src/buildx_orchestrator/__main__.py", "orchestrator/src/buildx_orchestrator/cli.py", "orchestrator/src/buildx_orchestrator/env.py", "orchestrator/src/buildx_orchestrator/daemon.py", "orchestrator/tests/package/"]
+    adds_to: ["automation/arch/quality.toml"]
+    interfaces: []
+    depends_on: ["03A#1"]
+    runs_against: ["02#22"]
+    rules: [R5]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03A#3"
+    title: "Run store schema"
+    phase: "2-3"
+    kind: implementation
+    component: "Run store and fenced checkpointer"
+    also: ["BuildX CLI"]
+    feature: 03A-13.2
+    paths: ["orchestrator/src/buildx_orchestrator/store/migrations/", "orchestrator/src/buildx_orchestrator/store/meta.py", "orchestrator/tests/store/conftest.py", "orchestrator/tests/store/test_schema_constraints.py", "orchestrator/tests/store/test_migration_runner.py"]
+    adds_to: ["orchestrator/src/buildx_orchestrator/cli.py", "orchestrator/pyproject.toml", "automation/arch/deps.toml"]
+    interfaces: []
+    depends_on: ["03A#2"]
+    rules: [R1]
+    tests: [unit, integration]
+    level: 1
+  - id: "03A#4"
+    title: "Store lock, the writer, runner generations and actors"
+    phase: "2-3"
+    kind: implementation
+    component: "Run store and fenced checkpointer"
+    also: ["Execution manager and graph runner"]
+    feature: 03A-13.2
+    paths: ["orchestrator/src/buildx_orchestrator/store/lock.py", "orchestrator/src/buildx_orchestrator/store/db.py", "orchestrator/src/buildx_orchestrator/generations.py", "orchestrator/src/buildx_orchestrator/manager/actor.py", "orchestrator/src/buildx_orchestrator/store/__init__.py", "orchestrator/src/buildx_orchestrator/manager/__init__.py", "orchestrator/tests/store/test_store_db.py", "orchestrator/tests/store/test_store_process.py", "orchestrator/tests/store/test_generations_actor.py", "orchestrator/tests/store/store_support.py", "orchestrator/tests/store/kill_child.py", "orchestrator/tests/store/test_store_atomicity.py"]
+    adds_to: ["automation/arch/deps.toml"]
+    interfaces: []
+    depends_on: ["03A#3"]
+    rules: [R1]
+    tests: [unit, integration]
+    level: 1
+  - id: "03A#5"
+    title: "Fenced checkpointer"
+    phase: "2-3"
+    kind: implementation
+    component: "Run store and fenced checkpointer"
+    feature: 03A-13.2
+    paths: ["orchestrator/src/buildx_orchestrator/checkpoint/", "orchestrator/tests/checkpoint/"]
+    adds_to: ["orchestrator/src/buildx_orchestrator/store/migrations/"]
+    interfaces: []
+    depends_on: ["03A#1", "03A#4", "03A#6"]
+    rules: [R1]
+    tests: [unit]
+    level: 1
+  - id: "03A#6"
+    title: "Outbox and record events"
+    phase: "2-3"
+    kind: implementation
+    component: "Run store and fenced checkpointer"
+    feature: 03A-13.8
+    paths: ["orchestrator/src/buildx_orchestrator/outbox/", "orchestrator/tests/outbox/conftest.py", "orchestrator/tests/outbox/crash_child.py", "orchestrator/tests/outbox/test_outbox.py", "orchestrator/tests/outbox/real_store.py", "orchestrator/tests/outbox/test_real_store.py", "orchestrator/tests/outbox/crash_child_real.py"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03A#3", "03A#4", "03A#41"]
+    rules: [R1, R3]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03A#7"
+    title: "Backend inbox, command loop and resumer"
+    phase: "2-3"
+    kind: implementation
+    component: "Backend link client"
+    also: ["Execution manager and graph runner"]
+    feature: 03A-13.8
+    paths: ["orchestrator/src/buildx_orchestrator/link/inbox.py", "orchestrator/src/buildx_orchestrator/link/schemas/commands/", "orchestrator/src/buildx_orchestrator/manager/resumer.py", "orchestrator/src/buildx_orchestrator/manager/failures.py"]
+    adds_to: ["orchestrator/src/buildx_orchestrator/daemon.py", "orchestrator/src/buildx_orchestrator/store/meta.py"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03A#4", "03A#9"]
+    rules: [R3]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03A#8"
+    title: "Host channel: commands, events, trust and keepalive"
+    phase: "2-3"
+    kind: implementation
+    component: "Host channel client"
+    feature: 03A-13.4
+    paths: ["orchestrator/src/buildx_orchestrator/hostlink/"]
+    interfaces: ["atrium-host/1"]
+    depends_on: ["03A#3", "03A#5", "03A#41"]
+    rules: [R1, R2]
+    tests: [unit, contract, integration]
+    level: 3
+  - id: "03A#9"
+    title: "Lifecycle tables and the execution manager"
+    phase: "2-3"
+    kind: implementation
+    component: "Execution manager and graph runner"
+    feature: 03A-13.4
+    paths: ["orchestrator/src/buildx_orchestrator/manager/lifecycle.py"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03A#3", "03A#6", "03C#57"]
+    rules: [R1]
+    tests: [unit]
+    level: 1
+  - id: "03A#10"
+    title: "Slot and admission"
+    phase: "2-3"
+    kind: implementation
+    component: "Execution manager and graph runner"
+    feature: 03A-13.4
+    paths: ["orchestrator/src/buildx_orchestrator/manager/slot.py"]
+    interfaces: ["atrium-host/1"]
+    depends_on: ["03A#9"]
+    rules: [R2]
+    tests: [unit, integration]
+    level: 1
+  - id: "03A#11"
+    title: "Controls and races"
+    phase: "2-3"
+    kind: implementation
+    component: "Execution manager and graph runner"
+    feature: 03A-13.4
+    paths: ["orchestrator/src/buildx_orchestrator/manager/controls.py", "orchestrator/src/buildx_orchestrator/graph/nodes/boundary.py"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03A#9", "03A#14"]
+    rules: [R1]
+    tests: [integration]
+    level: 1
+  - id: "03A#12"
+    title: "Backend offline, parking and queue limits"
+    phase: "2-3"
+    kind: implementation
+    component: "Execution manager and graph runner"
+    feature: 03A-13.8
+    paths: ["orchestrator/src/buildx_orchestrator/manager/backend_offline.py", "orchestrator/src/buildx_orchestrator/manager/parking.py"]
+    interfaces: ["atrium-engine/1", "atrium-host/1"]
+    depends_on: ["03A#9", "03A#14", "03A#33"]
+    rules: [R3]
+    tests: [integration]
+    level: 1
+  - id: "03A#13"
+    title: "State, reducers and the workflow compiler"
+    phase: "2-3"
+    kind: implementation
+    component: "Execution manager and graph runner"
+    feature: 03A-13.4
+    paths: ["orchestrator/src/buildx_orchestrator/graph/state.py", "orchestrator/src/buildx_orchestrator/graph/compiler.py", "orchestrator/src/buildx_orchestrator/graph/registry.py"]
+    interfaces: ["buildx.pack/1"]
+    depends_on: ["03A#5", "02#33", "03C#57"]
+    rules: [R1]
+    tests: [unit]
+    level: 1
+  - id: "03A#14"
+    title: "Agent step and build waves: dispatch and await"
+    phase: "2-3"
+    kind: implementation
+    component: "Execution manager and graph runner"
+    also: ["Host channel client", "Credit client"]
+    feature: 03A-13.4
+    paths: ["orchestrator/src/buildx_orchestrator/graph/nodes/agent_step.py", "orchestrator/src/buildx_orchestrator/graph/nodes/task_waves.py", "orchestrator/src/buildx_orchestrator/graph/nodes/host_op.py", "orchestrator/src/buildx_orchestrator/graph/runner.py"]
+    interfaces: ["atrium-host/1", "credit-client/1"]
+    depends_on: ["03A#8", "03A#13", "03A#22", "03A#34", "03C#57", "02#33"]
+    rules: [R2]
+    tests: [unit, integration]
+    level: 1
+  - id: "03A#15"
+    title: "Gates and permission gates"
+    phase: "2-3"
+    kind: implementation
+    component: "Execution manager and graph runner"
+    feature: 03A-13.4
+    paths: ["orchestrator/src/buildx_orchestrator/graph/nodes/gate.py", "orchestrator/src/buildx_orchestrator/manager/permissions.py"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03A#14"]
+    rules: [R3, R4]
+    tests: [unit, integration]
+    level: 1
+  - id: "03A#16"
+    title: "Reviewer fan-out"
+    phase: "2-3"
+    kind: implementation
+    component: "Execution manager and graph runner"
+    feature: 03A-13.4
+    paths: ["orchestrator/src/buildx_orchestrator/graph/nodes/fanout.py"]
+    interfaces: ["atrium-host/1"]
+    depends_on: ["03A#14", "03A#1", "02#33"]
+    rules: [R2]
+    tests: [unit, integration]
+    level: 1
+  - id: "03A#17"
+    title: "Fix loops, signatures, the ladder and causal records"
+    phase: "2-3"
+    kind: implementation
+    component: "Execution manager and graph runner"
+    feature: 03A-13.4
+    paths: ["orchestrator/src/buildx_orchestrator/graph/signatures.py", "orchestrator/src/buildx_orchestrator/graph/nodes/route.py", "orchestrator/packs/buildx/policy/recovery.yaml"]
+    interfaces: ["buildx.pack/1"]
+    depends_on: ["03A#13", "03B#4"]
+    rules: []
+    tests: [unit]
+    level: 1
+  - id: "03A#18"
+    title: "Re-plan"
+    phase: "2-3"
+    kind: implementation
+    component: "Execution manager and graph runner"
+    feature: 03A-13.4
+    paths: ["orchestrator/src/buildx_orchestrator/graph/nodes/replan.py"]
+    interfaces: []
+    depends_on: ["03A#15", "03A#17"]
+    rules: [R1]
+    tests: [unit, integration]
+    level: 1
+  - id: "03A#19"
+    title: "Effects ledger"
+    phase: "2-3"
+    kind: implementation
+    component: "Effects ledger"
+    feature: 03A-13.3
+    paths: ["orchestrator/src/buildx_orchestrator/ledger/", "orchestrator/src/buildx_orchestrator/graph/nodes/effect.py"]
+    interfaces: ["atrium-host/1"]
+    depends_on: ["03A#5", "03A#8"]
+    rules: [R6]
+    tests: [unit, integration]
+    level: 1
+  - id: "03A#20"
+    title: "Pull request watch"
+    phase: "2-3"
+    kind: implementation
+    component: "Effects ledger"
+    feature: 03A-13.3
+    paths: ["orchestrator/src/buildx_orchestrator/manager/pr_watch.py"]
+    interfaces: ["atrium-engine/1", "atrium-host/1"]
+    depends_on: ["03A#19", "02#33", "03C#57"]
+    rules: [R6, R7]
+    tests: [integration]
+    level: 1
+  - id: "03A#21"
+    title: "Soak and scale test on one machine"
+    phase: "2-3"
+    kind: test
+    component: "Execution manager and graph runner"
+    feature: 03A-13.7
+    paths: ["orchestrator/tests/soak/machine_soak.py", "orchestrator/tests/soak/concurrency_soak.py"]
+    also_changes: "a nightly CI job beside 03 Part C's load harness"
+    interfaces: ["atrium-engine/1", "atrium-host/1", "credit-client/1", "local-api/1"]
+    depends_on: ["03A#41"]
+    runs_against: ["03A#6", "03A#7", "03A#8", "03A#14", "03A#33", "03A#34", "03A#10", "03A#43"]
+    rules: [R1, R2, R3, R4, R5, R6, R7, R8, R9]
+    tests: [contract, integration]
+    level: 4
+  - id: "03A#22"
+    title: "Work-package builder (03A#22)"
+    phase: "2-3"
+    kind: implementation
+    component: "Work-package builder and clarification"
+    feature: 03A-13.5
+    paths: ["orchestrator/src/buildx_orchestrator/workpack/"]
+    interfaces: ["atrium-host/1", "buildx.pack/1"]
+    depends_on: ["03A#3", "03A#31", "03B#5"]
+    rules: [R1, R5]
+    tests: [unit, integration]
+    level: 1
+  - id: "03A#23"
+    title: "Questions and contradictions"
+    phase: "2-3"
+    kind: implementation
+    component: "Work-package builder and clarification"
+    feature: 03A-13.5
+    paths: ["orchestrator/src/buildx_orchestrator/clarify/criteria.py", "orchestrator/src/buildx_orchestrator/clarify/contradictions.py", "orchestrator/src/buildx_orchestrator/graph/nodes/questions.py", "orchestrator/packs/buildx/policy/criteria.yaml", "orchestrator/packs/buildx/schemas/contradiction-review.schema.json"]
+    interfaces: ["atrium-engine/1", "buildx.pack/1"]
+    depends_on: ["03A#7", "03A#14", "03A#15", "03B#4"]
+    rules: [R4]
+    tests: [unit, integration]
+    level: 1
+  - id: "03A#24"
+    title: "Dependencies and the plan DAG"
+    phase: "2-3"
+    kind: implementation
+    component: "Work-package builder and clarification"
+    feature: 03A-13.5
+    paths: ["orchestrator/src/buildx_orchestrator/clarify/dependencies.py", "orchestrator/src/buildx_orchestrator/clarify/dag.py"]
+    interfaces: []
+    depends_on: ["03A#13", "03A#15"]
+    rules: []
+    tests: [unit, integration]
+    level: 1
+  - id: "03A#25"
+    title: "Chat"
+    phase: "2-3"
+    kind: implementation
+    component: "Work-package builder and clarification"
+    feature: 03A-13.6
+    paths: ["orchestrator/src/buildx_orchestrator/chat/"]
+    interfaces: ["atrium-engine/1", "credit-client/1"]
+    depends_on: ["03A#14", "03A#18", "03A#23", "03A#34"]
+    rules: [R2, R4]
+    tests: [unit, integration]
+    level: 1
+  - id: "03A#26"
+    title: "Start-up recovery and crash drills"
+    phase: "2-3"
+    kind: implementation
+    component: "Execution manager and graph runner"
+    feature: 03A-13.7
+    paths: ["orchestrator/src/buildx_orchestrator/manager/recovery.py", "orchestrator/tests/drills/"]
+    interfaces: ["atrium-host/1", "credit-client/1"]
+    depends_on: ["03A#5", "03A#20", "03A#33"]
+    rules: [R1]
+    tests: [integration]
+    level: 1
+  - id: "03A#27"
+    title: "Store loss, rewind, corruption and adoption"
+    phase: "2-3"
+    kind: implementation
+    component: "Run store and fenced checkpointer"
+    also: ["Execution manager and graph runner"]
+    feature: 03A-13.7
+    paths: ["orchestrator/src/buildx_orchestrator/manager/adopt.py", "orchestrator/tests/drills/store_recovery.py"]
+    adds_to: ["orchestrator/src/buildx_orchestrator/store/meta.py", "orchestrator/src/buildx_orchestrator/manager/recovery.py"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03A#26", "03A#33", "03A#37"]
+    rules: [R3, R6]
+    tests: [contract, integration]
+    level: 1
+  - id: "03A#28"
+    title: "Pruning, version pinning and pack settings (03A#28)"
+    phase: "2-3"
+    kind: implementation
+    component: "Execution manager and graph runner"
+    also: ["Packs and registry", "BuildX CLI"]
+    feature: 03A-13.4
+    paths: []
+    adds_to: ["orchestrator/src/buildx_orchestrator/cli.py", "orchestrator/src/buildx_orchestrator/manager/lifecycle.py", "orchestrator/src/buildx_orchestrator/graph/registry.py"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03A#13", "03A#22"]
+    rules: [R1]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03A#29"
+    title: "The deliver node: draft submission and the seal (D1)"
+    phase: "2-3"
+    kind: implementation
+    component: "Verification and evidence (machine side)"
+    feature: 03B-10.3
+    paths: ["orchestrator/src/buildx_orchestrator/graph/nodes/deliver.py"]
+    interfaces: ["atrium-engine/1", "buildx.evidence-manifest/1"]
+    depends_on: ["03A#19", "03A#20", "03A#33", "03B#10", "03B#12", "03A#41", "03B#22"]
+    rules: [R3, R6, R7]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03A#30"
+    title: "The rule-gating soak test"
+    phase: "2-3"
+    kind: test
+    component: "Database ownership guards and rule gating"
+    feature: 03C-11.6
+    paths: ["server/control_plane/tests/soak/test_rule_gating_soak.py"]
+    adds_to: [".gitlab-ci.yml"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03C#54"]
+    runs_against: ["03C#13", "03A#26"]
+    rules: [R3]
+    tests: [integration]
+    level: 4
+  - id: "03A#31"
+    title: "Knowledge builds and project sync"
+    phase: "2-3"
+    kind: implementation
+    component: "Knowledge coordinator"
+    feature: 03A-13.8
+    paths: ["orchestrator/src/buildx_orchestrator/manager/knowledge.py", "orchestrator/src/buildx_orchestrator/manager/project_sync.py"]
+    interfaces: ["atrium-engine/1", "atrium-host/1"]
+    depends_on: ["03A#8", "03A#9", "03A#33"]
+    rules: [R1, R2]
+    tests: [integration]
+    level: 1
+  - id: "03A#32"
+    title: "Tracing"
+    phase: "2-3"
+    kind: implementation
+    component: "Health monitor and local API"
+    feature: 03A-13.1
+    paths: ["orchestrator/src/buildx_orchestrator/tracing.py", "orchestrator/config/tracing.yaml"]
+    interfaces: ["atrium-engine/1", "otlp"]
+    depends_on: ["03A#2", "03A#6", "03A#14", "03A#41"]
+    rules: []
+    tests: [unit, integration]
+    level: 1
+  - id: "03A#33"
+    title: "Backend link: the `atrium-engine/1` client"
+    phase: "2-3"
+    kind: implementation
+    component: "Backend link client"
+    feature: 03A-13.8
+    paths: ["orchestrator/src/buildx_orchestrator/link/"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03A#3", "03A#6", "03A#7"]
+    rules: [R3]
+    tests: [contract, integration]
+    level: 3
+  - id: "03A#34"
+    title: "Credit client and its fake (D2)"
+    phase: "2-3"
+    kind: implementation
+    component: "Credit client"
+    feature: 03A-13.9
+    paths: ["orchestrator/src/buildx_orchestrator/credit/client.py", "orchestrator/src/buildx_orchestrator/credit/reservations.py", "orchestrator/src/buildx_orchestrator/credit/owner_api.py", "orchestrator/src/buildx_orchestrator/credit/models.py"]
+    interfaces: ["atrium-engine/1", "atrium-host/1", "credit-api", "credit-client/1"]
+    depends_on: ["03A#3", "03A#8", "03A#41", "02#33", "03C#57"]
+    rules: [R5]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03A#35"
+    title: "Health monitor, watchdog and alerts"
+    phase: "2-3"
+    kind: implementation
+    component: "Health monitor and local API"
+    feature: 03A-13.1
+    paths: ["orchestrator/src/buildx_orchestrator/health/"]
+    adds_to: ["orchestrator/src/buildx_orchestrator/daemon.py"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03A#4", "03A#6", "03A#8", "03A#33", "03A#41"]
+    rules: [R3]
+    tests: [unit, integration]
+    level: 1
+  - id: "03A#36"
+    title: "The CLI's local API"
+    phase: "2-3"
+    kind: implementation
+    component: "Health monitor and local API"
+    also: ["BuildX CLI"]
+    feature: 03A-13.1
+    paths: ["orchestrator/src/buildx_orchestrator/localapi/"]
+    adds_to: ["orchestrator/src/buildx_orchestrator/cli.py"]
+    interfaces: ["local-api/1"]
+    depends_on: ["03A#7", "03A#33", "03A#35", "03A#2"]
+    rules: [R1]
+    tests: [contract, integration]
+    level: 1
+  - id: "03A#37"
+    title: "Run-store backup and restore"
+    phase: "2-3"
+    kind: implementation
+    component: "Run store and fenced checkpointer"
+    also: ["BuildX CLI"]
+    feature: 03A-13.7
+    paths: ["orchestrator/src/buildx_orchestrator/store/backup.py"]
+    adds_to: ["orchestrator/src/buildx_orchestrator/cli.py", "orchestrator/src/buildx_orchestrator/store/meta.py"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03A#3", "03A#4", "03A#33", "03A#41"]
+    rules: [R1]
+    tests: [unit, integration]
+    level: 1
+  - id: "03A#38"
+    title: "Orchestrator update at a super-step boundary"
+    phase: "2-3"
+    kind: implementation
+    component: "Execution manager and graph runner"
+    also: ["BuildX CLI"]
+    feature: 03A-13.1
+    paths: ["orchestrator/tests/conformance/test_release_nodes.py"]
+    adds_to: ["orchestrator/bundle/", "orchestrator/src/buildx_orchestrator/cli.py", "orchestrator/src/buildx_orchestrator/daemon.py", "orchestrator/src/buildx_orchestrator/graph/registry.py"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03A#2", "03A#13", "03A#37"]
+    rules: [R2]
+    tests: [unit, integration]
+    level: 1
+  - id: "03A#39"
+    title: "CI check: only the orchestrator writes execution state"
+    phase: "2-3"
+    kind: test
+    component: "CI conformance"
+    feature: conformance
+    paths: ["orchestrator/tests/conformance/test_state_writers.py", "orchestrator/.importlinter"]
+    adds_to: [".gitlab-ci.yml"]
+    interfaces: []
+    depends_on: ["03C#51"]
+    runs_against: ["03A#3", "03A#4", "03A#5"]
+    rules: [R1]
+    tests: [integration]
+    level: 1
+  - id: "03A#40"
+    title: "CI check: every external side effect goes through the effects ledger"
+    phase: "2-3"
+    kind: test
+    component: "CI conformance"
+    feature: conformance
+    paths: ["orchestrator/tests/conformance/test_effects_ledger.py"]
+    adds_to: ["orchestrator/.importlinter"]
+    interfaces: ["atrium-host/1"]
+    depends_on: ["03A#39", "03A#41"]
+    runs_against: ["03A#19"]
+    rules: [R6]
+    tests: [integration]
+    level: 1
+  - id: "03A#41"
+    title: "Test doubles: the scripted host, the scripted backend and the fake credit client (Phase 1)"
+    phase: "1"
+    kind: test
+    component: "Test doubles"
+    feature: foundations
+    paths: ["orchestrator/tests/doubles/scripted_host/", "orchestrator/tests/doubles/scripted_backend/", "contract/host/", "orchestrator/src/buildx_orchestrator/credit/types.py", "orchestrator/src/buildx_orchestrator/credit/fake.py", "orchestrator/tests/credit/credit_contract.py", "orchestrator/tests/credit/test_fake_credit_client.py"]
+    interfaces: ["atrium-engine/1", "atrium-host/1", "credit-client/1"]
+    depends_on: ["02#4", "03C#2"]
+    rules: [R2, R3]
+    tests: [unit, contract]
+    level: 3
+  - id: "03B#1"
+    title: "Pack format, schemas and the contract digest"
+    phase: "1"
+    kind: test
+    component: "Packs and registry"
+    feature: foundations
+    paths: ["orchestrator/src/buildx_orchestrator/registry/schemas/", "orchestrator/src/buildx_orchestrator/registry/digest.py", "contract/digest.py", "tools/ci/check_contract_digest.py", "orchestrator/tests/registry/test_registry_digest.py", "orchestrator/tests/registry/test_pack_schemas.py", "orchestrator/tests/registry/test_contract_digest.py", "orchestrator/tests/registry/fixtures/pack_format/"]
+    interfaces: ["buildx.pack/1"]
+    depends_on: []
+    rules: []
+    tests: [integration]
+    level: 3
+  - id: "03B#2"
+    title: "Registry validation and install"
+    phase: "2-3"
+    kind: implementation
+    component: "Packs and registry"
+    feature: 03B-10.1
+    paths: ["orchestrator/src/buildx_orchestrator/registry/validate.py", "orchestrator/src/buildx_orchestrator/registry/install.py", "orchestrator/src/buildx_orchestrator/registry/trust.py", "orchestrator/tests/registry/conftest.py", "orchestrator/tests/registry/test_registry_validate.py", "orchestrator/tests/registry/test_registry_install.py"]
+    adds_to: ["automation/arch/deps.toml", "orchestrator/pyproject.toml"]
+    interfaces: ["atrium-engine/1", "buildx.pack/1"]
+    depends_on: ["03B#1"]
+    rules: [R1]
+    tests: [integration]
+    level: 1
+  - id: "03B#3"
+    title: "Pinning, settings and resume"
+    phase: "2-3"
+    kind: implementation
+    component: "Packs and registry"
+    feature: 03B-10.1
+    paths: ["orchestrator/src/buildx_orchestrator/registry/pins.py", "orchestrator/src/buildx_orchestrator/registry/settings.py"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03B#2"]
+    rules: [R1, R3]
+    tests: [integration]
+    level: 1
+  - id: "03B#4"
+    title: "Built-in pack content"
+    phase: "2-3"
+    kind: implementation
+    component: "Packs and registry"
+    feature: 03B-10.1
+    paths: ["orchestrator/packs/buildx/"]
+    interfaces: ["buildx.pack/1"]
+    depends_on: ["03B#2"]
+    rules: [R5]
+    tests: [integration]
+    level: 1
+  - id: "03B#5"
+    title: "Untrusted boundary and the section order"
+    phase: "2-3"
+    kind: implementation
+    component: "Work-package builder and clarification"
+    also: ["Packs and registry"]
+    feature: 03B-10.2
+    paths: ["orchestrator/src/buildx_orchestrator/workpack/order.py", "orchestrator/src/buildx_orchestrator/workpack/untrusted.py", "orchestrator/src/buildx_orchestrator/registry/select.py"]
+    interfaces: []
+    depends_on: ["03B#2"]
+    rules: [R2]
+    tests: [integration]
+    level: 1
+  - id: "03B#6"
+    title: "Ported deterministic checks"
+    phase: "2-3"
+    kind: implementation
+    component: "Verification and evidence (machine side)"
+    feature: 03B-10.3
+    paths: ["orchestrator/src/buildx_orchestrator/verify/checks/", "orchestrator/tests/verify/golden/"]
+    interfaces: ["atrium-host/1"]
+    depends_on: ["03B#1"]
+    rules: [R2]
+    tests: [integration]
+    level: 1
+  - id: "03B#7"
+    title: "Test-integrity judge and the test-facts schema"
+    phase: "2-3"
+    kind: implementation
+    component: "Verification and evidence (machine side)"
+    feature: 03B-10.3
+    paths: ["orchestrator/src/buildx_orchestrator/verify/integrity.py"]
+    interfaces: ["buildx.test-facts/1"]
+    depends_on: ["03B#6"]
+    rules: [R2]
+    tests: [integration]
+    level: 1
+  - id: "03B#8"
+    title: "Frozen planned checks"
+    phase: "2-3"
+    kind: implementation
+    component: "Verification and evidence (machine side)"
+    feature: 03B-10.3
+    paths: ["orchestrator/src/buildx_orchestrator/verify/freeze.py", "orchestrator/src/buildx_orchestrator/verify/base_control.py"]
+    interfaces: ["atrium-host/1"]
+    depends_on: ["03B#6", "03B#22"]
+    rules: [R2]
+    tests: [integration]
+    level: 1
+  - id: "03B#9"
+    title: "Reviewer validation and the authority audit"
+    phase: "2-3"
+    kind: implementation
+    component: "Verification and evidence (machine side)"
+    feature: 03B-10.3
+    paths: ["orchestrator/src/buildx_orchestrator/verify/review.py", "orchestrator/src/buildx_orchestrator/verify/authority.py"]
+    interfaces: ["atrium-host/1"]
+    depends_on: ["03B#6"]
+    rules: [R5]
+    tests: [integration]
+    level: 1
+  - id: "03B#10"
+    title: "Criterion verdicts, the draft manifest and the shared evidence rules"
+    phase: "2-3"
+    kind: implementation
+    component: "Verification and evidence (machine side)"
+    feature: 03B-10.3
+    paths: ["contract/evidence/buildx_evidence/", "orchestrator/src/buildx_orchestrator/verify/manifest.py", "orchestrator/src/buildx_orchestrator/verify/verdicts.py"]
+    interfaces: ["buildx.evidence-manifest/1"]
+    depends_on: ["03B#7", "03B#8", "03B#9", "03B#22"]
+    rules: [R1, R7]
+    tests: [integration]
+    level: 1
+  - id: "03B#11"
+    title: "The shared seal rules"
+    phase: "2-3"
+    kind: implementation
+    component: "Evidence seal service"
+    feature: 03B-10.3
+    paths: ["contract/evidence/buildx_evidence/seal_checks.py"]
+    interfaces: ["buildx.evidence-manifest/1"]
+    depends_on: ["03B#10", "03B#23"]
+    rules: [R7]
+    tests: [integration]
+    level: 1
+  - id: "03B#12"
+    title: "The done rule and the merge comparison"
+    phase: "2-3"
+    kind: implementation
+    component: "Verification and evidence (machine side)"
+    also: ["Evidence seal service"]
+    feature: 03B-10.3
+    paths: ["orchestrator/src/buildx_orchestrator/verify/merge.py", "orchestrator/src/buildx_orchestrator/manager/done.py", "server/control_plane/control_plane/evidence/done.py"]
+    interfaces: ["atrium-engine/1", "atrium-host/1"]
+    depends_on: ["03B#11", "03A#20"]
+    rules: [R1, R7]
+    tests: [integration]
+    level: 1
+  - id: "03B#13"
+    title: "The automatic check for \"done requires a manifest sealed by the backend\""
+    phase: "2-3"
+    kind: test
+    component: "CI conformance"
+    feature: conformance
+    paths: ["tools/arch/check_done_requires_seal.py", "tests/arch/test_done_requires_seal.py", "server/control_plane/control_plane/evidence/invariants.py"]
+    adds_to: [".gitlab-ci.yml"]
+    interfaces: ["atrium-engine/1", "replica-views/1"]
+    depends_on: ["03C#51"]
+    runs_against: ["03B#12", "03C#47"]
+    rules: [R7]
+    tests: [integration]
+    level: 1
+  - id: "03B#14"
+    title: "Journeys, migration round-trips and seed delivery"
+    phase: "2-3"
+    kind: implementation
+    component: "Verification and evidence (machine side)"
+    feature: 03B-10.4
+    paths: ["orchestrator/src/buildx_orchestrator/verify/journeys.py", "orchestrator/src/buildx_orchestrator/verify/migration.py", "orchestrator/src/buildx_orchestrator/verify/seed.py"]
+    interfaces: ["atrium-host/1", "buildx.migration-result/1"]
+    depends_on: ["03B#8", "03B#22"]
+    rules: [R2]
+    tests: [integration]
+    level: 1
+  - id: "03B#15"
+    title: "Negative controls"
+    phase: "2-3"
+    kind: test
+    component: "Quality regression suite and evals"
+    feature: 03B-10.4
+    paths: ["evals/negative-controls/", "orchestrator/src/buildx_orchestrator/verify/negative.py"]
+    interfaces: ["buildx.negative-control-result/1"]
+    depends_on: ["02#4"]
+    runs_against: ["03B#7", "03B#8", "03B#9", "03B#10", "03B#11", "03B#12", "03B#14", "02#14"]
+    rules: [R2, R7]
+    tests: [integration]
+    level: 4
+  - id: "03B#16"
+    title: "Promptfoo in CI"
+    phase: "2-3"
+    kind: test
+    component: "Quality regression suite and evals"
+    feature: 03B-10.4
+    paths: ["evals/promptfoo/", "tools/ci/promptfoo.yml"]
+    interfaces: ["credit-api"]
+    depends_on: ["03B#1"]
+    runs_against: ["03B#4", "03B#9"]
+    rules: []
+    tests: [integration]
+    level: 1
+  - id: "03B#17"
+    title: "Stop causes and the metrics report"
+    phase: "2-3"
+    kind: implementation
+    component: "Quality regression suite and evals"
+    also: ["Execution manager and graph runner"]
+    feature: 03B-10.5
+    paths: ["orchestrator/src/buildx_orchestrator/manager/stop_cause.py", "server/control_plane/control_plane/metrics/"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03B#4", "03B#13", "03C#57", "03C#58"]
+    rules: [R4, R7]
+    tests: [integration]
+    level: 1
+  - id: "03B#18"
+    title: "Knowledge hygiene and the offline copy"
+    phase: "2-3"
+    kind: implementation
+    component: "Knowledge coordinator"
+    also: ["Atrium engine endpoint and replica"]
+    feature: 03B-10.6
+    paths: ["orchestrator/src/buildx_orchestrator/knowledge/query.py", "orchestrator/src/buildx_orchestrator/knowledge/overlay.py", "server/control_plane/control_plane/migrations/05x_knowledge_rls.sql"]
+    also_changes: "`framework/contracts/kb-card.schema.json` (the knowledge package's card schema, `buildx.knowledge-card/1`, 03 Part B §9)"
+    interfaces: ["atrium-engine/1", "atrium-host/1", "buildx.knowledge-card/1"]
+    depends_on: ["03B#5"]
+    rules: [R1, R3]
+    tests: [integration]
+    level: 1
+  - id: "03C#2"
+    title: "Write `contract/engine/` (Phase 1): one JSON Schema per frame, command, event and artifact of `atrium-engine/1` 1.0, written from revision 8's contract (`git show 0e586180:docs/history/plans/buildx-execution-engine/01-Shared-Architecture-and-Integration.md`, §11.1–§11.13) plus 05 §6 and every §2.2 addition; a golden frame for each; `contract/evidence/evidence-manifest.schema.json` from 03 Part B §7.7; then vendor them into `server/control_plane/contract/` and generate the backend's models"
+    phase: "1"
+    kind: test
+    component: "Atrium engine endpoint and replica"
+    feature: foundations
+    paths: ["contract/engine/", "contract/evidence/evidence-manifest.schema.json", "server/control_plane/contract/", "server/control_plane/control_plane/tests/engine/test_conformance.py"]
+    adds_to: [".gitlab-ci.yml"]
+    interfaces: ["atrium-engine/1", "buildx.evidence-manifest/1"]
+    depends_on: []
+    rules: []
+    tests: [unit, contract, integration]
+    level: 3
+  - id: "03C#3"
+    title: "Roles `bx_owner`, `bx_api`, `bx_projection`, `bx_seal`; one-shot `buildx-migrate`; one pool per role"
+    phase: "2-3"
+    kind: implementation
+    component: "Database ownership guards and rule gating"
+    feature: 03C-11.6
+    paths: ["server/control_plane/control_plane/migrations/05x_roles.sql", "server/control_plane/control_plane/migrate.py", "server/control_plane/control_plane/db.py", "server/control_plane/control_plane/admin_cli.py", "server/control_plane/pyproject.toml", "deploy/", "server/control_plane/tests/ownership/test_roles.py"]
+    adds_to: ["automation/arch/deps.toml", "automation/arch/quality.toml"]
+    interfaces: []
+    depends_on: []
+    rules: [R1]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#4"
+    title: "Replica tables (§2.4); `machines` gains `protocol`, `store_id`, `previous_store_id`, `store_changed_at`, `boot_nonce`, `duplicate_since`, `key_revoked_at`, `revoked_reason`, `readiness`, `paused`, `paired_at`, `paired_by_session`"
+    phase: "2-3"
+    kind: implementation
+    component: "Atrium engine endpoint and replica"
+    feature: 03C-11.1
+    paths: ["server/control_plane/control_plane/migrations/05x_engine_replica.sql", "server/control_plane/tests/engine/test_schema.py"]
+    interfaces: []
+    depends_on: ["03C#3"]
+    rules: [R1]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#5"
+    title: "Endpoint: authentication, hello and welcome, registry, presence, pings, close codes, hello admission, the store rules of §2.2 item 6 (4001 on a newer socket of the same store, clone evidence, the 10-minute rule)"
+    phase: "2-3"
+    kind: implementation
+    component: "Atrium engine endpoint and replica"
+    also: ["Needs You, push and machine management"]
+    feature: 03C-11.1
+    paths: ["server/control_plane/control_plane/atrium/engine/link.py", "server/control_plane/control_plane/atrium/engine/registry.py", "server/control_plane/control_plane/app.py", "server/control_plane/control_plane/auth.py"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03C#2", "03C#4", "03C#54"]
+    rules: [R3]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#6"
+    title: "Replica storage: per-stream lock, idempotent insert, hash clash, ack after commit, resend, gaps, dead letters, head rebuild, poison isolation"
+    phase: "2-3"
+    kind: implementation
+    component: "Atrium engine endpoint and replica"
+    feature: 03C-11.1
+    paths: ["server/control_plane/control_plane/atrium/engine/store.py"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03C#5"]
+    rules: [R3]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#7"
+    title: "Command service and sender (§2.4): ordinals per `(machine_id, store_id)`; `execution.start` first; claim by compare-and-set; acks and `command.result`; withdrawal plus `command.tombstone`"
+    phase: "2-3"
+    kind: implementation
+    component: "Atrium engine endpoint and replica"
+    also: ["Intents and approvals"]
+    feature: 03C-11.1
+    paths: ["server/control_plane/control_plane/atrium/engine/commands.py", "server/control_plane/control_plane/atrium/engine/sender.py", "server/control_plane/tests/engine/test_sender.py"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03C#4", "03C#5"]
+    rules: [R3]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#8"
+    title: "Artifact upload and download; adopt snapshots; signed release downloads (§2.2 item 12, §2.6)"
+    phase: "2-3"
+    kind: implementation
+    component: "Atrium engine endpoint and replica"
+    feature: 03C-11.1
+    paths: ["server/control_plane/control_plane/atrium/engine/artifacts.py", "server/control_plane/control_plane/atrium/engine/releases.py", "server/control_plane/control_plane/atrium/bodies.py"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03C#4", "03C#5"]
+    rules: []
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#9"
+    title: "One presence and send interface for both protocols; every `hub.*` caller moved"
+    phase: "2-3"
+    kind: implementation
+    component: "Needs You, push and machine management"
+    feature: 03C-11.1
+    paths: ["server/control_plane/control_plane/machine_link.py"]
+    also_changes: "the 11 `hub.*` callers (revision 8 (git history) 03 §4.10): `server/control_plane/control_plane/api/decisions.py`, `server/control_plane/control_plane/api/install.py`, `server/control_plane/control_plane/api/machines.py`, `server/control_plane/control_plane/api/workspaces.py`, `server/control_plane/control_plane/app.py`, `server/control_plane/control_plane/atrium/intents.py`, `server/control_plane/control_plane/exec_claims.py`, `server/control_plane/control_plane/ingest.py`, `server/control_plane/control_plane/knowledge.py`, `server/control_plane/control_plane/setup_flow.py`, `server/control_plane/control_plane/sweepers.py`"
+    interfaces: []
+    depends_on: ["03C#5"]
+    rules: []
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#10"
+    title: "Durable intents (§4.4), route `engine`; state from `command.ack` and `command.result`; the releaser"
+    phase: "2-3"
+    kind: implementation
+    component: "Intents and approvals"
+    feature: 03C-11.5
+    paths: ["server/control_plane/control_plane/migrations/05x_intents.sql", "server/control_plane/control_plane/atrium/intents.py", "server/control_plane/control_plane/atrium/releaser.py", "server/control_plane/tests/atrium/test_intents.py", "server/control_plane/control_plane/atrium/engine/projection_intents.py"]
+    interfaces: ["atrium/1"]
+    depends_on: ["03C#3", "03C#7", "03C#41"]
+    rules: [R4]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#11"
+    title: "Gate answers (§4.2–4.3): `gate_answers`, `gate_answer_results`, `studio_gate_cards`, validate-hold-release, `gate.decide` only after settlement, the shown refusal, Undo"
+    phase: "2-3"
+    kind: implementation
+    component: "Intents and approvals"
+    also: ["Studio"]
+    feature: 03C-11.4
+    paths: ["server/control_plane/control_plane/migrations/05x_gate_answers.sql", "server/control_plane/control_plane/api/decisions.py", "server/control_plane/control_plane/sweepers.py", "server/control_plane/tests/atrium/test_gate_answers.py", "server/control_plane/control_plane/atrium/engine/projection_gates.py"]
+    adds_to: ["server/control_plane/control_plane/atrium/intents.py"]
+    interfaces: ["replica-views/1"]
+    depends_on: ["03C#10", "03C#41", "03C#54"]
+    rules: [R4]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#12"
+    title: "Guard triggers for every owned table, warn mode then raise"
+    phase: "2-3"
+    kind: implementation
+    component: "Database ownership guards and rule gating"
+    feature: 03C-11.6
+    paths: ["server/control_plane/control_plane/migrations/05x_writer_guards.sql", "server/control_plane/tests/ownership/test_writer_guard.py"]
+    interfaces: []
+    depends_on: ["03C#3", "03C#4", "03C#10", "03C#11"]
+    rules: [R1, R3]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#13"
+    title: "Rule gating (revision 8 (git history) 03 §4.7 table), catching `BX001`"
+    phase: "2-3"
+    kind: implementation
+    component: "Database ownership guards and rule gating"
+    feature: 03C-11.6
+    paths: ["server/control_plane/control_plane/exec_claims.py", "server/control_plane/control_plane/ingest.py", "server/control_plane/control_plane/derive.py", "server/control_plane/control_plane/setup_flow.py", "server/control_plane/control_plane/repeat_failures.py", "server/control_plane/control_plane/api/workspaces.py"]
+    adds_to: ["server/control_plane/control_plane/sweepers.py"]
+    interfaces: []
+    depends_on: ["03C#12"]
+    rules: [R3]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#14"
+    title: "Credit usage and budget per execution (§3.2, D2)"
+    phase: "2-3"
+    kind: implementation
+    component: "Projection"
+    also: ["Studio"]
+    feature: 03C-11.2
+    paths: ["server/control_plane/control_plane/migrations/05x_usage.sql"]
+    adds_to: ["server/control_plane/control_plane/atrium/engine/projection.py", "server/control_plane/tests/ownership/test_writer_guard.py"]
+    also_changes: "Studio spend panel"
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03C#41", "03C#57", "03C#12"]
+    rules: [R3]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#16"
+    title: "Provider matrix and approval as project settings (§3.4); sent in `execution.start` and `project.sync`"
+    phase: "2-3"
+    kind: implementation
+    component: "Needs You, push and machine management"
+    also: ["Studio"]
+    feature: 03C-11.2
+    paths: ["orchestrator/packs/providers/providers.yaml", "server/control_plane/control_plane/providers.schema.json", "server/control_plane/control_plane/api/project_providers.py", "server/control_plane/control_plane/catalog.py", "server/control_plane/control_plane/migrations/05x_provider_approval.sql", "studio/src/ProjectProviders.tsx", "server/control_plane/tests/api/test_project_providers.py"]
+    adds_to: ["server/control_plane/tests/ownership/test_writer_guard.py"]
+    interfaces: ["buildx-rest/1"]
+    depends_on: ["03C#3", "03C#7", "03C#49", "03C#12"]
+    rules: [R4]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#18"
+    title: "Project budget settings (§3.3) and `budget.raise`"
+    phase: "2-3"
+    kind: implementation
+    component: "Needs You, push and machine management"
+    feature: 03C-11.2
+    paths: ["server/control_plane/control_plane/migrations/05x_budget_settings.sql", "server/control_plane/control_plane/api/project_budget.py", "server/control_plane/tests/api/test_project_budget.py"]
+    adds_to: ["server/control_plane/control_plane/atrium/engine/commands.py", "server/control_plane/tests/ownership/test_writer_guard.py"]
+    interfaces: []
+    depends_on: ["03C#3", "03C#7", "03C#12"]
+    rules: [R3]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#21"
+    title: "Usage analytics: every model call attributed, the views and reconciliation (§3.7)"
+    phase: "2-3"
+    kind: implementation
+    component: "Telemetry store and admin timeline"
+    feature: 03C-11.17
+    paths: ["server/control_plane/control_plane/atrium/telemetry.py", "server/control_plane/control_plane/analytics/usage.py", "server/control_plane/control_plane/analytics/reconcile.py", "server/control_plane/control_plane/api/usage.py", "server/control_plane/control_plane/migrations/05x_usage_calls.sql", "server/control_plane/tests/analytics/test_usage.py"]
+    adds_to: ["server/control_plane/control_plane/atrium/engine/projection.py", "server/control_plane/tests/ownership/test_writer_guard.py", "server/control_plane/control_plane/admin_cli.py"]
+    interfaces: ["atrium-engine/1", "buildx-rest/1", "replica-views/1"]
+    depends_on: ["03C#14", "03C#41", "03C#57", "03C#12"]
+    rules: [R3]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#22"
+    title: "Access revocation (§3.6)"
+    phase: "2-3"
+    kind: implementation
+    component: "Needs You, push and machine management"
+    also: ["Intents and approvals"]
+    feature: 03C-11.2
+    paths: ["server/control_plane/control_plane/access.py", "server/control_plane/control_plane/migrations/05x_access_revocations.sql", "server/control_plane/control_plane/api/projects.py"]
+    adds_to: ["server/control_plane/control_plane/auth.py"]
+    interfaces: []
+    depends_on: ["03C#7", "03C#28", "03C#33"]
+    rules: [R3]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#23"
+    title: "Ageing and limits (§6.1–6.3): reminders at 0, 4 and 24 h; parked shown from the replica; offline notices; `queue_full` at 20 per machine and 50 per person, counted from the replica; 3 starts per minute"
+    phase: "2-3"
+    kind: implementation
+    component: "Needs You, push and machine management"
+    also: ["Intents and approvals"]
+    feature: 03C-11.7
+    paths: ["server/control_plane/tests/atrium/test_ageing.py", "server/control_plane/tests/atrium/test_queue_limits.py"]
+    adds_to: ["server/control_plane/control_plane/atrium/intents.py", "server/control_plane/control_plane/atrium/needs.py"]
+    interfaces: []
+    depends_on: ["03C#10", "03C#28"]
+    rules: [R3]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#24"
+    title: "Single link owner startup lock"
+    phase: "2-3"
+    kind: implementation
+    component: "Atrium engine endpoint and replica"
+    feature: 03C-11.7
+    paths: []
+    adds_to: ["server/control_plane/control_plane/db.py", "server/control_plane/control_plane/app.py"]
+    interfaces: []
+    depends_on: ["03C#3"]
+    rules: []
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#25"
+    title: "Change-stream lock load test (§6.5), projection and seal included"
+    phase: "2-3"
+    kind: test
+    component: "Atrium engine endpoint and replica"
+    feature: 03C-11.7
+    paths: ["server/control_plane/tests/load/change_stream_locks.py"]
+    also_changes: "nightly CI"
+    interfaces: []
+    depends_on: ["03C#54"]
+    runs_against: ["03C#6", "03C#7", "03C#12", "03C#41"]
+    rules: []
+    tests: [integration]
+    level: 4
+  - id: "03C#26"
+    title: "PMS on the server from the replica (§7)"
+    phase: "2-3"
+    kind: implementation
+    component: "PMS sync"
+    feature: 03C-11.8
+    paths: ["server/control_plane/control_plane/pms_sync.py", "server/control_plane/control_plane/pms_client.py", "server/control_plane/control_plane/migrations/05x_pms.sql", "server/control_plane/control_plane/api/pms.py"]
+    adds_to: ["server/control_plane/tests/ownership/test_writer_guard.py"]
+    also_changes: "the Studio plan gate card; the Studio requirement gate card"
+    interfaces: ["pms-api"]
+    depends_on: ["03C#6", "03C#41", "03C#57", "03C#61", "03C#42", "03C#47", "03C#12", "03C#66"]
+    rules: [R3, R6]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#27"
+    title: "Atrium contract 1.5: Needs You, sessions, devices, previews, command states, impact, evidence, pack settings; 1.4 folded in"
+    phase: "2-3"
+    kind: test
+    component: "Intents and approvals"
+    also: ["Studio"]
+    feature: 03C-11.9
+    paths: ["server/control_plane/control_plane/atrium/contract/atrium-v1.schema.json", "server/control_plane/control_plane/atrium/contract/examples/", "server/control_plane/tests/test_atrium_contract_schema.py", "docs/system/capabilities/control-plane-server/atrium/Atrium-Contract.md"]
+    adds_to: ["server/control_plane/control_plane/atrium/project.py", "server/control_plane/control_plane/atrium/intents.py"]
+    interfaces: ["atrium/1"]
+    depends_on: ["03C#2"]
+    rules: [R4]
+    tests: [unit, contract, integration]
+    level: 3
+  - id: "03C#28"
+    title: "Needs You on the server (§8.2): table, writers, ordering, stream changes"
+    phase: "2-3"
+    kind: implementation
+    component: "Needs You, push and machine management"
+    also: ["Projection"]
+    feature: 03C-11.9
+    paths: ["server/control_plane/control_plane/migrations/05x_needs_you.sql", "server/control_plane/control_plane/atrium/needs.py"]
+    adds_to: ["server/control_plane/control_plane/atrium/engine/projection.py", "server/control_plane/control_plane/atrium/snapshot.py", "server/control_plane/tests/ownership/test_writer_guard.py"]
+    interfaces: ["atrium/1"]
+    depends_on: ["03C#27", "03C#41", "03C#12"]
+    rules: [R1]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#29"
+    title: "Studio inbox and command-state chips (§8.2, §8.4): server items, `pending`, `taken`, `in effect`, `refused`"
+    phase: "2-3"
+    kind: implementation
+    component: "Studio"
+    feature: 03C-11.9
+    paths: ["studio/src/features/ui/inbox.tsx", "studio/src/features/ui/needs.ts", "studio/src/live/translate.ts", "studio/src/features/run/RunControls.tsx", "studio/src/App.tsx", "studio/src/features/views/index.tsx", "studio/src/live/translate-hq.ts", "studio/scripts/"]
+    adds_to: ["interfaces.yaml"]
+    interfaces: ["atrium/1"]
+    depends_on: ["03C#27", "03C#28"]
+    rules: [R4]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#30"
+    title: "Text surface, also the phone layout and the no-WebGL fallback (§8.5)"
+    phase: "2-3"
+    kind: implementation
+    component: "Studio"
+    feature: 03C-11.9
+    paths: ["studio/src/features/text/", "studio/src/scene/NoWebGL.tsx"]
+    adds_to: ["studio/src/App.tsx", "studio/scripts/"]
+    interfaces: ["atrium/1"]
+    depends_on: ["03C#27", "03C#29"]
+    rules: [R4]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#31"
+    title: "Execution, thread and session views (§8.7)"
+    phase: "2-3"
+    kind: implementation
+    component: "Studio"
+    feature: 03C-11.9
+    paths: ["server/control_plane/control_plane/api/executions.py", "studio/src/features/run/RunView.tsx", "studio/src/features/run/ThreadView.tsx", "studio/src/features/run/SessionList.tsx"]
+    adds_to: ["studio/scripts/"]
+    interfaces: []
+    depends_on: ["03C#27", "03C#41", "03C#29"]
+    rules: [R4]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#32"
+    title: "Destructive-action sheets and fresh confirmations (§8.6, §9.4)"
+    phase: "2-3"
+    kind: implementation
+    component: "Intents and approvals"
+    also: ["Studio"]
+    feature: 03C-11.10
+    paths: ["server/control_plane/control_plane/api/confirmations.py", "server/control_plane/control_plane/atrium/impact.py"]
+    also_changes: "Studio sheet"
+    interfaces: []
+    depends_on: ["03C#10", "03C#33"]
+    rules: [R4]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#33"
+    title: "Per-device sessions, people's device pairing, stream re-check (§9.1–9.3)"
+    phase: "2-3"
+    kind: implementation
+    component: "Needs You, push and machine management"
+    also: ["Studio"]
+    feature: 03C-11.10
+    paths: ["server/control_plane/control_plane/migrations/05x_device_sessions.sql", "server/control_plane/control_plane/atrium/stream.py", "server/control_plane/control_plane/api/auth_sessions.py", "studio/src/features/settings/Devices.tsx"]
+    adds_to: ["server/control_plane/control_plane/auth.py"]
+    interfaces: ["entra-oidc", "webauthn"]
+    depends_on: ["03C#3"]
+    rules: [R4]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#34"
+    title: "Responsive layouts (§10.1)"
+    phase: "2-3"
+    kind: implementation
+    component: "Studio"
+    feature: 03C-11.11
+    paths: ["studio/src/app/", "studio/src/styles/"]
+    adds_to: ["studio/src/features/text/"]
+    interfaces: []
+    depends_on: ["03C#30"]
+    rules: []
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#35"
+    title: "PWA manifest, service worker, offline queue (§10.2)"
+    phase: "2-3"
+    kind: implementation
+    component: "Studio"
+    feature: 03C-11.11
+    paths: ["studio/public/manifest.webmanifest", "studio/index.html", "studio/vite.config.ts", "studio/src/sw/sw.ts"]
+    interfaces: []
+    depends_on: ["03C#30"]
+    rules: [R4]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#36"
+    title: "Web Push with VAPID (§10.3)"
+    phase: "2-3"
+    kind: implementation
+    component: "Needs You, push and machine management"
+    feature: 03C-11.11
+    paths: ["server/control_plane/control_plane/atrium/push.py", "server/control_plane/control_plane/migrations/05x_push.sql"]
+    adds_to: ["studio/src/sw/sw.ts"]
+    interfaces: ["web-push"]
+    depends_on: ["03C#28", "03C#33", "03C#35"]
+    rules: []
+    tests: [unit, contract, integration]
+    level: 5
+  - id: "03C#37"
+    title: "Preview relay, server side, over `atrium-engine/1` (§2.2 item 11, §10.5)"
+    phase: "2-3"
+    kind: implementation
+    component: "Preview relay"
+    feature: 03C-11.12
+    paths: ["server/control_plane/control_plane/atrium/preview/relay.py", "server/control_plane/control_plane/atrium/preview/launch.py", "server/control_plane/control_plane/migrations/05x_previews.sql", "server/control_plane/tests/preview/test_relay.py"]
+    adds_to: ["server/control_plane/control_plane/atrium/engine/link.py"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03C#5", "03C#7", "03C#11", "03C#54"]
+    rules: []
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#38"
+    title: "Preview host name and the Studio preview pane (§10.5 items 3–4, 6)"
+    phase: "2-3"
+    kind: implementation
+    component: "Preview relay"
+    also: ["Studio"]
+    feature: 03C-11.12
+    paths: ["deploy/proxy/nginx.conf"]
+    also_changes: "Studio preview pane"
+    interfaces: []
+    depends_on: ["03C#37"]
+    rules: []
+    tests: [unit, contract, integration]
+    level: 5
+  - id: "03C#39"
+    title: "Evidence pack view and export (§8.8) from sealed manifests, by export class"
+    phase: "2-3"
+    kind: implementation
+    component: "Studio"
+    also: ["Evidence seal service"]
+    feature: 03C-11.13
+    paths: ["server/control_plane/control_plane/api/evidence_export.py", "server/control_plane/control_plane/api/assessment.py"]
+    also_changes: "feature detail in Studio"
+    interfaces: ["replica-views/1"]
+    depends_on: ["03C#47", "03C#21", "03C#61", "03C#42"]
+    rules: [R7]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#40"
+    title: "Observability: correlation ids include `command_id`, `session_id`, `intent_id`, `manifest_id`; the admin timeline from the replica"
+    phase: "2-3"
+    kind: implementation
+    component: "Telemetry store and admin timeline"
+    feature: 03C-11.3
+    paths: ["server/control_plane/control_plane/logging_setup.py", "server/control_plane/control_plane/api/admin.py", "server/control_plane/tests/admin/test_timeline.py"]
+    interfaces: []
+    depends_on: ["03C#6", "03C#41"]
+    rules: []
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#41"
+    title: "Projection writer (§2.5) as `bx_projection`: event-to-row table, `exec_gates` with `content_sha256` recompute, `BUCKET_OF`, `Recorder.seen`, head rebuild"
+    phase: "2-3"
+    kind: implementation
+    component: "Projection"
+    feature: 03C-11.1
+    paths: ["server/control_plane/control_plane/atrium/engine/projection.py", "server/control_plane/control_plane/atrium/project.py", "server/control_plane/control_plane/atrium/load.py", "server/control_plane/control_plane/atrium/snapshot.py", "server/control_plane/tests/engine/test_projection.py", "server/control_plane/control_plane/migrations/05x_executions_machine.sql"]
+    interfaces: ["atrium/1", "replica-views/1"]
+    depends_on: ["03C#6", "03C#57"]
+    rules: [R1, R3]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#42"
+    title: "Projection of `effect.*`, `pr.*`, `evidence.submit`, the `agent.*` tree, `credit.*`, `machine.paused`/`resumed`, `memory.proposed`"
+    phase: "2-3"
+    kind: implementation
+    component: "Projection"
+    feature: 03C-11.1
+    paths: ["server/control_plane/control_plane/atrium/engine/projection_v3.py", "server/control_plane/control_plane/migrations/05x_v3_projection.sql", "server/control_plane/tests/engine/test_projection_v3.py"]
+    adds_to: ["server/control_plane/tests/ownership/test_writer_guard.py"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03C#41", "03C#57", "03C#12"]
+    rules: [R6]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#43"
+    title: "Alerts to Needs You and push; `health` on the machines page; rollout of `host.update`"
+    phase: "2-3"
+    kind: implementation
+    component: "Needs You, push and machine management"
+    also: ["Studio"]
+    feature: 03C-11.3
+    paths: ["server/control_plane/control_plane/api/machines.py"]
+    adds_to: ["server/control_plane/control_plane/atrium/needs.py", "server/control_plane/control_plane/atrium/push.py", "server/control_plane/control_plane/atrium/engine/commands.py", "automation/arch/studio_routes.allow"]
+    also_changes: "Studio machines page"
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03C#41", "03C#28", "03C#36", "03C#57"]
+    rules: [R3]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#44"
+    title: "`record_lost`, restore and adopt (§2.2 items 6, 9, 10): `previous_store_id`, the welcome's `adopt[]`, `execution.adopt` with `replica_snapshot`, rebuild and abandon as person's choices"
+    phase: "2-3"
+    kind: implementation
+    component: "Atrium engine endpoint and replica"
+    also: ["Needs You, push and machine management"]
+    feature: 03C-11.14
+    paths: ["server/control_plane/control_plane/atrium/engine/adopt.py", "server/control_plane/tests/engine/test_adopt.py"]
+    adds_to: ["server/control_plane/control_plane/atrium/engine/link.py"]
+    also_changes: "Studio card"
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03C#5", "03C#7", "03C#8", "03C#41"]
+    rules: [R3]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#45"
+    title: "Permission grants: list project-on-machine grants from the projected permission gates; `grant.revoke` from Studio"
+    phase: "2-3"
+    kind: implementation
+    component: "Intents and approvals"
+    also: ["Studio"]
+    feature: 03C-11.4
+    paths: ["server/control_plane/control_plane/api/grants.py"]
+    adds_to: ["server/control_plane/control_plane/atrium/engine/commands.py"]
+    also_changes: "Studio grants list"
+    interfaces: []
+    depends_on: ["03C#7", "03C#41"]
+    rules: [R4]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#46"
+    title: "Backend against 03 Part A's real daemon, not only the simulated machine"
+    phase: "integration"
+    kind: test
+    component: "Atrium engine endpoint and replica"
+    feature: 03C-11.1
+    paths: ["server/control_plane/tests/engine/test_daemon_e2e.py"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03C#2", "03A#41", "03C#54"]
+    runs_against: ["03C#2", "03C#3", "03C#4", "03C#5", "03C#6", "03C#7", "03C#8", "03C#41", "03C#44", "03C#47", "03A#33"]
+    rules: []
+    tests: [integration]
+    level: 4
+  - id: "03C#47"
+    title: "The backend seal service (§2.8, D1), the only owner of the seal: `evidence_submissions`, `evidence_manifests`, `evidence_artifacts`, `evidence_merge_checks`, `evidence_keys`; the seven checks, called from 03B#11's `seal_checks`; the PR head (machine `pr.*` events, or the code host with a read token); key storage and rotation; `evidence.sealed` and `evidence.seal_refused`; \"merged, not verified\""
+    phase: "2-3"
+    kind: implementation
+    component: "Evidence seal service"
+    also: ["Studio"]
+    feature: 03C-11.13
+    paths: ["server/control_plane/control_plane/evidence/seal.py", "server/control_plane/control_plane/evidence/keys.py", "server/control_plane/control_plane/evidence/store.py", "server/control_plane/control_plane/evidence/admin.py", "server/control_plane/control_plane/migrations/05x_evidence.sql", "server/control_plane/control_plane/api/evidence_keys.py"]
+    adds_to: ["deploy/", "server/control_plane/control_plane/admin_cli.py", "server/control_plane/tests/ownership/test_writer_guard.py"]
+    also_changes: "the `deploy/` secret mount"
+    interfaces: ["atrium-engine/1", "replica-views/1"]
+    depends_on: ["03C#3", "03C#8", "03C#12", "03C#41", "03C#42", "03B#11", "03B#23"]
+    rules: [R3, R7]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#48"
+    title: "Machine pairing and revocation (§9.5)"
+    phase: "2-3"
+    kind: implementation
+    component: "Needs You, push and machine management"
+    also: ["Studio"]
+    feature: 03C-11.14
+    paths: ["server/control_plane/control_plane/migrations/05x_machine_pairing.sql"]
+    adds_to: ["server/control_plane/control_plane/auth.py", "server/control_plane/control_plane/api/machines.py", "server/control_plane/tests/ownership/test_writer_guard.py"]
+    also_changes: "Studio machines page"
+    interfaces: ["atrium-engine/1", "buildx-rest/1"]
+    depends_on: ["03C#3", "03C#5", "03C#12"]
+    rules: []
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#49"
+    title: "Pack catalogue and release storage: signed pack and release bundles uploaded by the release pipeline, `pack_catalog`, retention while pinned"
+    phase: "2-3"
+    kind: implementation
+    component: "Packs and registry"
+    feature: 03C-11.15
+    paths: ["server/control_plane/control_plane/migrations/05x_pack_catalog.sql"]
+    adds_to: ["server/control_plane/control_plane/atrium/engine/releases.py", "server/control_plane/control_plane/catalog.py", "server/control_plane/tests/ownership/test_writer_guard.py"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03C#8", "03C#12"]
+    rules: []
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#50"
+    title: "Pack settings (§8.9, §2.2 item 13): `pack_settings_versions`, `set_pack_settings`, `execution.start.pack_settings`, Studio panel"
+    phase: "2-3"
+    kind: implementation
+    component: "Intents and approvals"
+    also: ["Studio"]
+    feature: 03C-11.15
+    paths: ["server/control_plane/control_plane/api/pack_settings.py", "studio/src/features/settings/PackSettings.tsx"]
+    adds_to: ["server/control_plane/control_plane/atrium/engine/commands.py", "server/control_plane/control_plane/atrium/intents.py"]
+    interfaces: ["atrium-engine/1", "atrium/1"]
+    depends_on: ["03C#10", "03C#49"]
+    rules: [R4]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#51"
+    title: "Change tracking in BuildX CI and the `tasks.yaml` tools (Phase 1): the `tasks.yaml` check (it refuses a component, feature, interface or rule name that is not in 05 §12 or the file's own feature list, a task id outside the format of 05 §12, a code path with two owners, an `adds_to` path that no task owns, a test task that depends on an implementation task (01 §11.1 rule 2), a dependency on a later phase, and a dependency cycle); the generators of `ownership.yaml` and of the progress tracker's rows (06 §14.2) from `tasks.yaml`; the `Task:` trailer check; the out-of-scope check against the generated map; interface version bumps with both sides' contract tests in the same change set"
+    phase: "1"
+    kind: test
+    component: "CI conformance"
+    feature: conformance
+    paths: ["tasks.yaml", "ownership.yaml", "automation/arch/check_tasks.py", "automation/arch/generate_from_tasks.py", "automation/arch/check_trailers.py", "server/control_plane/control_plane/check_ownership.py", "server/control_plane/control_plane/check_interfaces.py", "interfaces.yaml", ".gitlab-ci.yml", "automation/arch/tests/"]
+    interfaces: ["tasks.yaml"]
+    depends_on: []
+    rules: []
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#52"
+    title: "The check \"the backend never changes an execution\": a static scan that refuses writes to projected execution tables outside the projection writer and `engine_commands` inserts outside `atrium/engine/commands.py`; a fast-clock test (72 hours, offline machine, every sweeper on) that asserts no projected row changes and no command is written except the notices of §2.7"
+    phase: "2-3"
+    kind: test
+    component: "CI conformance"
+    feature: conformance
+    paths: ["automation/arch/check_backend_writes.py", "server/control_plane/tests/arch/test_no_backend_change.py"]
+    adds_to: [".gitlab-ci.yml"]
+    interfaces: []
+    depends_on: ["03C#54"]
+    runs_against: ["03C#12", "03C#13", "03C#41"]
+    rules: [R3]
+    tests: [unit, contract, integration]
+    level: 4
+  - id: "03C#53"
+    title: "The Studio-intents lint (\"Studio reads views and acts only through intents\"): Studio may call only the Atrium reads and stream, the intents endpoint, and an allowlist of `/api/v1` routes (auth, sessions, devices, confirmations, settings reads and settings writes that never touch execution state); every action on an execution is an intent"
+    phase: "2-3"
+    kind: test
+    component: "CI conformance"
+    feature: conformance
+    paths: ["automation/arch/check_studio_calls.py", "automation/arch/studio_routes.allow"]
+    adds_to: [".gitlab-ci.yml"]
+    interfaces: ["atrium/1", "buildx-rest/1"]
+    depends_on: ["03C#27"]
+    rules: [R4]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#54"
+    title: "Simulated machine (Phase 1): the machine side of `atrium-engine/1` 1.0 as a test double, revision 8's simulated engine (01 §11.9–§11.10 at `0e586180`) extended with every §2.2 frame: scripted hellos (`store_id`, `previous_store_id`, `boot_nonce`), record-event streams, acknowledgements, refusals, artifact uploads and faults (gaps, duplicates, a hash clash, a fast reboot, clone signals)"
+    phase: "1"
+    kind: test
+    component: "Test doubles"
+    feature: foundations
+    paths: ["server/control_plane/tests/doubles/simulated_machine/"]
+    interfaces: ["atrium-engine/1"]
+    depends_on: ["03C#2"]
+    rules: [R3]
+    tests: [unit, contract]
+    level: 3
+  - id: "02#32"
+    title: "Code-quality lints in AgentixWhale CI"
+    phase: "1"
+    kind: setup
+    component: "CI conformance"
+    feature: conformance
+    paths: ["agentixwhale:tools/ci/quality/"]
+    adds_to: ["agentixwhale:.github/workflows/"]
+    interfaces: []
+    depends_on: ["02#1"]
+    rules: []
+    tests: [unit, integration]
+    level: 3
+  - id: "03B#19"
+    title: "Owner acceptance scenarios"
+    phase: "1"
+    kind: test
+    component: "Quality regression suite and evals"
+    feature: 03B-10.5
+    paths: ["docs/history/plans/buildx-execution-engine/07-Acceptance-Scenarios.md"]
+    interfaces: []
+    depends_on: []
+    rules: []
+    tests: [integration]
+    level: 5
+  - id: "03C#55"
+    title: "Code-quality lints in BuildX CI"
+    phase: "1"
+    kind: setup
+    component: "CI conformance"
+    feature: conformance
+    paths: ["automation/arch/check_quality.py", "automation/arch/quality_tools.py", "automation/arch/quality.toml", "automation/arch/deps.toml", "automation/arch/tests/test_check_quality.py"]
+    adds_to: [".gitlab-ci.yml", "automation/arch/generate_from_tasks.py", "automation/arch/tests/test_generate_from_tasks.py"]
+    interfaces: []
+    depends_on: ["03C#51"]
+    rules: []
+    tests: [unit, integration]
+    level: 3
+  - id: "03C#56"
+    title: "Legacy audit and cleanup ledger"
+    phase: "1"
+    kind: setup
+    component: "Legacy cleanup"
+    feature: foundations
+    paths: ["docs/history/legacy-ledger.md", "CODEOWNERS"]
+    interfaces: []
+    depends_on: []
+    rules: ["R3"]
+    tests: [integration]
+    level: 1
+  - id: "02#33"
+    title: "`atrium-host/1` 1.0 amendment for usage, the post-merge watch and the QA environment (Phase 1)"
+    phase: "1"
+    kind: test
+    component: "Host local link and store"
+    also: ["Test doubles"]
+    feature: foundations
+    paths: ["agentixwhale:contract/host/schemas/events/provider_call.json", "agentixwhale:contract/host/schemas/commands/effect_reconcile.json", "agentixwhale:contract/host/schemas/events/effect_result.json", "agentixwhale:contract/host/schemas/commands/service_snapshot.json", "agentixwhale:contract/host/schemas/commands/service_restore.json", "agentixwhale:contract/host/schemas/events/service_snapshotted.json", "agentixwhale:contract/host/schemas/events/service_restored.json"]
+    adds_to: ["agentixwhale:contract/host/", "contract/host/", "orchestrator/tests/doubles/scripted_host/"]
+    interfaces: ["atrium-host/1"]
+    depends_on: ["03A#41"]
+    rules: [R2]
+    tests: [unit, contract]
+    level: 3
+  - id: "03C#57"
+    title: "`atrium-engine/1` 1.0 amendment for memory, usage, run modes, post-merge and functional QA"
+    phase: "1"
+    kind: test
+    component: "Atrium engine endpoint and replica"
+    also: ["Test doubles"]
+    feature: foundations
+    paths: ["contract/engine/schemas/commands/user_memory_sync.json", "contract/engine/schemas/commands/execution_set_mode.json", "contract/engine/schemas/events/execution_mode_changed.json", "contract/engine/schemas/events/post_merge_observed.json", "contract/engine/schemas/events/qa_case_finished.json", "contract/engine/schemas/events/qa_verdict.json"]
+    adds_to: ["contract/engine/", "contract/evidence/evidence-manifest.schema.json", "server/control_plane/contract/", "server/control_plane/tests/doubles/simulated_machine/", "orchestrator/tests/doubles/scripted_backend/"]
+    interfaces: ["atrium-engine/1", "buildx.evidence-manifest/1"]
+    depends_on: ["03C#2", "03C#54", "03A#41", "03B#22"]
+    rules: [R3]
+    tests: [unit, contract]
+    level: 3
+  - id: "03A#42"
+    title: "User memory on the machine: sync, purge, the work-package section and candidates"
+    phase: "2-3"
+    kind: implementation
+    component: "Knowledge coordinator"
+    also: ["Work-package builder and clarification"]
+    feature: 03A-13.10
+    paths: ["orchestrator/src/buildx_orchestrator/manager/memory.py", "orchestrator/src/buildx_orchestrator/manager/user_memory_sync.py", "orchestrator/tests/memory/"]
+    adds_to: ["orchestrator/src/buildx_orchestrator/workpack/"]
+    interfaces: ["atrium-engine/1", "credit-client/1"]
+    depends_on: ["03A#3", "03A#22", "03A#31", "03A#34", "03C#57"]
+    rules: [R1]
+    tests: [unit, integration]
+    level: 1
+  - id: "03B#20"
+    title: "The quality-area report: every criterion of 06 §15, pass, fail or not run"
+    phase: "2-3"
+    kind: test
+    component: "Quality regression suite and evals"
+    feature: 03B-10.7
+    paths: ["evals/quality_areas/criteria.yaml", "evals/quality_areas/report.py", "evals/quality_areas/tests/"]
+    interfaces: []
+    depends_on: []
+    rules: []
+    tests: [unit, integration]
+    level: 1
+  - id: "03C#58"
+    title: "The memory service"
+    phase: "2-3"
+    kind: implementation
+    component: "Memory service"
+    feature: 03C-11.16
+    paths: ["server/control_plane/control_plane/migrations/05x_user_memory.sql", "server/control_plane/control_plane/memory/", "server/control_plane/control_plane/api/memory.py", "server/control_plane/tests/memory/"]
+    adds_to: ["server/control_plane/control_plane/atrium/engine/projection.py", "server/control_plane/control_plane/atrium/engine/store.py", "server/control_plane/tests/ownership/test_writer_guard.py"]
+    interfaces: ["atrium-engine/1", "buildx-rest/1"]
+    depends_on: ["03C#3", "03C#7", "03C#41", "03C#57", "03C#12"]
+    rules: [R3]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#59"
+    title: "My memory in Studio"
+    phase: "2-3"
+    kind: implementation
+    component: "Studio"
+    also: ["Memory service"]
+    feature: 03C-11.16
+    paths: ["studio/src/features/memory/"]
+    adds_to: ["automation/arch/studio_routes.allow", "studio/src/features/views/index.tsx", "studio/src/features/run/RunView.tsx", "studio/scripts/"]
+    interfaces: ["buildx-rest/1"]
+    depends_on: ["03C#58", "03C#29", "03C#31"]
+    rules: [R4]
+    tests: [unit, integration]
+    level: 1
+  - id: "03C#60"
+    title: "Run modes, the estimate on the plan card and \"caused by\""
+    phase: "2-3"
+    kind: implementation
+    component: "Intents and approvals"
+    also: ["Studio", "Projection"]
+    feature: 03C-11.18
+    paths: ["studio/src/features/run/RunMode.tsx", "studio/src/features/run/StageStartCard.tsx", "studio/src/features/run/PlanEstimate.tsx", "studio/src/features/start/CausedBy.tsx", "server/control_plane/control_plane/migrations/05x_run_mode.sql", "server/control_plane/tests/atrium/test_run_mode.py", "studio/src/features/start/MachineChoice.tsx", "server/control_plane/control_plane/atrium/placement.py"]
+    adds_to: ["server/control_plane/control_plane/atrium/intents.py", "server/control_plane/control_plane/atrium/engine/projection.py", "server/control_plane/tests/ownership/test_writer_guard.py"]
+    interfaces: ["atrium-engine/1", "atrium/1"]
+    depends_on: ["03C#10", "03C#11", "03C#27", "03C#41", "03C#57", "03C#12"]
+    rules: [R4]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#61"
+    title: "Human time"
+    phase: "2-3"
+    kind: implementation
+    component: "Telemetry store and admin timeline"
+    also: ["Studio"]
+    feature: 03C-11.17
+    paths: ["server/control_plane/control_plane/migrations/05x_human_time.sql", "server/control_plane/control_plane/analytics/human_time.py", "server/control_plane/control_plane/api/attention.py", "studio/src/live/attention.ts", "studio/src/features/run/TimeCard.tsx", "server/control_plane/tests/analytics/test_human_time.py"]
+    adds_to: ["automation/arch/studio_routes.allow", "server/control_plane/tests/ownership/test_writer_guard.py"]
+    interfaces: ["buildx-rest/1", "replica-views/1"]
+    depends_on: ["03C#3", "03C#41", "03C#12"]
+    rules: [R4]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#62"
+    title: "The Usage page in Studio"
+    phase: "2-3"
+    kind: implementation
+    component: "Studio"
+    also: ["Telemetry store and admin timeline"]
+    feature: 03C-11.17
+    paths: ["studio/src/features/usage/"]
+    adds_to: ["automation/arch/studio_routes.allow", "studio/src/features/views/index.tsx", "studio/scripts/"]
+    interfaces: ["buildx-rest/1"]
+    depends_on: ["03C#21", "03C#61", "03C#29"]
+    rules: [R4]
+    tests: [unit, integration]
+    level: 1
+  - id: "03A#43"
+    title: "Several executions per machine: slots, fairness and the same-project base refresh"
+    phase: "2-3"
+    kind: implementation
+    component: "Execution manager and graph runner"
+    also: ["Supervisor and governor"]
+    feature: 03A-13.11
+    paths: ["orchestrator/src/buildx_orchestrator/manager/slots.py", "orchestrator/tests/manager/test_slots.py"]
+    adds_to: ["orchestrator/src/buildx_orchestrator/manager/lifecycle.py"]
+    interfaces: ["atrium-engine/1", "atrium-host/1"]
+    depends_on: ["03A#10", "03A#13", "03A#14", "03A#16", "02#33", "03C#57"]
+    rules: [R1]
+    tests: [unit, integration]
+    level: 1
+  - id: "03B#21"
+    title: "The learning record: planned versus actual, gaps, attribution and lesson candidates"
+    phase: "2-3"
+    kind: implementation
+    component: "Quality regression suite and evals"
+    feature: 03B-10.8
+    paths: ["server/control_plane/control_plane/metrics/learning.py", "server/control_plane/control_plane/migrations/05x_learning.sql", "server/control_plane/tests/metrics/test_learning.py"]
+    adds_to: ["server/control_plane/tests/ownership/test_writer_guard.py"]
+    interfaces: ["atrium-engine/1", "replica-views/1"]
+    depends_on: ["03B#17", "03C#42", "03C#61", "03C#12"]
+    rules: [R3, R7]
+    tests: [unit, integration]
+    level: 1
+  - id: "03C#63"
+    title: "The Lens connector: Adobe Lens figures in, the engineering record out"
+    phase: "2-3"
+    kind: implementation
+    component: "Lens connector"
+    feature: 03C-11.19
+    paths: ["server/control_plane/control_plane/lens/", "server/control_plane/control_plane/api/lens.py", "server/control_plane/control_plane/migrations/05x_lens.sql", "server/control_plane/tests/lens/"]
+    adds_to: ["server/control_plane/tests/ownership/test_writer_guard.py"]
+    interfaces: ["buildx-rest/1", "lens-api", "replica-views/1"]
+    depends_on: ["03C#21", "03C#61", "03B#21", "03C#58", "03C#12"]
+    rules: [R3, R9]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#64"
+    title: "The Lens screen and Development Insights from the new metrics"
+    phase: "2-3"
+    kind: implementation
+    component: "Studio"
+    also: ["Lens connector"]
+    feature: 03C-11.19
+    paths: ["studio/src/features/lens/"]
+    adds_to: ["automation/arch/studio_routes.allow", "studio/src/features/views/index.tsx", "studio/src/live/translate-hq.ts", "studio/scripts/"]
+    interfaces: ["atrium/1", "buildx-rest/1"]
+    depends_on: ["03C#63", "03C#29"]
+    rules: [R4]
+    tests: [unit, integration]
+    level: 1
+  - id: "03B#22"
+    title: "The QA schemas: `buildx.qa-plan/1`, `buildx.qa-result/1` and `buildx.qa-settings/1`, with golden files (Phase 1)"
+    phase: "1"
+    kind: test
+    component: "Verification and evidence (machine side)"
+    feature: foundations
+    paths: ["contract/qa/schemas/", "contract/qa/golden/", "contract/qa/tests/test_schemas.py"]
+    adds_to: ["contract/digest.py", "orchestrator/tests/registry/test_contract_digest.py"]
+    interfaces: ["buildx.qa-plan/1", "buildx.qa-result/1", "buildx.qa-settings/1"]
+    depends_on: []
+    rules: []
+    tests: [unit, contract]
+    level: 3
+  - id: "03B#23"
+    title: "Functional acceptance: case states, the coverage rules and the acceptance rule as shared functions; the QA skills and the `qa-plan-review` lens"
+    phase: "2-3"
+    kind: implementation
+    component: "Verification and evidence (machine side)"
+    feature: 03B-10.9
+    paths: ["contract/qa/buildx_qa/", "contract/qa/tests/test_acceptance.py"]
+    adds_to: ["orchestrator/packs/buildx/"]
+    interfaces: ["buildx.qa-plan/1", "buildx.qa-result/1", "buildx.evidence-manifest/1", "buildx.pack/1"]
+    depends_on: ["03B#22", "03B#10", "03B#4"]
+    rules: [R7]
+    tests: [unit, contract]
+    level: 1
+  - id: "03A#44"
+    title: "The Functional QA coordinator: the QA stage, defects, regression selection, the QA report and the draft manifest"
+    phase: "2-3"
+    kind: implementation
+    component: "Functional QA coordinator"
+    feature: 03A-13.12
+    paths: ["orchestrator/src/buildx_orchestrator/qa/", "orchestrator/src/buildx_orchestrator/graph/nodes/qa.py", "orchestrator/tests/qa/"]
+    adds_to: ["orchestrator/src/buildx_orchestrator/store/migrations/", "orchestrator/src/buildx_orchestrator/manager/lifecycle.py"]
+    interfaces: ["atrium-host/1", "atrium-engine/1", "buildx.qa-plan/1", "buildx.qa-result/1", "buildx.qa-settings/1", "buildx.evidence-manifest/1"]
+    depends_on: ["03B#22", "03B#23", "03A#13", "03A#14", "03A#29", "02#33", "03C#57"]
+    rules: [R1, R2, R5, R7]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "02#34"
+    title: "The QA environment: database snapshot and restore, `mail_sink`, `http_stub`, persona secrets"
+    phase: "2-3"
+    kind: implementation
+    component: "Service manager and preview endpoint"
+    feature: 02-19.13
+    paths: ["agentixwhale:host/host-qa-env/"]
+    adds_to: ["agentixwhale:host/host-services/"]
+    interfaces: ["atrium-host/1", "docker-engine", "smtp"]
+    depends_on: ["02#16", "02#33"]
+    rules: [R2, R9]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "02#35"
+    title: "The `qa_case` check: persona contexts, the evidence set, redaction by value, the re-run"
+    phase: "2-3"
+    kind: implementation
+    component: "Check runner"
+    feature: 02-19.13
+    paths: ["agentixwhale:host/host-qa-runner/"]
+    adds_to: ["agentixwhale:host/host-checks/"]
+    interfaces: ["atrium-host/1", "buildx.qa-result/1", "playwright-test"]
+    depends_on: ["02#14", "02#34", "02#33", "03B#22"]
+    rules: [R2, R9]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#65"
+    title: "Project QA settings: storage, the propose, edit and approve intents, delivery on `execution.start`"
+    phase: "2-3"
+    kind: implementation
+    component: "Intents and approvals"
+    feature: 03C-11.20
+    paths: ["server/control_plane/control_plane/qa_settings/", "server/control_plane/control_plane/api/qa_settings.py", "server/control_plane/control_plane/migrations/05x_qa_settings.sql", "server/control_plane/tests/qa_settings/"]
+    adds_to: ["server/control_plane/control_plane/atrium/contract/atrium-v1.schema.json", "server/control_plane/control_plane/atrium/intents.py", "server/control_plane/control_plane/atrium/engine/commands.py", "server/control_plane/tests/ownership/test_writer_guard.py"]
+    interfaces: ["atrium/1", "atrium-engine/1", "buildx.qa-settings/1", "buildx-rest/1"]
+    depends_on: ["03C#3", "03C#10", "03C#12", "03C#27", "03B#22", "03C#57"]
+    rules: [R3, R4, R9]
+    tests: [unit, contract, integration]
+    level: 1
+  - id: "03C#66"
+    title: "The QA report and defects in the projection; QA counts for PMS sync"
+    phase: "2-3"
+    kind: implementation
+    component: "Projection"
+    feature: 03C-11.20
+    paths: ["server/control_plane/control_plane/atrium/engine/qa_report.py", "server/control_plane/control_plane/migrations/05x_qa_report.sql", "server/control_plane/tests/qa_report/"]
+    adds_to: ["server/control_plane/control_plane/atrium/engine/projection.py", "server/control_plane/tests/ownership/test_writer_guard.py"]
+    interfaces: ["replica-views/1", "atrium-engine/1", "buildx.qa-result/1"]
+    depends_on: ["03C#41", "03C#12", "03B#22", "03C#57"]
+    rules: [R3]
+    tests: [unit, integration]
+    level: 1
+  - id: "03C#67"
+    title: "Studio: the project QA settings page and the QA report view"
+    phase: "2-3"
+    kind: implementation
+    component: "Studio"
+    feature: 03C-11.20
+    paths: ["studio/src/features/qa/", "studio/src/features/qa-settings/"]
+    adds_to: ["studio/src/features/views/index.tsx", "studio/scripts/"]
+    interfaces: ["atrium/1", "replica-views/1"]
+    depends_on: ["03C#65", "03C#66", "03C#27", "03C#29"]
+    rules: [R4]
+    tests: [unit, integration]
+    level: 1
