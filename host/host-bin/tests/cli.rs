@@ -28,7 +28,7 @@ fn unknown_argument_is_a_usage_error() {
     assert_eq!(out.status.code(), Some(64));
     assert!(out.stdout.is_empty());
     let stderr = String::from_utf8_lossy(&out.stderr);
-    assert!(stderr.contains("host.usage"), "{stderr}");
+    assert!(stderr.contains("usage_error"), "{stderr}");
     assert!(stderr.contains("usage: buildx-host --version"), "{stderr}");
 }
 
@@ -38,5 +38,5 @@ fn no_arguments_is_a_usage_error() {
     assert_eq!(out.status.code(), Some(64));
     assert!(out.stdout.is_empty());
     let stderr = String::from_utf8_lossy(&out.stderr);
-    assert!(stderr.contains("host.usage"), "{stderr}");
+    assert!(stderr.contains("usage_error"), "{stderr}");
 }

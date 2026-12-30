@@ -10,7 +10,7 @@ use std::process::ExitCode;
 const EXIT_USAGE: u8 = 64;
 
 /// Reason code printed with a usage error.
-const REASON_USAGE: &str = "host.usage";
+const REASON_USAGE: &str = "usage_error";
 
 const USAGE: &str = "usage: buildx-host --version";
 
