@@ -348,6 +348,7 @@ tasks:
     component: "CI conformance"
     feature: conformance
     paths: ["agentixwhale:tools/sbom/", "agentixwhale:deny.toml"]
+    adds_to: ["agentixwhale:.github/workflows/"]
     interfaces: ["cyclonedx-1.5"]
     depends_on: ["02#1"]
     runs_against: ["02#2"]
@@ -399,6 +400,7 @@ tasks:
     component: "CI conformance"
     feature: conformance
     paths: ["agentixwhale:tools/ci/conformance/host_decides/"]
+    adds_to: ["agentixwhale:.github/workflows/"]
     interfaces: ["atrium-host/1"]
     depends_on: ["02#4"]
     runs_against: ["02#6"]
@@ -412,6 +414,7 @@ tasks:
     component: "CI conformance"
     feature: conformance
     paths: ["agentixwhale:tools/ci/conformance/codewhale_in_job/"]
+    adds_to: ["agentixwhale:.github/workflows/"]
     interfaces: []
     depends_on: ["02#1"]
     runs_against: ["02#8", "02#12", "02#13"]
@@ -425,6 +428,7 @@ tasks:
     component: "CI conformance"
     feature: conformance
     paths: ["agentixwhale:tools/ci/task_trailer/", "agentixwhale:tools/ci/ownership.toml"]
+    adds_to: ["agentixwhale:.github/workflows/"]
     interfaces: ["tasks.yaml"]
     depends_on: ["02#1"]
     rules: [R1, R2, R3, R4, R5, R6, R7, R8, R9]
@@ -438,6 +442,7 @@ tasks:
     also: ["Effect executor"]
     feature: conformance
     paths: ["agentixwhale:tools/ci/arch/effects_only/"]
+    adds_to: ["agentixwhale:.github/workflows/"]
     interfaces: ["atrium-host/1"]
     depends_on: ["02#30"]
     rules: [R6]
@@ -504,8 +509,8 @@ tasks:
     kind: implementation
     component: "Run store and fenced checkpointer"
     feature: 03A-13.2
-    paths: ["orchestrator/src/buildx_orchestrator/checkpoint/", "orchestrator/tests/checkpoint/"]
-    adds_to: ["orchestrator/src/buildx_orchestrator/store/migrations/"]
+    paths: ["orchestrator/src/buildx_orchestrator/checkpoint/", "orchestrator/tests/checkpoint/", "automation/arch/tests/test_quality_table_owner.py"]
+    adds_to: ["orchestrator/src/buildx_orchestrator/store/migrations/", "automation/arch/quality.toml", "automation/arch/deps.toml", "automation/arch/check_quality.py"]
     interfaces: []
     depends_on: ["03A#1", "03A#4", "03A#6"]
     rules: [R1]
@@ -555,7 +560,7 @@ tasks:
     kind: implementation
     component: "Execution manager and graph runner"
     feature: 03A-13.4
-    paths: ["orchestrator/src/buildx_orchestrator/manager/lifecycle.py"]
+    paths: ["orchestrator/src/buildx_orchestrator/manager/lifecycle.py", "orchestrator/src/buildx_orchestrator/manager/decisions.py", "orchestrator/src/buildx_orchestrator/manager/machine_commands.py", "orchestrator/src/buildx_orchestrator/manager/transitions.py", "orchestrator/tests/manager/conftest.py", "orchestrator/tests/manager/lifecycle_support.py", "orchestrator/tests/manager/lifecycle_child.py", "orchestrator/tests/manager/test_lifecycle_grid.py", "orchestrator/tests/manager/test_lifecycle_commands.py", "orchestrator/tests/manager/test_lifecycle_kill.py"]
     interfaces: ["atrium-engine/1"]
     depends_on: ["03A#3", "03A#6", "03C#57"]
     rules: [R1]
@@ -790,7 +795,7 @@ tasks:
     also: ["Packs and registry", "BuildX CLI"]
     feature: 03A-13.4
     paths: []
-    adds_to: ["orchestrator/src/buildx_orchestrator/cli.py", "orchestrator/src/buildx_orchestrator/manager/lifecycle.py", "orchestrator/src/buildx_orchestrator/graph/registry.py"]
+    adds_to: ["orchestrator/src/buildx_orchestrator/cli.py", "orchestrator/src/buildx_orchestrator/manager/lifecycle.py", "orchestrator/src/buildx_orchestrator/graph/registry.py", "orchestrator/src/buildx_orchestrator/registry/install.py"]
     interfaces: ["atrium-engine/1"]
     depends_on: ["03A#13", "03A#22"]
     rules: [R1]
@@ -996,7 +1001,8 @@ tasks:
     kind: implementation
     component: "Packs and registry"
     feature: 03B-10.1
-    paths: ["orchestrator/src/buildx_orchestrator/registry/pins.py", "orchestrator/src/buildx_orchestrator/registry/settings.py"]
+    paths: ["orchestrator/src/buildx_orchestrator/registry/pins.py", "orchestrator/src/buildx_orchestrator/registry/settings.py", "orchestrator/src/buildx_orchestrator/registry/packstore.py", "orchestrator/tests/registry/test_registry_pins.py", "orchestrator/tests/registry/test_registry_settings.py", "orchestrator/tests/registry/pin_support.py", "orchestrator/tests/registry/pin_kill_child.py", "orchestrator/tests/registry/pack_kill_child.py", "orchestrator/tests/registry/test_registry_packstore.py", "orchestrator/tests/registry/test_registry_pins_fuzz.py"]
+    adds_to: ["orchestrator/tests/conformance/test_state_writers.py", "orchestrator/.importlinter"]
     interfaces: ["atrium-engine/1"]
     depends_on: ["03B#2"]
     rules: [R1, R3]
@@ -1021,7 +1027,7 @@ tasks:
     component: "Work-package builder and clarification"
     also: ["Packs and registry"]
     feature: 03B-10.2
-    paths: ["orchestrator/src/buildx_orchestrator/workpack/order.py", "orchestrator/src/buildx_orchestrator/workpack/untrusted.py", "orchestrator/src/buildx_orchestrator/registry/select.py"]
+    paths: ["orchestrator/src/buildx_orchestrator/workpack/order.py", "orchestrator/src/buildx_orchestrator/workpack/untrusted.py", "orchestrator/src/buildx_orchestrator/registry/select.py", "orchestrator/src/buildx_orchestrator/workpack/__init__.py", "orchestrator/tests/workpack/test_workpack_order.py", "orchestrator/tests/workpack/test_workpack_untrusted.py", "orchestrator/tests/workpack/test_workpack_boundary.py", "orchestrator/tests/registry/test_registry_select.py"]
     interfaces: []
     depends_on: ["03B#2"]
     rules: [R2]
@@ -1236,7 +1242,8 @@ tasks:
     component: "Atrium engine endpoint and replica"
     also: ["Needs You, push and machine management"]
     feature: 03C-11.1
-    paths: ["server/control_plane/control_plane/atrium/engine/link.py", "server/control_plane/control_plane/atrium/engine/registry.py", "server/control_plane/control_plane/app.py", "server/control_plane/control_plane/auth.py"]
+    paths: ["server/control_plane/control_plane/atrium/engine/link.py", "server/control_plane/control_plane/atrium/engine/registry.py", "server/control_plane/control_plane/app.py", "server/control_plane/control_plane/auth.py", "server/control_plane/tests/conftest.py", "server/control_plane/tests/engine/conftest.py", "server/control_plane/tests/engine/link_support.py", "server/control_plane/tests/engine/test_link.py", "server/control_plane/tests/engine/test_link_admission.py", "server/control_plane/tests/test_atrium_boundary.py"]
+    adds_to: ["server/control_plane/pyproject.toml", "automation/arch/deps.toml", "automation/arch/quality.toml"]
     interfaces: ["atrium-engine/1"]
     depends_on: ["03C#2", "03C#4", "03C#54"]
     rules: [R3]
@@ -1248,7 +1255,8 @@ tasks:
     kind: implementation
     component: "Atrium engine endpoint and replica"
     feature: 03C-11.1
-    paths: ["server/control_plane/control_plane/atrium/engine/store.py"]
+    paths: ["server/control_plane/control_plane/atrium/engine/store.py", "server/control_plane/tests/engine/test_store.py", "server/control_plane/tests/engine/test_store_support.py", "server/control_plane/control_plane/atrium/engine/store_failures.py", "server/control_plane/tests/engine/test_store_poison.py"]
+    adds_to: ["server/control_plane/tests/test_atrium_boundary.py"]
     interfaces: ["atrium-engine/1"]
     depends_on: ["03C#5"]
     rules: [R3]
@@ -1261,7 +1269,8 @@ tasks:
     component: "Atrium engine endpoint and replica"
     also: ["Intents and approvals"]
     feature: 03C-11.1
-    paths: ["server/control_plane/control_plane/atrium/engine/commands.py", "server/control_plane/control_plane/atrium/engine/sender.py", "server/control_plane/tests/engine/test_sender.py"]
+    paths: ["server/control_plane/control_plane/atrium/engine/commands.py", "server/control_plane/control_plane/atrium/engine/sender.py", "server/control_plane/tests/engine/test_sender.py", "server/control_plane/tests/engine/test_sender_support.py", "server/control_plane/tests/engine/test_sender_guards.py"]
+    adds_to: ["server/control_plane/tests/test_atrium_boundary.py"]
     interfaces: ["atrium-engine/1"]
     depends_on: ["03C#4", "03C#5"]
     rules: [R3]
@@ -2025,7 +2034,7 @@ tasks:
     also: ["Supervisor and governor"]
     feature: 03A-13.11
     paths: ["orchestrator/src/buildx_orchestrator/manager/slots.py", "orchestrator/tests/manager/test_slots.py"]
-    adds_to: ["orchestrator/src/buildx_orchestrator/manager/lifecycle.py"]
+    adds_to: ["orchestrator/src/buildx_orchestrator/manager/machine_commands.py"]
     interfaces: ["atrium-engine/1", "atrium-host/1"]
     depends_on: ["03A#10", "03A#13", "03A#14", "03A#16", "02#33", "03C#57"]
     rules: [R1]
@@ -2173,5 +2182,18 @@ tasks:
     interfaces: ["atrium/1", "replica-views/1"]
     depends_on: ["03C#65", "03C#66", "03C#27", "03C#29"]
     rules: [R4]
+    tests: [unit, integration]
+    level: 1
+  - id: "03C#68"
+    title: "The live progress dashboard (the owner's request, 30 Dec 2026): the reader of tasks.yaml, the tracker, git and uncommitted work with the verified-status ladder; the independent test re-run on committed code; the local live server and the /dashboard page"
+    phase: "2-3"
+    kind: setup
+    component: "CI conformance"
+    feature: conformance
+    paths: ["automation/arch/progress/", "start-dashboard.ps1", "start-dashboard.sh"]
+    adds_to: ["automation/arch/deps.toml", "automation/arch/quality.toml"]
+    interfaces: []
+    depends_on: ["03C#51"]
+    rules: []
     tests: [unit, integration]
     level: 1

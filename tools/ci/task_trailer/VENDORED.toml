@@ -4,5 +4,5 @@
 # file's digest (SHA-256 of the file with CRLF normalised to LF) differs from `sha256`.
 source = "BuildX tasks.yaml"
 file = "tools/ci/task_trailer/tasks.yaml"
-buildx_commit = "64914f431986f00c4c98bda5d9d75bffe319ef11"
-sha256 = "sha256:961f36d57b0af0b591ec6ba05502ff52b5a0bb20cfd0003b2dbe64f0d023ffe4"
+buildx_commit = "7761d703011eb5f7e9e5059235f0cff255cc6300"
+sha256 = "sha256:a776be3db0c53c999a20722eccad38fbe94f4b5f0b863fd8955df9e02a4df80e"
