@@ -1,0 +1,166 @@
+{
+ "packages": [
+  {
+   "name": "buildx-host-a",
+   "version": "0.1.0",
+   "id": "path+file:///fake/host/host-a#buildx-host-a@0.1.0",
+   "manifest_path": "/fake/host/host-a/Cargo.toml",
+   "dependencies": [
+    {
+     "name": "simulated-orchestrator",
+     "source": null,
+     "req": "*",
+     "kind": null,
+     "rename": null,
+     "optional": false,
+     "uses_default_features": true,
+     "features": [],
+     "target": null,
+     "registry": null,
+     "path": "/fake/testing/simulated-orchestrator"
+    }
+   ],
+   "targets": []
+  },
+  {
+   "name": "buildx-host-b",
+   "version": "0.1.0",
+   "id": "path+file:///fake/host/host-b#buildx-host-b@0.1.0",
+   "manifest_path": "/fake/host/host-b/Cargo.toml",
+   "dependencies": [
+    {
+     "name": "orchestrator-client",
+     "source": "registry+https://github.com/rust-lang/crates.io-index",
+     "req": "*",
+     "kind": "build",
+     "rename": null,
+     "optional": false,
+     "uses_default_features": true,
+     "features": [],
+     "target": null,
+     "registry": null
+    }
+   ],
+   "targets": []
+  },
+  {
+   "name": "buildx-host-c",
+   "version": "0.1.0",
+   "id": "path+file:///fake/host/host-c#buildx-host-c@0.1.0",
+   "manifest_path": "/fake/host/host-c/Cargo.toml",
+   "dependencies": [
+    {
+     "name": "sim-harness",
+     "source": null,
+     "req": "*",
+     "kind": null,
+     "rename": null,
+     "optional": false,
+     "uses_default_features": true,
+     "features": [],
+     "target": null,
+     "registry": null,
+     "path": "/fake/testing/simulated-orchestrator/harness"
+    }
+   ],
+   "targets": []
+  },
+  {
+   "name": "buildx-host-d",
+   "version": "0.1.0",
+   "id": "path+file:///fake/host/host-d#buildx-host-d@0.1.0",
+   "manifest_path": "/fake/host/host-d/Cargo.toml",
+   "dependencies": [
+    {
+     "name": "shared",
+     "source": null,
+     "req": "*",
+     "kind": null,
+     "rename": null,
+     "optional": false,
+     "uses_default_features": true,
+     "features": [],
+     "target": null,
+     "registry": null,
+     "path": "/fake/crates/shared"
+    },
+    {
+     "name": "anyhow",
+     "source": "registry+https://github.com/rust-lang/crates.io-index",
+     "req": "*",
+     "kind": null,
+     "rename": null,
+     "optional": false,
+     "uses_default_features": true,
+     "features": [],
+     "target": null,
+     "registry": null
+    }
+   ],
+   "targets": []
+  },
+  {
+   "name": "shared",
+   "version": "0.1.0",
+   "id": "path+file:///fake/crates/shared#shared@0.1.0",
+   "manifest_path": "/fake/crates/shared/Cargo.toml",
+   "dependencies": [
+    {
+     "name": "simulated-orchestrator",
+     "source": null,
+     "req": "*",
+     "kind": null,
+     "rename": null,
+     "optional": false,
+     "uses_default_features": true,
+     "features": [],
+     "target": null,
+     "registry": null,
+     "path": "/fake/testing/simulated-orchestrator"
+    },
+    {
+     "name": "orchestrator-dev",
+     "source": "registry+https://github.com/rust-lang/crates.io-index",
+     "req": "*",
+     "kind": "dev",
+     "rename": null,
+     "optional": false,
+     "uses_default_features": true,
+     "features": [],
+     "target": null,
+     "registry": null
+    }
+   ],
+   "targets": []
+  },
+  {
+   "name": "simulated-orchestrator",
+   "version": "0.1.0",
+   "id": "path+file:///fake/testing/simulated-orchestrator#simulated-orchestrator@0.1.0",
+   "manifest_path": "/fake/testing/simulated-orchestrator/Cargo.toml",
+   "dependencies": [],
+   "targets": []
+  },
+  {
+   "name": "sim-harness",
+   "version": "0.1.0",
+   "id": "path+file:///fake/testing/simulated-orchestrator/harness#sim-harness@0.1.0",
+   "manifest_path": "/fake/testing/simulated-orchestrator/harness/Cargo.toml",
+   "dependencies": [],
+   "targets": []
+  }
+ ],
+ "workspace_members": [
+  "path+file:///fake/host/host-a#buildx-host-a@0.1.0",
+  "path+file:///fake/host/host-b#buildx-host-b@0.1.0",
+  "path+file:///fake/host/host-c#buildx-host-c@0.1.0",
+  "path+file:///fake/host/host-d#buildx-host-d@0.1.0",
+  "path+file:///fake/crates/shared#shared@0.1.0",
+  "path+file:///fake/testing/simulated-orchestrator#simulated-orchestrator@0.1.0",
+  "path+file:///fake/testing/simulated-orchestrator/harness#sim-harness@0.1.0"
+ ],
+ "workspace_root": "/fake",
+ "target_directory": "/fake/target",
+ "version": 1,
+ "resolve": null
+}

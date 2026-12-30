@@ -1,0 +1,44 @@
+name: BuildX host executes, never decides
+
+# Task 02#28 (02 §20, rule R2 of atrium-host/1): host code (the crates under host/) constructs only event and
+# result types, never a command type of contract/host/schemas/commands/, and no host crate depends on an
+# orchestrator package as a normal or build dependency (D-IMP-71). A finding fails the run, naming the file,
+# the line and the type. Reads cargo metadata only, so no build and no cache.
+# A separate workflow so buildx-ci.yml (02#1) is untouched (02#28 adds to .github/workflows/).
+
+on:
+  push:
+    branches: [buildx/main]
+  pull_request:
+    branches: [buildx/main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buildx-host-decides-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  host-decides:
+    name: Host executes, never decides
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # Same toolchain as rust-toolchain.toml and buildx-ci.yml; only cargo metadata runs.
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.100.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Install the pinned test packages
+        run: python -m pip install --disable-pip-version-check --require-hashes -r tools/ci/conformance/host_decides/requirements.txt
+      - name: Unit and integration tests of the check
+        run: python -m pytest -q tools/ci/conformance/host_decides
+      - name: The check on the host crates
+        run: python tools/ci/conformance/host_decides/check_host_decides.py
