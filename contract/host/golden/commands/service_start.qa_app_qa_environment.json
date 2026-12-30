@@ -1,0 +1,86 @@
+{
+  "type": "command",
+  "v": "1.0",
+  "command_id": "cmd_service_start",
+  "kind": "service.start",
+  "scope": "execution:00000001-0000-4000-8000-000000000001",
+  "ordinal": 7,
+  "fence": {
+    "execution_id": "00000001-0000-4000-8000-000000000001",
+    "segment": 1,
+    "step_id": "build.task.7",
+    "attempt": 2,
+    "lease": 1
+  },
+  "issued_by": "orchestrator",
+  "issued_at": "2026-12-29T10:00:00Z",
+  "payload": {
+    "service_id": "svc_qa",
+    "kind": "qa_app",
+    "spec": {
+      "argv": [
+        "npm",
+        "run",
+        "serve"
+      ],
+      "cwd": ".",
+      "env": {
+        "NODE_ENV": "test"
+      },
+      "port_flag": "--port",
+      "ready_probe": {
+        "path": "/health",
+        "deadline_s": 60
+      },
+      "uses": [
+        "svc_db"
+      ],
+      "before": [
+        [
+          "npm",
+          "run",
+          "build"
+        ]
+      ],
+      "seed": [
+        [
+          "node",
+          "seed.js"
+        ]
+      ],
+      "stub_env": {
+        "MAIL_SMTP": "svc_mail",
+        "OIDC_ISSUER": "svc_stub"
+      },
+      "personas": [
+        {
+          "persona_id": "p_admin",
+          "provisioning": {
+            "kind": "seed",
+            "ref": "admin"
+          },
+          "sign_in": {
+            "kind": "form"
+          }
+        },
+        {
+          "persona_id": "p_sso",
+          "provisioning": {
+            "kind": "api",
+            "ref": "member"
+          },
+          "sign_in": {
+            "kind": "sso_stub"
+          }
+        }
+      ],
+      "marker": "qa-4f9c2a7e",
+      "secrets": {
+        "ADMIN_PASSWORD": {
+          "generate": true
+        },
+        "SMTP_USER": "qa"
+      }
+    }
+  }
+}

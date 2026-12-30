@@ -129,7 +129,8 @@
             "blob_listing",
             "kb_summary",
             "kb_map",
-            "kb_card"
+            "kb_card",
+            "qa_result"
           ],
           "x-export-class": "verbatim"
         },
@@ -329,7 +330,7 @@
         "lint",
         "scope",
         "test_integrity",
-        "playwright_journey",
+        "qa_case",
         "migration_roundtrip",
         "negative_control",
         "hook"
@@ -379,7 +380,9 @@
       "enum": [
         "qa_app",
         "test_db",
-        "playwright_mcp"
+        "playwright_mcp",
+        "mail_sink",
+        "http_stub"
       ]
     },
     "service_state": {
@@ -450,6 +453,7 @@
         "worktree.prepare",
         "worktree.clean_checkout",
         "worktree.remove",
+        "worktree.refresh_base",
         "step.start",
         "step.cancel",
         "step.steer",
@@ -459,6 +463,8 @@
         "effect.reconcile",
         "service.start",
         "service.stop",
+        "service.snapshot",
+        "service.restore",
         "knowledge.build",
         "project.sync",
         "preview.open",
@@ -477,6 +483,7 @@
         "worktree.prepared",
         "worktree.checkout_ready",
         "worktree.removed",
+        "worktree.refreshed",
         "step.started",
         "step.permission_requested",
         "step.finished",
@@ -487,6 +494,8 @@
         "effect.result",
         "process.survivors",
         "service.state",
+        "service.snapshotted",
+        "service.restored",
         "preview.state",
         "knowledge.progress",
         "knowledge.built",
@@ -887,15 +896,16 @@
           "type": "integer",
           "minimum": 0,
           "x-export-class": "verbatim"
+        },
+        "cache_write_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "x-export-class": "verbatim"
         }
       },
-      "required": [
-        "input_tokens",
-        "output_tokens",
-        "cached_tokens"
-      ],
       "additionalProperties": false,
-      "x-export-class": "verbatim"
+      "x-export-class": "verbatim",
+      "description": "Every token field is optional: one the provider did not report is absent, never 0 (02 §5.12)"
     },
     "step_resources": {
       "type": "object",

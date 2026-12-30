@@ -1,8 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "ProviderCall",
-  "description": "Event provider.call on the execution stream; consumer: Orchestrator: the credit client's settlement (03 Part C §1.5)",
-  "x-stream": "execution",
+  "description": "Event provider.call, one per model call whatever its outcome, on the stream of the command that started the work: the execution's stream, or the machine stream for the knowledge coordinator's own attempt; consumer: Orchestrator: the credit client's settlement (03 Part C §1.5; 02 §5.12)",
+  "x-stream": [
+    "execution",
+    "machine"
+  ],
   "type": "object",
   "properties": {
     "call_id": {
@@ -10,6 +13,10 @@
       "x-export-class": "verbatim"
     },
     "reservation_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "agent_id": {
       "$ref": "../common.json#/$defs/id",
       "x-export-class": "verbatim"
     },
@@ -23,8 +30,17 @@
       "enum": [
         "completed",
         "failed",
+        "cancelled",
         "possibly_billed"
       ],
+      "x-export-class": "verbatim"
+    },
+    "sent": {
+      "type": "boolean",
+      "x-export-class": "verbatim"
+    },
+    "cancel_reason": {
+      "$ref": "../codes.json#/$defs/reason_code",
       "x-export-class": "verbatim"
     },
     "usage": {
@@ -34,6 +50,10 @@
     "retry_after_ms": {
       "type": "integer",
       "minimum": 0,
+      "x-export-class": "verbatim"
+    },
+    "started_at": {
+      "$ref": "../common.json#/$defs/timestamp",
       "x-export-class": "verbatim"
     },
     "duration_ms": {
@@ -47,7 +67,25 @@
     "reservation_id",
     "model",
     "outcome",
+    "sent",
+    "started_at",
     "duration_ms"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "cancel_reason"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "const": "cancelled"
+          }
+        }
+      }
+    }
+  ]
 }

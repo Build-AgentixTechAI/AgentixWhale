@@ -144,6 +144,32 @@
       "if": {
         "properties": {
           "kind": {
+            "const": "worktree.refresh_base"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/worktree_refresh_base.json"
+          },
+          "scope": {
+            "pattern": "^execution:"
+          }
+        },
+        "required": [
+          "fence",
+          "ordinal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
             "const": "step.start"
           }
         },
@@ -363,6 +389,58 @@
         "properties": {
           "payload": {
             "$ref": "../commands/service_stop.json"
+          },
+          "scope": {
+            "pattern": "^execution:"
+          }
+        },
+        "required": [
+          "fence",
+          "ordinal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "service.snapshot"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/service_snapshot.json"
+          },
+          "scope": {
+            "pattern": "^execution:"
+          }
+        },
+        "required": [
+          "fence",
+          "ordinal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "service.restore"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "../commands/service_restore.json"
           },
           "scope": {
             "pattern": "^execution:"

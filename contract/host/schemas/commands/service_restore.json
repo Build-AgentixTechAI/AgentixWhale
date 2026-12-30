@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ServiceRestore",
+  "description": "Command service.restore: Puts a test_db back to the copy taken by service.snapshot in this execution; any other service is refused not_in_state; answered by service.restored (03 Part C §1.4; 02 §11.2)",
+  "x-scope": "execution",
+  "x-fence": "required",
+  "x-ordinal": true,
+  "type": "object",
+  "properties": {
+    "service_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "snapshot_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "service_id",
+    "snapshot_id"
+  ],
+  "additionalProperties": false
+}

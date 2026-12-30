@@ -77,6 +77,54 @@
         "x-export-class": "verbatim"
       },
       "x-export-class": "verbatim"
+    },
+    "executions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "execution_id": {
+            "$ref": "../common.json#/$defs/uuid",
+            "x-export-class": "verbatim"
+          },
+          "jobs": {
+            "type": "integer",
+            "minimum": 0,
+            "x-export-class": "verbatim"
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0,
+            "x-export-class": "verbatim"
+          },
+          "commit_mb": {
+            "type": "number",
+            "minimum": 0,
+            "x-export-class": "verbatim"
+          },
+          "reserved_mb": {
+            "type": "number",
+            "minimum": 0,
+            "x-export-class": "verbatim"
+          },
+          "cpu_pct": {
+            "type": "number",
+            "minimum": 0,
+            "x-export-class": "verbatim"
+          }
+        },
+        "required": [
+          "execution_id",
+          "jobs",
+          "sessions",
+          "commit_mb",
+          "reserved_mb",
+          "cpu_pct"
+        ],
+        "additionalProperties": false,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
     }
   },
   "required": [
@@ -86,7 +134,8 @@
     "free_disk_gb",
     "on_battery",
     "max_parallel_sessions",
-    "running"
+    "running",
+    "executions"
   ],
   "additionalProperties": false
 }
