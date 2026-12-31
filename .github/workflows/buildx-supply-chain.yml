@@ -23,7 +23,7 @@ name: BuildX supply chain (SBOM and dependency scanning)
 
 on:
   push:
-    branches: [buildx/main]
+    branches: [buildx/02-24-owner-approved-scan-20261231]
   pull_request:
     branches: [buildx/main]
   workflow_dispatch:
