@@ -1,0 +1,18 @@
+# The planted vulnerable crate of 02#24: smallvec 1.6.0 has a known high advisory (see tools/sbom/README.md).
+# CI scans it with the pinned cargo-audit and cargo-deny and passes only when both report the advisory and the
+# 02#24 policy rejects it. Never built, never a workspace member: the empty [workspace] table below makes this
+# its own workspace, and the root Cargo.toml lists its members by path.
+[package]
+name = "buildx-planted-vulnerable"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+smallvec = "=1.6.0"

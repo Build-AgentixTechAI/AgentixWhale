@@ -1,0 +1,28 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-01T00:00:00Z",
+    "tools": [{"vendor": "CycloneDX", "name": "cargo-cyclonedx", "version": "0.5.10"}],
+    "component": {
+      "type": "library",
+      "bom-ref": "path+file:///work/tools/sbom/fixtures/planted#buildx-planted-vulnerable@0.0.0",
+      "name": "buildx-planted-vulnerable",
+      "version": "0.0.0",
+      "purl": "pkg:cargo/buildx-planted-vulnerable@0.0.0?download_url=file://."
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "registry+https://github.com/rust-lang/crates.io-index#smallvec@1.6.0",
+      "name": "smallvec",
+      "version": "1.6.0",
+      "hashes": [{"alg": "SHA-256", "content": "1a55ca5f3b68e41c979bf8c46a6f1da892ca4db8f94023ce0bd32407573b1ac0"}],
+      "licenses": [{"expression": "MIT OR Apache-2.0"}],
+      "purl": "pkg:cargo/smallvec@1.6.0"
+    }
+  ]
+}

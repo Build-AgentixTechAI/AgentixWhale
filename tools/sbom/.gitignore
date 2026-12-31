@@ -1,0 +1,4 @@
+__pycache__/
+.pytest_cache/
+# The root .gitignore ignores *.sh; this CI script belongs to the check.
+!install_pinned.sh

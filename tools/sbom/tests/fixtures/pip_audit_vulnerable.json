@@ -1,0 +1,10 @@
+{
+  "dependencies": [
+    {"name": "pyyaml", "version": "6.0.2", "vulns": []},
+    {"name": "jinja2", "version": "3.1.4", "vulns": [
+      {"id": "GHSA-q2x7-8rv6-6q7h", "fix_versions": ["3.1.5"], "aliases": ["CVE-2024-56201"],
+       "description": "Jinja has a sandbox breakout through malicious filenames."}
+    ]}
+  ],
+  "fixes": []
+}

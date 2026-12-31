@@ -1,0 +1,124 @@
+# SBOM and dependency scanning (02#24)
+
+02 §15.4: every release artifact carries a CycloneDX SBOM, attached to the release manifest by hash. cargo deny
+and cargo audit run on every merge request, pip-audit runs on the wheel set. A high-severity advisory with a fix
+fails the build; one without a fix needs a recorded waiver with an expiry. Release checklist 06 §9.5 item 3 asks
+for the same before a release.
+
+SBOM generation and validation are kept apart from the advisory scan. The scanners are pinned release binaries
+that run on CI only. Every required result must be present and passing: a skipped or missing result fails.
+The scan of the real workspace runs only after owner approval (see CI below); until then the workflow is red.
+
+## What each piece checks
+
+- `sbom_check.py` (`check_supply_chain.py sbom <sbom>... [--lock Cargo.lock]`): bomFormat is `CycloneDX`,
+  specVersion is exactly `1.5`, serialNumber is `urn:uuid:<lowercase uuid>`, metadata.component has a name, and
+  every component (nested ones too) has a name, a version and a purl `pkg:cargo/<name>@<version>` or
+  `pkg:pypi/<name>@<version>` (percent-decoded, both parts non-empty). `components` may be empty or absent: a
+  crate without dependencies (host-bin) has none. Completeness comes from `--lock`: every Cargo.lock package
+  from a `registry+`, `sparse+` or `git+` source must be in the SBOMs as `pkg:cargo/<name>@<version>`
+  (qualifiers ignored), and a lock with no such package fails. Several SBOMs (cargo-cyclonedx writes one per
+  crate) cover the lock together. `--require <crate>` fails unless an SBOM's metadata.component.name is that
+  crate; CI requires `buildx-host-bin` (host/host-bin) and `codewhale-cli` (crates/cli).
+- `advisories.py` (`advisories --cargo-audit <json>` or `--pip-audit <json>`): the advisory policy.
+  - High means a CVSS v3.0/v3.1 base score of 7.0 or more (`cvss.py`, FIRST's formula with Roundup).
+  - No CVSS vector, an unreadable one, or a pip-audit finding (pip-audit gives no severity) counts as high.
+  - High with a fix (non-empty `patched` / `fix_versions`) fails. A waiver does not excuse it.
+  - High without a fix fails unless `waivers.toml` has a valid waiver for its id and package.
+  - Below high is reported on stderr, not failed.
+  - A report that cannot be parsed, audited no dependency (`dependency-count` 0, empty `dependencies`), or has
+    counts that disagree fails. `settings` must be an object with `severity` present and null and `ignore` a
+    list of strings.
+  - cargo-audit always runs unfiltered: no `--ignore` and no `audit.toml` (CI deletes both before the run). A
+    report whose `settings.ignore` is not empty fails, waiver or not. So every advisory shows with its
+    `patched` data, and the waiver rule applies only to highs without a fix.
+  - A dependency pip-audit skipped fails.
+  - cargo-audit warnings (unmaintained, unsound, yanked) are counted, not failed: cargo-deny's advisories
+    check owns them (deny.toml sets `unmaintained` and `unsound` to `"all"`).
+- `waivers.py`, `waivers.toml`: `[[waiver]]` with id, package, reason, expires (YYYY-MM-DD) and owner. Valid up
+  to and including the expiry day. A waiver with a missing or malformed field fails and excuses nothing.
+  Waivers are the owner's decision. None is recorded.
+- `deny_waivers.py` (`deny-waivers [--deny-toml deny.toml]`): cargo-deny's `[advisories].ignore` has no expiry,
+  so each ignored id needs a valid waiver in `waivers.toml`. A deny.toml ignore never hides a fixable high:
+  cargo-audit runs unfiltered, sees the ignored advisory too, and the policy fails it if it is high with a fix.
+- `manifest.py` (`manifest-attach`, `manifest-verify`): adds `"sbom": {"path", "sha256", "format":
+  "cyclonedx-1.5"}` to an artifact of a release manifest `{"artifacts": [{"name", "sha256", ...}]}`, and checks
+  that every artifact has one, its path resolves (symlinks included) inside the manifest's folder, the file
+  exists, its sha256 matches and it passes `sbom_check`. **Provisional:**
+  An SBOM with no components fails unless its artifact says `"dependency_free": true`.
+  02#23 owns the release manifest and has not defined it yet. This module follows it once it does.
+- `gate.py` (`gate`, `record`): each CI step writes `<check>.result.json` {check, tool, tool_version, outcome,
+  exit_code, findings, target} with `record` (check names match `[a-z0-9-]+`). The gate fails on a missing or
+  unparseable result, an outcome other than `pass` (`skipped` included), a tool other than `[gate.tools]`
+  names, a tool version other than the pin, and a nonzero exit code reported as pass. With `--needs-json` (GitHub's `toJSON(needs)`), every job in
+  `[gate].required_jobs` must be `success`.
+- `planted.py` (`planted`): proves the planted crate fails. It passes only when cargo-audit exited nonzero and
+  lists RUSTSEC-2021-0003, the policy rejects that report, and cargo-deny exited nonzero and its
+  `--format json` output has an error diagnostic whose `advisory.id` is the id (parsed, not a substring match).
+  The diagnostic shape (`{"type": "diagnostic", "fields": {"severity", "advisory": {"id"}, ...}}`, one JSON
+  object per line) is not verified here; any other shape fails the proof.
+- `pins.toml`: the three tools (version, release asset, sha256, URL) and the gate's required results and jobs.
+  The workflow repeats the pins in its `env` block; `tests/test_workflow.py` fails when they differ.
+- `install_pinned.sh`: CI only. Downloads one asset, checks it with `sha256sum --check`, installs the binary and
+  checks `cargo <tool> --version` prints the pinned version.
+- `fixtures/planted/`: its own workspace (an empty `[workspace]` table; the root Cargo.toml lists members by
+  path), depending on `smallvec = "=1.6.0"` with a hand-written Cargo.lock. RUSTSEC-2021-0003 (CVSS 9.8,
+  patched >= 1.6.1) hits it. It is scanned, never built. Its files do not name the advisory, so the proof comes
+  from the tools. GitHub dependency alerts (Dependabot) may flag `fixtures/planted/Cargo.lock`: that is on
+  purpose. Dismiss the alert as a test fixture; do not upgrade the crate.
+
+Exit codes: 0 clean (one `OK` line), 1 on any finding (one line each; unreadable input counts), 2 on a usage
+error.
+
+## CI (`.github/workflows/buildx-supply-chain.yml`)
+
+- `selftest`: these tests.
+- `planted`: pinned cargo-audit and cargo-deny on the planted crate; passes only when the proof above holds.
+- `workspace-scan`: `cargo deny check advisories bans licenses sources`, `cargo audit` with the policy (its
+  exit code must be 0 or 1; anything else fails the result),
+  `cargo cyclonedx --spec-version 1.5` checked against Cargo.lock, and `deny-waivers`. Each writes a result
+  file; the results and SBOMs are uploaded. It runs only when the repository variable
+  `BUILDX_SUPPLY_CHAIN_SCAN` is `approved`. The owner sets it.
+- `gate`: always runs. It fails while `workspace-scan` is skipped, so the workflow is red until the owner
+  approves the scan, instead of passing on a scan that never ran.
+
+cargo-deny is stricter than the 02#24 rule: its advisories check fails on every vulnerability, whatever the
+severity and whether or not a fix exists, and on unmaintained and unsound crates. A medium advisory the policy
+only reports still fails the `cargo-deny` result. The owner settles such a finding with an upgrade, or with a
+deny.toml ignore plus an expiring waiver in `waivers.toml`.
+
+## Run the tests
+
+    export UV_CACHE_DIR=$HOME/.cache/uv
+    uv run --no-project --python 3.12 --with-requirements tools/sbom/requirements.txt \
+        python -m pytest -q -p no:cacheprovider tools/sbom
+
+The checks use the standard library only (Python 3.12). pytest runs the tests, from the hash-pinned
+`requirements.txt` shared with the other BuildX checks. The tests need no network and no Rust tools.
+
+## Test fixtures
+
+`tests/fixtures/cargo_audit_planted.json` is hand-written from the rustsec 0.30.2 `Report` struct (src/report.rs,
+vulnerability.rs, advisory/metadata.rs, advisory/versions.rs and cargo-lock's Package), field names as serde
+writes them. It is not real cargo-audit output. The pip-audit fixture is hand-written from pip-audit's JSON
+format; its advisory id is illustrative. The SBOM fixture is hand-written CycloneDX 1.5.
+
+## Limits: not verified locally
+
+- Real tool output. cargo-deny, cargo-audit and cargo-cyclonedx never ran here; their flags and output were not
+  tried. The first CI run of `planted` checks them on the fixture. Not verified: cargo-deny's `--format json`
+  diagnostic shape, cargo-audit's exit code for a failed run, and that cargo-cyclonedx sets
+  metadata.component.name to the package name (what `--require` matches).
+- The workspace scan. It waits for owner approval and has never run. Whether cargo-cyclonedx's per-crate SBOMs
+  together cover every registry, sparse and git package in Cargo.lock (dev-dependencies, `--target all`) is unknown until then.
+- deny.toml ignores three advisories (RUSTSEC-2025-0141, RUSTSEC-2026-0543, RUSTSEC-2026-0542) and
+  `waivers.toml` records no waiver, so `deny-waivers` fails on the real deny.toml today. That is the honest
+  result: the owner records waivers with an expiry, or the ignores go.
+- The release manifest: 02#23 has not defined it, so no release carries an SBOM yet. `manifest.py` is ready.
+
+## Pending
+
+- pip-audit and cyclonedx-py on the frozen wheel set, and the python-build-standalone version in the SBOM. The
+  wheel set does not exist yet. `advisories --pip-audit` and `sbom` already accept their output; no CI job is
+  faked for them.
+- Attaching the host and Codewhale SBOMs to each release manifest (with 02#23).

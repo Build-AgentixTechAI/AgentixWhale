@@ -1,0 +1,36 @@
+# Pinned supply-chain tools and the required results of the gate (02#24, 02 §15.4).
+# The tools run on CI only: each is a GitHub release asset, downloaded and checked with sha256sum before it runs.
+# .github/workflows/buildx-supply-chain.yml repeats these values in its top-level env block; a test
+# (tests/test_workflow.py) fails when the two differ. Change both together, to a release older than two weeks.
+
+[tools.cargo-deny]
+version = "0.22.3"
+asset = "cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz"
+sha256 = "f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c"
+url = "https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz"
+
+[tools.cargo-audit]
+version = "0.23.0"
+asset = "cargo-audit-x86_64-unknown-linux-musl-v0.23.0.tgz"
+sha256 = "4f01c74ed84b2dffd0b1d37012a62cdf2a92c96e25bdf8eec7fcc0d4d3eb7811"
+url = "https://github.com/rustsec/rustsec/releases/download/cargo-audit%2Fv0.23.0/cargo-audit-x86_64-unknown-linux-musl-v0.23.0.tgz"
+
+[tools.cargo-cyclonedx]
+version = "0.5.10"
+asset = "cargo-cyclonedx-x86_64-unknown-linux-musl.tar.xz"
+sha256 = "528be9dd99ae522c3ee14fb881fd0cbf51767e8f12b74248f437e6a66b1a3c1b"
+url = "https://github.com/CycloneDX/cyclonedx-rust-cargo/releases/download/cargo-cyclonedx-0.5.10/cargo-cyclonedx-x86_64-unknown-linux-musl.tar.xz"
+
+[gate]
+# Result files (<name>.result.json) the workspace scan must write, each with outcome "pass".
+required = ["sbom-workspace", "cargo-deny", "cargo-audit", "deny-waivers"]
+# Jobs of the workflow whose result must be "success" in the gate job's toJSON(needs).
+required_jobs = ["selftest", "planted", "workspace-scan"]
+
+[gate.tools]
+# The tool each required result must name. A pinned tool must also report the pinned version; tools/sbom is
+# this folder's own code, which has no version of its own.
+sbom-workspace = "cargo-cyclonedx"
+cargo-deny = "cargo-deny"
+cargo-audit = "cargo-audit"
+deny-waivers = "tools/sbom"

@@ -1,0 +1,63 @@
+{
+  "database": {
+    "advisory-count": 1000,
+    "last-commit": "0000000000000000000000000000000000000000",
+    "last-updated": "2026-12-01T00:00:00Z"
+  },
+  "lockfile": {
+    "dependency-count": 2
+  },
+  "settings": {
+    "target_arch": [],
+    "target_os": [],
+    "severity": null,
+    "ignore": [],
+    "informational_warnings": ["unmaintained", "unsound", "notice"]
+  },
+  "vulnerabilities": {
+    "found": true,
+    "count": 1,
+    "list": [
+      {
+        "advisory": {
+          "id": "RUSTSEC-2021-0003",
+          "package": "smallvec",
+          "title": "Buffer overflow in SmallVec::insert_many",
+          "description": "A bug in the SmallVec::insert_many method caused it to allocate a buffer that was smaller than needed.",
+          "date": "2021-01-08",
+          "aliases": ["CVE-2021-25900"],
+          "related": [],
+          "collection": "crates",
+          "categories": ["memory-corruption"],
+          "keywords": [],
+          "cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "informational": null,
+          "references": [],
+          "source": null,
+          "url": "https://github.com/servo/rust-smallvec/issues/252",
+          "withdrawn": null,
+          "license": "CC0-1.0"
+        },
+        "versions": {
+          "patched": [">=0.6.14, <1.0.0", ">=1.6.1"],
+          "unaffected": []
+        },
+        "affected": {
+          "arch": [],
+          "os": [],
+          "functions": {
+            "smallvec::SmallVec::insert_many": ["<0.6.14", ">=1.0.0, <1.6.1"]
+          }
+        },
+        "package": {
+          "name": "smallvec",
+          "version": "1.6.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "1a55ca5f3b68e41c979bf8c46a6f1da892ca4db8f94023ce0bd32407573b1ac0",
+          "replace": null
+        }
+      }
+    ]
+  },
+  "warnings": {}
+}

@@ -1,0 +1,4 @@
+# cargo-deny settings for the planted vulnerable crate of 02#24: advisories only, nothing ignored, so
+# the smallvec 1.6.0 advisory must fail `cargo deny check advisories`.
+[advisories]
+ignore = []

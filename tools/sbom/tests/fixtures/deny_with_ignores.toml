@@ -1,0 +1,6 @@
+[advisories]
+unmaintained = "all"
+ignore = [
+    "RUSTSEC-2025-0141",
+    { id = "RUSTSEC-2026-0543", reason = "review by 2027-02-15" },
+]

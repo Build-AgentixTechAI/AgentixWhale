@@ -1,0 +1,16 @@
+# Advisory waivers of 02#24 (02 §15.4; release checklist 06 §9.5 item 3).
+#
+# A waiver accepts one high-severity advisory that has no fix, until its expiry date. Waivers are the owner's
+# decision: an implementer or an agent never adds one. A fixable high advisory cannot be waived; upgrade instead.
+# Every id in deny.toml's [advisories].ignore also needs a waiver here, because cargo-deny's ignore has no expiry.
+# A deny.toml ignore never hides a fixable high: cargo-audit runs unfiltered (no --ignore, no audit.toml), still
+# sees the advisory, and the policy fails it when it is high with a fix. A cargo-audit report with any ignore fails.
+#
+# No waiver is recorded. The format, for the owner:
+#
+#   [[waiver]]
+#   id = "RUSTSEC-YYYY-NNNN"
+#   package = "<crate or wheel name>"
+#   reason = "<why it is accepted and what removes it>"
+#   expires = 2027-01-31        # a TOML date, valid up to and including this day
+#   owner = "<who decided>"
