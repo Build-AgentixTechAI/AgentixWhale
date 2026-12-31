@@ -1,6 +1,8 @@
 """CI check 02#24 (02 §15.4): SBOMs and dependency scanning, one command line for each part.
 
-    python tools/sbom/check_supply_chain.py sbom <sbom.json>... [--lock Cargo.lock [--metadata <metadata.json>]]
+    python tools/sbom/check_supply_chain.py sbom <sbom.json>... [--lock Cargo.lock]
+        [--dev-sbom <dev.cdx.json> --metadata <metadata.json>]
+    python tools/sbom/check_supply_chain.py dev-sbom --metadata <m.json> --lock Cargo.lock --out <dev.cdx.json>
     python tools/sbom/check_supply_chain.py advisories (--cargo-audit <report.json> | --pip-audit <report.json>)
     python tools/sbom/check_supply_chain.py deny-waivers [--deny-toml deny.toml]
     python tools/sbom/check_supply_chain.py manifest-attach --manifest <m.json> --artifact <name> --sbom <s.json>
@@ -27,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import advisories  # noqa: E402
 import deny_waivers  # noqa: E402
 import dev_only  # noqa: E402
+import dev_sbom  # noqa: E402
 import gate  # noqa: E402
 import manifest  # noqa: E402
 import planted  # noqa: E402
@@ -64,9 +67,15 @@ def parser() -> argparse.ArgumentParser:
     sub.add_argument("--lock", type=Path, help="Cargo.lock whose registry/sparse/git packages must be in the SBOMs")
     sub.add_argument("--require", action="append", default=[], metavar="CRATE",
                      help="a crate whose SBOM must be given (metadata.component.name); repeatable")
+    sub.add_argument("--dev-sbom", type=Path,
+                     help="the dev-only SBOM (dev-sbom); covers the lock packages only workspace dev-dependencies "
+                          "reach (needs --lock and --metadata)")
     sub.add_argument("--metadata", type=Path,
-                     help="cargo metadata --format-version 1 --all-features --locked output: a lock package only "
-                          "workspace dev-dependencies reach is reported instead of failing (needs --lock)")
+                     help="cargo metadata --format-version 1 --all-features --locked output of the same lock")
+    sub = subs.add_parser("dev-sbom", help="write the dev-only CycloneDX 1.5 SBOM from cargo metadata")
+    sub.add_argument("--metadata", type=Path, required=True)
+    sub.add_argument("--lock", type=Path, required=True)
+    sub.add_argument("--out", type=Path, required=True)
     sub = subs.add_parser("advisories", help="apply the advisory policy to an audit report")
     kind = sub.add_mutually_exclusive_group(required=True)
     kind.add_argument("--cargo-audit", type=Path)
@@ -125,17 +134,25 @@ def report(command: str, findings: list[str], ok: str, notes: list[str] | None =
 
 
 def cmd_sbom(args) -> int:
-    if args.metadata and not args.lock:
-        print("sbom: --metadata needs --lock", file=sys.stderr)
+    if bool(args.dev_sbom) != bool(args.metadata) or (args.dev_sbom and not args.lock):
+        print("sbom: --dev-sbom and --metadata go together, with --lock", file=sys.stderr)
         return 2
-    exempt, problems = dev_only.dev_only(args.metadata, args.lock) if args.metadata else (None, [])
-    notes: list[str] = []
+    dev, problems = dev_only.dev_only(args.metadata, args.lock) if args.metadata else (None, [])
     findings, components, packages = sbom_check.check(args.sboms, args.lock, args.require,
-                                                      None if problems else exempt, notes)
+                                                      args.dev_sbom, None if problems else dev)
     findings = problems + findings
     lock = f", {packages} lock packages" if args.lock else ""
-    dev = f" ({len(notes)} dev-only, not shipped)" if notes else ""
-    return report("sbom", findings, f"{len(args.sboms)} SBOMs, {components} components{lock}{dev}", notes)
+    covered = f" ({len(dev)} of them in the dev-only SBOM)" if args.dev_sbom and dev and not findings else ""
+    return report("sbom", findings, f"{len(args.sboms)} SBOMs, {components} components{lock}{covered}")
+
+
+def cmd_dev_sbom(args) -> int:
+    bom, problems = dev_sbom.build(args.metadata, args.lock)
+    if bom is None:
+        return report("dev-sbom", problems, "")
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(bom, indent=2) + "\n", encoding="utf-8")
+    return report("dev-sbom", [], f"{len(bom['components'])} dev-only packages in {args.out.as_posix()}")
 
 
 def cmd_advisories(args) -> int:
@@ -198,7 +215,8 @@ def cmd_planted(args) -> int:
     return report("planted", problems, f"{args.id} failed cargo-audit, cargo-deny and the 02#24 policy")
 
 
-COMMANDS = {"sbom": cmd_sbom, "advisories": cmd_advisories, "deny-waivers": cmd_deny_waivers,
+COMMANDS = {"sbom": cmd_sbom, "dev-sbom": cmd_dev_sbom, "advisories": cmd_advisories,
+            "deny-waivers": cmd_deny_waivers,
             "manifest-attach": cmd_manifest, "manifest-verify": cmd_manifest, "gate": cmd_gate,
             "record": cmd_record, "planted": cmd_planted}
 

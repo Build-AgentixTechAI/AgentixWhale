@@ -180,9 +180,10 @@ jobs:
             --findings-file "$RUNNER_TEMP/advisories.txt"
       # The release crates (host/host-bin: buildx-host-bin, crates/cli: codewhale-cli) must each have an SBOM,
       # found by metadata.component.name, not by file name (cargo-cyclonedx's naming is not verified here).
-      # cargo-cyclonedx leaves dev-dependencies out of every SBOM; cargo metadata (all features, every target)
-      # shows which lock packages only workspace dev-dependencies reach, and only those may be absent
-      # (tools/sbom/dev_only.py). They are still in the cargo-deny and cargo-audit scans of the whole lock.
+      # cargo-cyclonedx leaves dev-dependencies out of every SBOM. The lock packages only workspace
+      # dev-dependencies reach (cargo metadata of this lock, all features, every target) go into one separate
+      # SBOM, sbom-dev/workspace-dev-dependencies.cdx.json (scope "excluded", never shipped; tools/sbom/dev_sbom.py).
+      # Every lock package must be in a shipped SBOM or in that verified dev SBOM.
       - name: CycloneDX 1.5 SBOMs, checked against Cargo.lock
         run: |
           set +e
@@ -194,15 +195,24 @@ jobs:
             cargo cyclonedx --format json --spec-version 1.5 --all-features --target all > "$RUNNER_TEMP/sbom.txt" 2>&1
             code=$?
           fi
+          if [ "$code" -eq 0 ]; then
+            python tools/sbom/check_supply_chain.py dev-sbom --metadata "$RESULTS/cargo-metadata.json" \
+              --lock Cargo.lock --out "$RESULTS/sbom-dev/workspace-dev-dependencies.cdx.json" \
+              > "$RUNNER_TEMP/dev-sbom.txt" 2>&1
+            code=$?
+            cat "$RUNNER_TEMP/dev-sbom.txt" >> "$RUNNER_TEMP/sbom.txt"
+          fi
           mkdir -p "$RESULTS/sbom"
           find . -path ./target -prune -o -path ./supply-chain-results -prune -o -name '*.cdx.json' -print \
             | while read -r f; do mkdir -p "$RESULTS/sbom/$(dirname "$f")"; cp "$f" "$RESULTS/sbom/$f"; done
           if [ "$code" -eq 0 ]; then
             find "$RESULTS/sbom" -name '*.cdx.json' -print0 | xargs -0 --no-run-if-empty \
               python tools/sbom/check_supply_chain.py sbom --lock Cargo.lock \
+                --dev-sbom "$RESULTS/sbom-dev/workspace-dev-dependencies.cdx.json" \
                 --metadata "$RESULTS/cargo-metadata.json" \
-                --require buildx-host-bin --require codewhale-cli > "$RUNNER_TEMP/sbom.txt" 2>&1
+                --require buildx-host-bin --require codewhale-cli > "$RUNNER_TEMP/sbom-check.txt" 2>&1
             code=$?
+            cat "$RUNNER_TEMP/sbom-check.txt" >> "$RUNNER_TEMP/sbom.txt"
             if ! find "$RESULTS/sbom" -name '*.cdx.json' | grep -q .; then
               echo "cargo cyclonedx wrote no *.cdx.json" >> "$RUNNER_TEMP/sbom.txt"; code=1
             fi

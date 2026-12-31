@@ -10,9 +10,10 @@ package fails. Several SBOMs (one per crate, as cargo-cyclonedx writes them) are
 together. `require` names crates whose SBOM must be among them (by metadata.component.name). Each failure
 names the file and what is wrong.
 
-cargo-cyclonedx leaves dev-dependencies out of the SBOMs. With `dev_only` (dev_only.py, computed from
-`cargo metadata`), a lock package that is missing from the SBOMs is reported in `notes` instead of failing only
-when metadata proves workspace dev-dependencies alone reach it. Without it, every lock package is required.
+cargo-cyclonedx leaves dev-dependencies out of the SBOMs it writes. Those packages are covered by the separate
+dev-only SBOM (dev_sbom.py), checked against the dev-only set computed from `cargo metadata` of the same lock:
+with `dev_sbom` and `dev`, every lock package must be in a shipped SBOM or in that verified dev SBOM. Without
+them, every lock package must be in a shipped SBOM. No lock package is ever exempted.
 """
 
 from __future__ import annotations
@@ -135,10 +136,12 @@ def registry_packages(lock: Path) -> tuple[list[tuple[str, str]], list[str]]:
 
 
 def check(paths: list[Path], lock: Path | None = None, require: list[str] | None = None,
-          dev_only: frozenset[tuple[str, str]] | None = None,
-          notes: list[str] | None = None) -> tuple[list[str], int, int]:
-    """Findings, the number of components and the number of lock packages checked. A lock package missing from
-    the SBOMs but in `dev_only` is appended to `notes` instead of failing."""
+          dev_sbom: Path | None = None,
+          dev: frozenset[tuple[str, str]] | None = None) -> tuple[list[str], int, int]:
+    """Findings, the number of components and the number of lock packages checked. `paths` are the shipped
+    SBOMs; `dev_sbom` (with `dev`, the dev-only set) is the test-only SBOM, which covers only `dev`."""
+    import dev_sbom as dev_sbom_mod  # local: dev_sbom imports this module
+
     findings: list[str] = []
     purls: set[str] = set()
     names: set[str] = set()
@@ -151,21 +154,30 @@ def check(paths: list[Path], lock: Path | None = None, require: list[str] | None
         purls |= result.purls
         names |= result.names
         components += result.components
+        try:
+            if dev_sbom_mod.is_dev_sbom(json.loads(path.read_text(encoding="utf-8"))):
+                findings.append(f"{path.as_posix()}: the dev-only SBOM is given as a shipped SBOM")
+        except (OSError, UnicodeDecodeError, ValueError):
+            pass
     for crate in require or []:
         if crate not in names:
             findings.append(f"no SBOM describes the required crate {crate} (metadata.component.name)")
+    dev_purls: set[str] = set()
+    if dev_sbom is not None:
+        if dev is None:
+            findings.append(f"{dev_sbom.as_posix()}: no dev-only set to check the dev-only SBOM against")
+        else:
+            dev_findings, dev_purls = dev_sbom_mod.check(dev_sbom, dev, purls)
+            findings += dev_findings
+            if dev_findings:
+                dev_purls = set()
     if lock is None:
         return findings, components, 0
     packages, problems = registry_packages(lock)
     findings += problems
     for name, version in packages:
-        if f"pkg:cargo/{name}@{version}" in purls:
+        purl = f"pkg:cargo/{name}@{version}"
+        if purl in purls or purl in dev_purls:
             continue
-        if dev_only is not None and (name, version) in dev_only:
-            if notes is not None:
-                notes.append(f"{lock.as_posix()}: {name} {version} is not in the SBOM: only workspace "
-                             f"dev-dependencies reach it (cargo metadata), not shipped")
-        else:
-            findings.append(f"{lock.as_posix()}: {name} {version} is not in the SBOM "
-                            f"(no purl pkg:cargo/{name}@{version})")
+        findings.append(f"{lock.as_posix()}: {name} {version} is not in the SBOM (no purl {purl})")
     return findings, components, len(packages)

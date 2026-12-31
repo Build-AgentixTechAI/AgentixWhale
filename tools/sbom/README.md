@@ -20,14 +20,23 @@ The scan of the real workspace runs only after owner approval (see CI below); un
   (qualifiers ignored), and a lock with no such package fails. Several SBOMs (cargo-cyclonedx writes one per
   crate) cover the lock together. `--require <crate>` fails unless an SBOM's metadata.component.name is that
   crate; CI requires `buildx-host-bin` (host/host-bin) and `codewhale-cli` (crates/cli).
-- `dev_only.py` (`sbom ... --lock Cargo.lock --metadata <cargo metadata json>`): cargo-cyclonedx 0.5.10 leaves
-  dev-dependencies out of every SBOM (they are not in the shipped binaries; no flag includes them). From the
-  resolve graph of `cargo metadata --format-version 1 --all-features --locked` (every target), a lock package
-  that only workspace dev-dependencies reach may be absent from the SBOMs; it is printed as a note, counted in
-  the OK line, and stays in the cargo-deny and cargo-audit scans of the whole lock. A package reached through a
-  normal or build edge, or one the metadata does not reach at all, must be in the SBOMs. Metadata that cannot be
-  read, has no resolve graph or workspace members, or has a dependency without `dep_kinds` is a finding, and the
-  strict rule (every lock package) then applies. Without `--metadata` the strict rule applies.
+- `dev_only.py` and `dev_sbom.py` (`dev-sbom --metadata <m.json> --lock Cargo.lock --out <dev.cdx.json>`, then
+  `sbom ... --lock Cargo.lock --dev-sbom <dev.cdx.json> --metadata <m.json>`): cargo-cyclonedx 0.5.10 leaves
+  dev-dependencies out of every SBOM it writes (they are not in the shipped binaries; no flag includes them).
+  So that no lock package goes unlisted, the packages only workspace dev-dependencies reach go into one separate
+  CycloneDX 1.5 SBOM, `workspace-dev-dependencies.cdx.json`: each component has `scope: "excluded"` and the
+  property `buildx:dependency-kind = dev-only`, its metadata has `buildx:sbom-kind = dev-only`, and it is never
+  shipped or attached to a release. The dev-only set comes from the resolve graph of
+  `cargo metadata --format-version 1 --all-features --locked` (every target): reached from the workspace
+  members along every edge but not along normal and build edges. The check then requires every lock package
+  to be in a shipped SBOM or in the dev SBOM, and the dev SBOM to hold exactly the dev-only set: a false entry,
+  a missing entry, a wrong scope or marker, nested components, or an entry that a shipped (cargo-cyclonedx) SBOM
+  also contains (an independent cross-check of the classification) fails, and a failing dev SBOM covers
+  nothing. Metadata that cannot be read, has no resolve graph or workspace members, has a dependency kind other
+  than normal, build or dev, an edge to a missing node, a repeated node or package id, or packages (name,
+  version, source) other than the lock's is a finding; no dev SBOM is written from it and the strict rule
+  (every lock package in a shipped SBOM) applies. `--dev-sbom` and `--metadata` go together; without them the
+  strict rule applies. No lock package is ever exempted.
 - `advisories.py` (`advisories --cargo-audit <json>` or `--pip-audit <json>`): the advisory policy.
   - High means a CVSS v3.0/v3.1 base score of 7.0 or more (`cvss.py`, FIRST's formula with Roundup).
   - No CVSS vector, an unreadable one, or a pip-audit finding (pip-audit gives no severity) counts as high.
@@ -120,7 +129,8 @@ format; its advisory id is illustrative. The SBOM fixture is hand-written Cyclon
   `diag_to_json`), matching `planted.py`; the planted job's CI run is the test.
 - SBOM completeness. In that run the 51 SBOMs covered all 806 lock packages that normal or build edges reach;
   the 50 others are reached only by workspace dev-dependencies (cucumber, insta, tiny_http, rio-vt and their
-  dependencies), which cargo-cyclonedx leaves out. Hence `--metadata` (above).
+  dependencies), which cargo-cyclonedx leaves out. They are now listed in the separate dev-only SBOM (above);
+  the first run that writes it is the test of the workflow step.
 - deny.toml ignores three advisories (RUSTSEC-2025-0141, RUSTSEC-2026-0543, RUSTSEC-2026-0542) and
   `waivers.toml` records no waiver, so `deny-waivers` fails on the real deny.toml today. That is the honest
   result: the owner records waivers with an expiry, or the ignores go.

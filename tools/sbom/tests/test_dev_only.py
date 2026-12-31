@@ -1,17 +1,14 @@
-"""The dev-only exemption of the Cargo.lock cross-check: computed from cargo metadata, and it fails closed."""
+"""The dev-only set of the Cargo.lock inventory: computed from cargo metadata of the same lock, failing closed."""
 
 from __future__ import annotations
 
 import copy
 import json
-import subprocess
-import sys
 
 import pytest
-from conftest import CHECK, write_json
+from conftest import write_json
 
 import dev_only
-import sbom_check
 
 REG = "registry+https://github.com/rust-lang/crates.io-index"
 
@@ -72,35 +69,6 @@ def test_dev_only_is_what_only_dev_edges_reach(tmp_path):
     assert exempt == {("devonly", "1.0.0"), ("devchild", "1.0.0")}
 
 
-def test_with_metadata_dev_only_packages_are_notes_and_the_rest_passes(tmp_path):
-    exempt, _ = dev_only.dev_only(_meta(tmp_path))
-    notes: list[str] = []
-    findings, _, packages = sbom_check.check([_bom(tmp_path, SHIPPED)], _lock(tmp_path, LOCKED), None, exempt, notes)
-    assert findings == [] and packages == 6
-    assert len(notes) == 2 and all("only workspace dev-dependencies reach it" in n for n in notes)
-
-
-@pytest.mark.parametrize("dropped", SHIPPED)
-def test_a_shipped_package_missing_from_the_sboms_still_fails(tmp_path, dropped):
-    exempt, _ = dev_only.dev_only(_meta(tmp_path))
-    bom = _bom(tmp_path, [n for n in SHIPPED if n != dropped])
-    findings, _, _ = sbom_check.check([bom], _lock(tmp_path, LOCKED), None, exempt, [])
-    assert findings == [f"{tmp_path.as_posix()}/Cargo.lock: {dropped} 1.0.0 is not in the SBOM "
-                        f"(no purl pkg:cargo/{dropped}@1.0.0)"]
-
-
-def test_a_lock_package_that_metadata_does_not_reach_still_fails(tmp_path):
-    exempt, _ = dev_only.dev_only(_meta(tmp_path))
-    findings, _, _ = sbom_check.check([_bom(tmp_path, SHIPPED)], _lock(tmp_path, LOCKED + ["stray"]), None, exempt,
-                                      [])
-    assert len(findings) == 1 and "stray 1.0.0 is not in the SBOM" in findings[0]
-
-
-def test_without_metadata_every_lock_package_is_required(tmp_path):
-    findings, _, _ = sbom_check.check([_bom(tmp_path, SHIPPED)], _lock(tmp_path, LOCKED))
-    assert sorted(f.split(": ")[1].split(" ")[0] for f in findings) == ["devchild", "devonly"]
-
-
 def _broken(mutate):
     data = copy.deepcopy(METADATA)
     mutate(data)
@@ -143,32 +111,6 @@ def test_missing_metadata_file_is_a_problem(tmp_path):
     assert exempt == frozenset() and "cannot read cargo metadata" in problems[0]
 
 
-def run(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(CHECK), *args], capture_output=True, text=True, check=False)
-
-
-def test_cli_with_metadata_passes_and_names_the_dev_only_packages(tmp_path):
-    result = run("sbom", str(_bom(tmp_path, SHIPPED)), "--lock", str(_lock(tmp_path, LOCKED)),
-                 "--metadata", str(_meta(tmp_path)))
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert result.stdout == "supply chain sbom: OK (1 SBOMs, 4 components, 6 lock packages (2 dev-only, not shipped))\n"
-    assert result.stderr.count("only workspace dev-dependencies reach it") == 2
-
-
-def test_cli_with_bad_metadata_fails_on_it_and_applies_the_strict_rule(tmp_path):
-    bad = write_json(tmp_path / "metadata.json", _broken(lambda d: d.update(resolve=None)))
-    result = run("sbom", str(_bom(tmp_path, SHIPPED)), "--lock", str(_lock(tmp_path, LOCKED)), "--metadata", str(bad))
-    assert result.returncode == 1
-    lines = result.stdout.splitlines()
-    assert "no resolve graph" in lines[0]
-    assert sum("is not in the SBOM (no purl" in line for line in lines) == 2
-
-
-def test_cli_metadata_needs_lock(tmp_path):
-    result = run("sbom", str(_bom(tmp_path, SHIPPED)), "--metadata", str(_meta(tmp_path)))
-    assert result.returncode == 2
-
-
 def test_a_dev_and_build_edge_ships(tmp_path):
     data = _broken(lambda d: d["resolve"]["nodes"][0]["deps"][3]["dep_kinds"].append({"kind": "build", "target": None}))
     exempt, problems = dev_only.dev_only(_meta(tmp_path, data))
@@ -195,10 +137,3 @@ def test_metadata_from_another_lock_is_a_problem(tmp_path, names, source, messag
     assert all("the metadata was not made from this lock" in line for line in problems)
 
 
-def test_cli_with_metadata_of_another_lock_fails_strictly(tmp_path):
-    result = run("sbom", str(_bom(tmp_path, SHIPPED)), "--lock", str(_lock(tmp_path, LOCKED + ["stray"])),
-                 "--metadata", str(_meta(tmp_path)))
-    assert result.returncode == 1
-    lines = result.stdout.splitlines()
-    assert "the metadata was not made from this lock" in lines[0]
-    assert sum("is not in the SBOM (no purl" in line for line in lines) == 3

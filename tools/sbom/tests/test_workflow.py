@@ -133,6 +133,11 @@ def test_the_sbom_check_reads_cargo_metadata_of_every_target_and_feature():
     assert "cargo metadata --format-version 1 --all-features --locked >" in block
     assert "--filter-platform" not in block and "--no-deps" not in block
     assert '--metadata "$RESULTS/cargo-metadata.json"' in block
+    # The dev-only packages go into their own SBOM, outside the shipped-SBOM folder, and the check needs it.
+    out = '"$RESULTS/sbom-dev/workspace-dev-dependencies.cdx.json"'
+    assert "check_supply_chain.py dev-sbom --metadata \"$RESULTS/cargo-metadata.json\"" in block
+    assert f"--out {out}" in block and f"--dev-sbom {out}" in block
+    assert block.index("dev-sbom --metadata") < block.index("--dev-sbom")
 
 
 def test_the_planted_fixture_does_not_name_the_advisory():
