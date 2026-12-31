@@ -243,3 +243,50 @@ def test_the_real_tree_passes_both_checks():
     assert ecf.check(REAL_REPO) == []
     report = patch_check.check(REAL_REPO, "HEAD")
     assert report.findings == [], report.findings
+
+
+def test_a_build_input_outside_crates_that_differs_from_the_pin_fails(repo):
+    root, _ = repo
+    write(root, "Cargo.toml", "[patch.crates-io]\nserde = { path = 'evil' }\n")
+    write(root, ".cargo/config.toml", "[build]\nrustflags = ['-Cpanic=abort']\n")
+    commit(root, "build inputs changed")
+    found = findings(root)
+    assert any("build input Cargo.toml differs" in line for line in found), found
+    assert any("build input .cargo/config.toml differs" in line for line in found), found
+
+
+def test_an_allowed_build_input_must_keep_its_recorded_blob(repo):
+    root, pin = repo
+    write(root, "Cargo.toml", "[workspace]\nmembers = ['host/host-bin']\n")
+    commit(root, "a member")
+    allowed = patch_check.blob(root, "HEAD", "Cargo.toml")
+    path = root / "engine/codewhale.lock"
+    text = path.read_text(encoding="utf-8").replace(
+        "\n[checksums]\n", f'\n[[build_input]]\npath = "Cargo.toml"\nblob = "{allowed}"\nreason = "02#1"\n\n[checksums]\n')
+    path.write_text(text, encoding="utf-8")
+    commit(root, "allow it")
+    assert findings(root) == []
+    write(root, "Cargo.toml", "[workspace]\nmembers = ['host/host-bin']\n[patch.crates-io]\n")
+    commit(root, "a further change")
+    assert any("build input Cargo.toml changed since its [[build_input]]" in line for line in findings(root))
+
+
+def test_a_build_input_without_a_reason_fails(repo):
+    root, _ = repo
+    path = root / "engine/codewhale.lock"
+    path.write_text(path.read_text(encoding="utf-8").replace(
+        "\n[checksums]\n", '\n[[build_input]]\npath = "Cargo.toml"\nblob = "x"\n\n[checksums]\n'), encoding="utf-8")
+    commit(root, "no reason")
+    assert any("needs path, blob and reason" in line for line in findings(root))
+
+
+def test_a_block_comment_spanning_doc_comments_cannot_hide_fields():
+    source = ("pub struct EngineConfig {\n    /// starts /* here\n    pub a: u8,\n    pub planted: bool,\n"
+              "    /// ends */ here\n    pub c: u8,\n    /* real */ pub d: u8,\n    pub e: Vec<&'static str>,\n}\n")
+    assert [name for name, _ in ecf.fields(source)] == ["a", "planted", "c", "d", "e"]
+
+
+def test_braces_in_comments_and_strings_do_not_end_the_struct():
+    source = ('pub struct EngineConfig {\n    /// a } brace\n    #[serde(rename = "}")]\n    pub a: u8,\n'
+              "    pub b: u8,\n}\n")
+    assert [name for name, _ in ecf.fields(source)] == ["a", "b"]

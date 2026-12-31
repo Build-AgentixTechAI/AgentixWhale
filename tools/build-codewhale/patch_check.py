@@ -14,7 +14,11 @@ patched files, and the per-platform checksum of `buildx-engine.exe` once CI has 
   `<path> <git blob id>`, sorted, LF), so the lock moves with every patch commit;
 - `path` is not `library` or `acp`, or a recorded checksum is not 64 lowercase hex;
 - `engine/PATCHES.md` does not have a `## Patch <n>` section for each patch, or does not name an applied
-  patch's file.
+  patch's file;
+- a build input outside `crates/` (`BUILD_INPUTS`: the workspace manifest and lock, the toolchain file,
+  `.cargo/`, `vendor/`, `patches/`, a root `build.rs`) differs from the pin, unless a `[[build_input]]` of the
+  lock names that path and its exact git blob id at the checked revision with a reason. A further change to an
+  allowed file changes its blob id and fails until the lock records it, where review sees it.
 
 Pending patches and missing checksums are reported as notes, never as a pass of the thing they stand for.
 """
@@ -34,6 +38,7 @@ PATHS = ("library", "acp")
 COMMIT = re.compile(r"^[0-9a-f]{40}$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 LOCK = Path("engine/codewhale.lock")
+BUILD_INPUTS = ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo/", "vendor/", "patches/", "build.rs")
 PATCHES_DOC = Path("engine/PATCHES.md")
 
 
@@ -54,17 +59,25 @@ def git(repo: Path, *args: str, check: bool = True) -> str | None:
 
 def changed_crate_files(repo: Path, pin: str, rev: str) -> list[str]:
     """Files under crates/ that differ between the pin and `rev` (added, changed, deleted or renamed)."""
-    out = git(repo, "diff", "--no-renames", "--name-only", f"{pin}", rev, "--", "crates/") or ""
+    return _changed(repo, pin, rev, ("crates/",))
+
+
+def _changed(repo: Path, pin: str, rev: str, paths: tuple[str, ...]) -> list[str]:
+    out = git(repo, "-c", "core.quotePath=false", "diff", "--no-renames", "--name-only", pin, rev, "--",
+              *paths) or ""
     return sorted(line for line in out.splitlines() if line)
+
+
+def blob(repo: Path, rev: str, path: str) -> str:
+    entry = git(repo, "ls-tree", rev, "--", path) or ""
+    return entry.split()[2] if entry.strip() else "deleted"
 
 
 def patch_digest(repo: Path, rev: str, files: list[str]) -> str:
     """SHA-256 over `<path> <blob id or 'deleted'>` lines of `files` at `rev`, sorted, LF-joined."""
     lines = []
     for path in sorted(files):
-        entry = git(repo, "ls-tree", rev, "--", path) or ""
-        blob = entry.split()[2] if entry.strip() else "deleted"
-        lines.append(f"{path} {blob}")
+        lines.append(f"{path} {blob(repo, rev, path)}")
     return hashlib.sha256(("\n".join(lines) + "\n").encode("utf-8")).hexdigest()
 
 
@@ -147,8 +160,25 @@ def check(repo: Path, rev: str = "HEAD") -> Report:
         for platform, value in checksums.items():
             if not isinstance(value, str) or not SHA256.match(value):
                 report.findings.append(f"{LOCK}: checksum of {platform} is not 64 lowercase hex")
+    _check_build_inputs(repo, pin, rev, lock, report)
     _check_doc(repo, rev, patches, report)
     return report
+
+
+def _check_build_inputs(repo: Path, pin: str, rev: str, lock: dict, report: Report) -> None:
+    allowed: dict[str, str] = {}
+    for entry in lock.get("build_input", []) if isinstance(lock.get("build_input", []), list) else [None]:
+        if not isinstance(entry, dict) or not all(isinstance(entry.get(k), str) and entry.get(k)
+                                                  for k in ("path", "blob", "reason")):
+            report.findings.append(f"{LOCK}: a [[build_input]] needs path, blob and reason: {entry!r}")
+            continue
+        allowed[entry["path"]] = entry["blob"]
+    for path in _changed(repo, pin, rev, BUILD_INPUTS):
+        if path not in allowed:
+            report.findings.append(f"build input {path} differs from {pin[:10]} and no [[build_input]] allows it")
+        elif allowed[path] != blob(repo, rev, path):
+            report.findings.append(f"build input {path} changed since its [[build_input]] (blob "
+                                   f"{allowed[path][:10]}, now {blob(repo, rev, path)[:10]})")
 
 
 def _check_doc(repo: Path, rev: str, patches: dict[int, dict], report: Report) -> None:

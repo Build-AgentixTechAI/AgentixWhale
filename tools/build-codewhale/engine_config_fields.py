@@ -24,8 +24,34 @@ FIELD = re.compile(r"^(?:pub(?:\([^)]*\))?\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.
 
 
 def _strip_comments(text: str) -> str:
-    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.DOTALL)
-    return "\n".join(line.split("//", 1)[0] for line in text.splitlines())
+    """The text without `//` and (nested) `/* */` comments, and with every string literal emptied."""
+    out, i, n = [], 0, len(text)
+    while i < n:
+        if text.startswith("//", i):
+            while i < n and text[i] != "\n":
+                i += 1
+        elif text.startswith("/*", i):
+            depth, i = 1, i + 2
+            while i < n and depth:
+                if text.startswith("/*", i):
+                    depth, i = depth + 1, i + 2
+                elif text.startswith("*/", i):
+                    depth, i = depth - 1, i + 2
+                else:
+                    i += 1
+            if depth:
+                raise ValueError(f"{SOURCE}: unterminated block comment")
+            out.append(" ")
+        elif text[i] == '"':
+            j = i + 1
+            while j < n and text[j] != '"':
+                j += 2 if text[j] == "\\" else 1
+            out.append('""')  # contents never matter for a field's name or type
+            i = j + 1
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
 
 
 def _body(source: str) -> str:
@@ -63,7 +89,7 @@ def _split_fields(body: str) -> list[str]:
 
 def fields(source: str) -> list[tuple[str, str]]:
     """(name, type) of every field of `EngineConfig`, in declaration order, types with whitespace collapsed."""
-    body = _strip_comments(_body(source))
+    body = _body(_strip_comments(source))
     body = re.sub(r"#\[[^\]]*(?:\[[^\]]*\][^\]]*)*\]", " ", body)
     result = []
     for part in _split_fields(body):
