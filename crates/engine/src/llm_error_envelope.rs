@@ -202,20 +202,30 @@ pub fn envelope_for_llm_error(error: anyhow::Error, display_message: String) -> 
 impl From<LlmError> for ErrorEnvelope {
     fn from(value: LlmError) -> Self {
         match value {
-            LlmError::QuotaWindow { message, .. } => Self::new(
+            // BuildX patch 4: the parsed Retry-After travels as `retry_after_ms`.
+            LlmError::QuotaWindow {
+                message,
+                retry_after,
+                ..
+            } => Self::new(
                 ErrorCategory::RateLimit,
                 ErrorSeverity::Error,
                 false,
                 "llm_quota_window",
                 message,
-            ),
-            LlmError::RateLimited { message, .. } => Self::new(
+            )
+            .with_retry_after(retry_after),
+            LlmError::RateLimited {
+                message,
+                retry_after,
+            } => Self::new(
                 ErrorCategory::RateLimit,
                 ErrorSeverity::Warning,
                 true,
                 "llm_rate_limited",
                 message,
-            ),
+            )
+            .with_retry_after(retry_after),
             // Keep the broad wire-compatible category while making the typed
             // code and recovery contract distinct from an ordinary 429.
             LlmError::QuotaExhausted(error) => Self::new(
@@ -517,6 +527,49 @@ mod tests {
                 assert!(line.contains(field), "missing {field}: {line}");
             }
         }
+    }
+
+    #[test]
+    fn a_429_with_retry_after_37_yields_retry_after_ms_37000() {
+        let header = crate::llm_client::parse_retry_after("37").expect("numeric Retry-After");
+        let envelope = ErrorEnvelope::from(LlmError::from_http_response_with_retry_hints(
+            429,
+            "slow down",
+            Some(header),
+            None,
+        ));
+        assert_eq!(envelope.code, "llm_rate_limited");
+        assert_eq!(envelope.retry_after_ms, Some(37_000));
+        let json = serde_json::to_value(&envelope).expect("serialize");
+        assert_eq!(json["retry_after_ms"], 37_000);
+    }
+
+    #[test]
+    fn a_quota_window_keeps_its_retry_after_and_other_errors_carry_none() {
+        let window = LlmError::QuotaWindow {
+            message: "window".to_string(),
+            retry_after: Some(std::time::Duration::from_secs(90)),
+            transmission: RequestTransmission::NotDispatched,
+        };
+        assert_eq!(ErrorEnvelope::from(window).retry_after_ms, Some(90_000));
+        let no_header = ErrorEnvelope::from(LlmError::RateLimited {
+            message: "slow down".to_string(),
+            retry_after: None,
+        });
+        assert_eq!(no_header.retry_after_ms, None);
+        let json = serde_json::to_value(&no_header).expect("serialize");
+        assert!(
+            json.get("retry_after_ms").is_none(),
+            "absent, never null: {json}"
+        );
+        let other = ErrorEnvelope::from(LlmError::Other("HTTP 500".to_string()));
+        assert_eq!(other.retry_after_ms, None);
+        let legacy: ErrorEnvelope = serde_json::from_value(serde_json::json!({
+            "category": "rate_limit", "severity": "warning", "recoverable": true,
+            "code": "llm_rate_limited", "message": "slow down"
+        }))
+        .expect("an envelope without the field still parses");
+        assert_eq!(legacy.retry_after_ms, None);
     }
 
     #[test]

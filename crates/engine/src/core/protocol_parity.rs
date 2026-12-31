@@ -1772,6 +1772,7 @@ mod tests {
                     code: "E429".into(),
                     message: "slow down".into(),
                     request_transmission: None,
+                    retry_after_ms: None,
                 },
                 recoverable: true,
             },
