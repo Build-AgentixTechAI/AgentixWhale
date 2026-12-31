@@ -54,6 +54,10 @@ pub struct ErrorEnvelope {
     pub message: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub request_transmission: Option<RequestTransmission>,
+    /// The provider's `Retry-After` in milliseconds, sent with a rate limit or a quota window.
+    /// Absent otherwise (BuildX patch 4, `engine/PATCHES.md`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub retry_after_ms: Option<u64>,
 }
 
 impl fmt::Display for ErrorCategory {
@@ -122,7 +126,16 @@ impl ErrorEnvelope {
             code: code.into(),
             message: message.into(),
             request_transmission: None,
+            retry_after_ms: None,
         }
+    }
+
+    /// The envelope with `retry_after_ms` set from a provider's `Retry-After` delay
+    /// (BuildX patch 4). A delay too long for `u64` milliseconds saturates.
+    #[must_use]
+    pub fn with_retry_after(mut self, delay: Option<std::time::Duration>) -> Self {
+        self.retry_after_ms = delay.map(|d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX));
+        self
     }
 
     /// Recoverable internal error — stream stalls, transient retries, generic
@@ -941,5 +954,22 @@ mod tests {
         assert_eq!(format!("{}", ErrorCategory::RateLimit), "rate_limit");
         assert_eq!(format!("{}", ErrorCategory::InvalidInput), "invalid_input");
         assert_eq!(format!("{}", ErrorSeverity::Critical), "critical");
+    }
+
+    #[test]
+    fn retry_after_ms_is_none_unless_a_delay_is_given() {
+        let envelope = ErrorEnvelope::new(
+            ErrorCategory::RateLimit,
+            ErrorSeverity::Warning,
+            true,
+            "llm_rate_limited",
+            "slow down",
+        );
+        assert_eq!(envelope.retry_after_ms, None);
+        assert_eq!(envelope.clone().with_retry_after(None).retry_after_ms, None);
+        let with = envelope.with_retry_after(Some(std::time::Duration::from_secs(37)));
+        assert_eq!(with.retry_after_ms, Some(37_000));
+        let huge = with.with_retry_after(Some(std::time::Duration::MAX));
+        assert_eq!(huge.retry_after_ms, Some(u64::MAX));
     }
 }
