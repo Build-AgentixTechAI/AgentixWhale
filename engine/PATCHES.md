@@ -60,8 +60,18 @@ effect; a matching allow rule runs the command.
 - `DEFAULT_TELEMETRY_ENDPOINT` stays as a named constant (the telemetry crate's tests use it); nothing resolves
   to it.
 
-Compiled and tested: `codewhale-config` 897 + 9 + 1 passed, `codewhale-telemetry` 81 passed. Not run here: the
-`crates/cli` tests. Still to prove (§5.11 egress test): a scripted session with every telemetry key unset makes
+Compiled and tested: `codewhale-config` 897 + 9 + 1 passed, `codewhale-telemetry` 81 passed.
+
+**Not finished (independent review of 1 Jan 2027): upstream tests outside `crates/config` still assume "on by
+default" and will fail in CI until they are updated in this patch** (their crates are too large to compile here):
+- `crates/cli/tests/telemetry_kill_switch_dispatch.rs:173` (`missing_preference_defaults_on_without_inventing_acceptance`),
+  `:23` (`env_off_beats_cli_on_end_to_end`: `--telemetry true` alone no longer turns it on,
+  `crates/config/src/config_resolve.rs:1126`), `:47` (`short_cli_exit_persists_without_network_delivery`);
+- `crates/tui/tests/integration/telemetry_contract.rs:534`, `:382`, and probably `:398`;
+- `crates/tui/src/lib.rs:18732` (`doctor_reports_resolved_telemetry_with_its_source`, asserts `on (default)`).
+User-facing text still says telemetry is on by default: `crates/cli/src/lib.rs:123`, `:2023` (help, locked by the
+test at `:15167`) and `crates/telemetry/src/notice.rs:37`, `:41` (the startup disclosure). These files join patch 2's
+list when they are changed. Still to prove (§5.11 egress test): a scripted session with every telemetry key unset makes
 no telemetry connection and leaves no `telemetry/` folder in the engine home.
 
 ## Patch 3: spill and home paths
@@ -118,6 +128,14 @@ patch**:
   ConPTY child opens no window is **unverified** and is part of the Windows test.
 
 The file list in `codewhale.lock` grows to the sites above when the patch is written.
+
+## What the check does not see
+
+`check.py patches` reads the checked revision, not the working tree, and compares blob ids, so a file-mode change
+of an already patched file is not a finding. Build inputs outside `crates/` (`Cargo.toml`, `Cargo.lock`,
+`rust-toolchain.toml`, `.cargo/`, `vendor/`, `patches/`, a root `build.rs`) must equal the pin unless a
+`[[build_input]]` of the lock pins the file's exact blob with a reason; today `Cargo.toml` and `Cargo.lock` carry
+02#1's `host/host-bin` member and package.
 
 ## Not covered by this task's paths (open drift)
 

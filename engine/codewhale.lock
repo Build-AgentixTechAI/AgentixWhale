@@ -7,8 +7,8 @@ commit = "4f134c53cc0b5feb6ed6c0f2586fe136c7fa4022"
 upstream = "https://github.com/codewhale-hq/Codewhale"
 path = "library"
 toolchain = "1.100.0"
-build_flags = ["--locked", "--release", "SOURCE_DATE_EPOCH=<commit time of the pinned tree>",
-               "--remap-path-prefix=<build dir>=/buildx", "panic=abort (upstream profile)"]
+build_flags = ["--locked", "--profile dist (upstream shipping profile; no panic=abort, it unwinds)",
+               "SOURCE_DATE_EPOCH=<commit time of the pinned tree>", "--remap-path-prefix=<build dir>=/buildx"]
 patch_digest = "19ab36d4a1b6429d57c5c88c9af6f685bd1c48e01c54f2cac7870a53671e7cd1"
 
 [[patch]]
@@ -42,5 +42,16 @@ number = 5
 title = "No console windows"
 status = "pending"
 files = ["crates/runtime/src/process_tree.rs"]
+
+# Build inputs outside crates/ that differ from the pin, each pinned to its blob at the checked revision.
+[[build_input]]
+path = "Cargo.toml"
+blob = "48adfc2db73304933257bc4e85f6646170965748"
+reason = "02#1: the host/host-bin workspace member"
+
+[[build_input]]
+path = "Cargo.lock"
+blob = "3c831516dbc511374170a9e1318f9e3caed0f097"
+reason = "02#1: the buildx-host-bin package"
 
 [checksums]
