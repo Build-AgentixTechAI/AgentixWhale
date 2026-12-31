@@ -1,6 +1,10 @@
 use crate::display_redaction::parse_bool;
 
-/// Where an enabled session's batches go when nobody has said otherwise.
+/// BuildX patch 2 (`engine/PATCHES.md`): no longer a default. An unset endpoint resolves to no
+/// destination, and unset telemetry is off; this value is kept only as the upstream first-party
+/// address that a person may still configure explicitly.
+///
+/// Upstream: where an enabled session's batches go when nobody has said otherwise.
 ///
 /// The first-party ingest service — a Cloudflare Worker that appends to Workers
 /// Analytics Engine. See
@@ -196,7 +200,8 @@ pub(crate) fn telemetry_consent_from_env(
     file_telemetry: Option<bool>,
 ) -> (bool, TelemetrySource) {
     let persisted_off = file_telemetry == Some(false);
-    let allowed = env_telemetry.or(file_telemetry).unwrap_or(true);
+    // BuildX patch 2 (`engine/PATCHES.md`): unset means off.
+    let allowed = env_telemetry.or(file_telemetry).unwrap_or(false);
     let on = allowed && env_telemetry != Some(false) && !env_invalid && !floor && !persisted_off;
     let source = if !on && (env_telemetry == Some(false) || env_invalid || floor) {
         // An environment kill switch decided the outcome.

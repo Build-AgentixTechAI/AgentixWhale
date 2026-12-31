@@ -38,10 +38,7 @@ use crate::settings_schema::setting;
 use crate::stream_timeouts::{
     DEFAULT_STREAM_CHUNK_TIMEOUT_SECS, MAX_STREAM_CHUNK_TIMEOUT_SECS, MIN_STREAM_CHUNK_TIMEOUT_SECS,
 };
-use crate::telemetry::{
-    DEFAULT_TELEMETRY_ENDPOINT, TelemetrySource, resolved_telemetry_consent,
-    telemetry_consent_from_env,
-};
+use crate::telemetry::{TelemetrySource, resolved_telemetry_consent, telemetry_consent_from_env};
 use crate::{cloud_facts, notifications, provider};
 use anyhow::Context as _;
 use anyhow::{Result, bail};
@@ -1143,7 +1140,8 @@ impl ConfigToml {
         {
             Some(configured) if configured.trim().is_empty() => None,
             Some(configured) => Some(configured),
-            None => Some(DEFAULT_TELEMETRY_ENDPOINT.to_string()),
+            // BuildX patch 2: no built-in endpoint.
+            None => None,
         };
         let approval_policy = cli
             .approval_policy

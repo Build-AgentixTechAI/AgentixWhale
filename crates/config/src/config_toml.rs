@@ -40,12 +40,10 @@ pub struct ConfigToml {
     pub telemetry: Option<bool>,
     /// Where telemetry batches are sent, when telemetry is enabled at all.
     ///
-    /// Unset here means "take the shipped default",
-    /// `DEFAULT_TELEMETRY_ENDPOINT` — not "send nowhere". Setting it to the
-    /// empty string is the way to say send nowhere: that resolves to no
-    /// endpoint, which appends batches to `dryrun.jsonl` and constructs no HTTP
-    /// client. Either way a persistent or run-scoped opt-out still prevents any
-    /// batch from being constructed.
+    /// BuildX patch 2 (`engine/PATCHES.md`): unset, or the empty string, means no
+    /// endpoint; there is no shipped default. With no endpoint and telemetry
+    /// explicitly on, batches go to the local `dryrun.jsonl` and no HTTP client
+    /// is constructed; unset telemetry is off and builds no batch at all.
     ///
     /// Kept as a scalar sibling of `telemetry` rather than folded into a
     /// `[telemetry]` table. `telemetry` is already a scalar and every section

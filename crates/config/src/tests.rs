@@ -9304,9 +9304,9 @@ fn a_run_scoped_off_is_a_kill_switch_and_not_a_revocation() {
 fn telemetry_consent_names_its_source() {
     let guard = TelemetryEnvGuard::take();
 
-    // Nobody said anything: on, by default.
+    // Nobody said anything: off, by default (BuildX patch 2).
     let (on, source) = resolved_telemetry_consent(None);
-    assert!(on);
+    assert!(!on);
     assert_eq!(source, TelemetrySource::Default);
 
     // The config file owns the answer.
@@ -9413,7 +9413,7 @@ fn resolved_runtime_options_reports_telemetry_source() {
     let guard = TelemetryEnvGuard::take();
 
     let resolved = ConfigToml::default().resolve_runtime_options(&CliRuntimeOverrides::default());
-    assert!(resolved.telemetry);
+    assert!(!resolved.telemetry, "unset is off (BuildX patch 2)");
     assert_eq!(resolved.telemetry_source, TelemetrySource::Default);
 
     // The CLI flag owns the answer for this run, off or on.
@@ -9445,7 +9445,8 @@ fn config_display_for_telemetry_reports_resolved_consent_with_source() {
     let config = ConfigToml::default();
     assert_eq!(
         config.get_display_value("telemetry").as_deref(),
-        Some("on (default)")
+        Some("off (default)"),
+        "unset is off (BuildX patch 2)"
     );
 
     let config = ConfigToml {
@@ -9547,9 +9548,9 @@ fn telemetry_env_invalid_is_recorded_rather_than_swallowed() {
 fn telemetry_explicit_off_distinguishes_an_answer_from_the_default() {
     let _guard = TelemetryEnvGuard::take();
 
-    // Nobody said anything: default on, with no explicit opt-out.
+    // Nobody said anything: default off (BuildX patch 2), with no explicit opt-out.
     let resolved = ConfigToml::default().resolve_runtime_options(&CliRuntimeOverrides::default());
-    assert!(resolved.telemetry);
+    assert!(!resolved.telemetry);
     assert!(!resolved.telemetry_explicit_off);
 
     // The config file says no.
@@ -9582,28 +9583,20 @@ fn telemetry_explicit_off_distinguishes_an_answer_from_the_default() {
     assert!(!resolved.telemetry_explicit_off);
 }
 
-/// The shipped default endpoint, pinned by value.
+/// BuildX patch 2: there is no shipped default endpoint and unset telemetry is off.
 ///
-/// A default nobody asserts is a default that drifts, and this one decides
-/// which host an enabled session contacts. The literal is repeated here on
-/// purpose: comparing the constant to itself would pass against any edit.
+/// The upstream first-party address stays a constant only so a person can name it; an
+/// unconfigured endpoint must resolve to no destination, and nothing turns telemetry on.
 #[test]
-fn an_unconfigured_endpoint_resolves_to_the_shipped_default() {
+fn an_unconfigured_endpoint_resolves_to_no_destination_and_telemetry_is_off() {
     let _guard = TelemetryEnvGuard::take();
 
-    assert_eq!(
-        DEFAULT_TELEMETRY_ENDPOINT,
-        "https://telemetry.codewhale.net/v1/telemetry"
-    );
     let resolved = ConfigToml::default().resolve_runtime_options(&CliRuntimeOverrides::default());
     assert_eq!(
-        resolved.telemetry_endpoint.as_deref(),
-        Some(DEFAULT_TELEMETRY_ENDPOINT),
-        "an unconfigured endpoint must resolve to the shipped default"
+        resolved.telemetry_endpoint, None,
+        "an unconfigured endpoint must not resolve to a built-in destination"
     );
-
-    // The shipped usage preference is on without an acceptance prerequisite.
-    assert!(resolved.telemetry);
+    assert!(!resolved.telemetry, "unset telemetry is off");
     assert!(!resolved.telemetry_explicit_off);
 }
 
