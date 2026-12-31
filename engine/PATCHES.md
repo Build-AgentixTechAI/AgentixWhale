@@ -1,0 +1,130 @@
+# The Codewhale patch set (02#2)
+
+`crates/` is Codewhale at `4f134c53cc0b5feb6ed6c0f2586fe136c7fa4022` plus exactly these five patches (02 §5.9;
+01 §13). Each has the test that proves it; another patch needs a failing verified test and a line here. Every
+upgrade re-applies and re-tests all five. `engine/codewhale.lock` lists each patch's files under `crates/`, and
+`python tools/build-codewhale/check.py patches` fails on a file under `crates/` that differs from the pin
+without an applied patch listing it, on a listed file that does not differ, and on a stale `patch_digest`.
+
+| # | Patch | Status |
+|---|---|---|
+| 1 | Execution policy from configuration, failing closed | pending (designed below, not written) |
+| 2 | Telemetry off by default, writing nothing | applied |
+| 3 | Spill and home paths | pending (designed below, not written) |
+| 4 | `retry_after_ms` in `ErrorEnvelope` | applied |
+| 5 | No console windows | pending (site audit below, not written) |
+
+What "compiled" means here: the crates named as compiled were built and their tests run on macOS (Rust 1.100.0,
+`--locked --offline`). Everything else, including every change inside `crates/engine`, has **not been compiled
+yet**; CI must build and test it before any of it is called verified.
+
+## Patch 1: execution policy from configuration, failing closed
+
+**Plan (02 §5.9):** the shell tool takes its rules from the engine configuration; missing or unparseable rules
+deny every shell call; `ConfigStore::load` parse errors are surfaced, not hidden. Test: rules absent, every shell
+call denied; rules corrupt, denied; canary denied; a planted `~/.deepseek/execpolicy.toml` `allow` rule has no
+effect.
+
+**What the pin does (audit of 1 Jan 2027, file:line at `4f134c5`):**
+- The only rules check is in `BashTool::execute` (`crates/engine/src/tools/shell.rs:7588-7611`). It covers every
+  shell call, its aliases and the background, persist and tty modes.
+- It **fails open**: a missing or unreadable file means no rules (`shell.rs:4932-4939`), and the whole check is
+  skipped when `Feature::ExecPolicy` is off (default on, `crates/runtime/src/features.rs:234-238`).
+- Not covered by it at all: `terminal_run` / `terminal_send` (`crates/engine/src/tools/terminal_session.rs:1590`,
+  `:1644`) and the tasks `gate_run` (`crates/engine/src/tools/tasks.rs:575-600`). These run model-supplied commands.
+  Patch 1 as planned is the shell tool only; the worker must not register these tools (§5.8 and the role
+  profiles), which is the worker's (02#12) and technical check 1's to verify. Recorded here, not patched.
+- `ConfigStore::load` already returns parse errors (`crates/config/src/config_store.rs:256-306`); its callers drop
+  them (`crates/tui/src/lib.rs:2845`, `crates/telemetry/src/decision.rs:382`, `:416`). The library path does not
+  call it (`spawn_headless_engine`, `crates/engine/src/core/engine.rs:12500`).
+
+**Design (to write, one writer, before patch 3 in the same file):** the rules travel in memory on
+`RuntimeToolServices` (`crates/engine/src/tools/spec.rs:102-135`), which `EngineConfig.runtime_services` already
+carries into every tool context, so `EngineConfig` gains no field. `None` (no rules carried) and a policy that
+failed to parse deny every shell call with an `execpolicy` denial; the check no longer depends on
+`Feature::ExecPolicy`. `load_default_policy` no longer reads the person's home; the CLI path reads the file under
+the engine home (patch 3) and passes it the same way. Tests: rules absent → denied; corrupt → denied; the
+`Feature::ExecPolicy` switch off → still denied; a planted `<home>/.deepseek/execpolicy.toml` `allow` has no
+effect; a matching allow rule runs the command.
+
+## Patch 2: telemetry off by default, writing nothing
+
+**Applied** (commit `138d0136a`). At the pin, unset telemetry was **on** and an unset endpoint resolved to
+`https://telemetry.codewhale.net/v1/telemetry`.
+- `crates/config/src/telemetry.rs`: unset consent means off (`telemetry_consent_from_env`).
+- `crates/config/src/config_resolve.rs`: an unset endpoint resolves to no destination. This file is not in the
+  plan's list (§5.9 names `telemetry.rs:18` and `config_toml.rs:44-48`); it is where the default is decided.
+- `crates/config/src/config_toml.rs`: the field's documentation.
+- `crates/config/src/tests.rs`: the five upstream tests that pinned "on by default" and the shipped endpoint now
+  pin off and no destination.
+- `DEFAULT_TELEMETRY_ENDPOINT` stays as a named constant (the telemetry crate's tests use it); nothing resolves
+  to it.
+
+Compiled and tested: `codewhale-config` 897 + 9 + 1 passed, `codewhale-telemetry` 81 passed. Not run here: the
+`crates/cli` tests. Still to prove (§5.11 egress test): a scripted session with every telemetry key unset makes
+no telemetry connection and leaves no `telemetry/` folder in the engine home.
+
+## Patch 3: spill and home paths
+
+**Plan:** the execution-policy path and the tool-output spill follow the configured home and scratch, never the
+person's home. Test: a file-access audit of a scripted session shows nothing read or written under
+`%USERPROFILE%\.deepseek` or `~/.codewhale`.
+
+**What the pin does:** `default_execpolicy_path` is `user_home()/.deepseek/execpolicy.toml`
+(`crates/engine/src/tools/shell.rs:4924-4926`). The spill root is `user_home()/.codewhale/tool_outputs`, falling
+back to `.deepseek` (`crates/engine/src/tools/truncate.rs:87-104`); it ignores `CODEWHALE_HOME`, which
+`codewhale_paths::codewhale_home()` honours (`crates/paths/src/lib.rs:135`). Its callers pass no context
+(`engine.rs:3328`, `turn_loop.rs:289`, `:382`, `:497`, `codemode.rs:1980`, `subagent/mod.rs:21922`).
+
+**Design (to write):** the execution-policy file is `codewhale_home()/execpolicy.toml`; the spill root is
+`codewhale_home()/tool_outputs`, so both follow the per-execution home the builder sets (§5.8). Tests: with a
+temporary engine home and a different user home, the spill and the policy read land under the engine home only.
+
+## Patch 4: `retry_after_ms` in `ErrorEnvelope`
+
+**Applied** (commit `758fa69b0`).
+- `crates/error-taxonomy/src/lib.rs`: `retry_after_ms: Option<u64>` (absent unless set; older envelopes still
+  parse) and `with_retry_after` (saturating).
+- `crates/engine/src/llm_error_envelope.rs`: `LlmError::RateLimited` and `LlmError::QuotaWindow` carry their parsed
+  `Retry-After`. Tests: a `429` with `Retry-After: 37` gives `retry_after_ms = 37000` and serialises it; a quota
+  window keeps its delay; no header, or another error, gives none (absent in JSON).
+- `crates/engine/src/core/protocol_parity.rs`: one test literal gains the field (not in the plan's list).
+
+Compiled and tested: `codewhale-error-taxonomy` 30 passed. The engine-side tests are **not compiled yet**. The
+worker's result carrying it is the worker's (02#12).
+
+## Patch 5: no console windows
+
+**Plan:** every process Codewhale spawns on Windows is created with `CREATE_NO_WINDOW`. Test: on Windows, a
+scripted turn that runs a shell command and starts an MCP server opens no console window.
+
+**Audit of the pin** (crates the engine library links; non-test spawns; grep plus traced wrappers, 1 Jan 2027):
+29 sites already suppressed (`codewhale_util::utils::suppress_console_window` /
+`suppress_tokio_console_window`, or `creation_flags(... CREATE_NO_WINDOW)`), 23 non-Windows only, **23 to
+patch**:
+- `crates/runtime/src/process_tree.rs` `contained_run_with_limits` (`:539-557`) spawns without the flag on
+  Windows, so every `contained_output*` caller is unsuppressed unless it built the command with the helper
+  (e.g. `crates/engine/src/fleet/agents.rs:726`). Fixing the wrapper covers them.
+- `crates/engine/src/operate.rs:848`, `:953`; `crates/engine/src/voice.rs:87`, `:163`, `:482`, `:1312`, `:1384`;
+  `crates/engine/src/tools/resource_admission.rs:443`; `crates/engine/src/hooks/worktree_setup.rs:160`;
+  `crates/engine/src/fleet/host.rs:282`; `crates/engine/src/external_agents/cli_agent.rs:669`;
+  `crates/lane/src/runtime.rs:478`, `:563`, `:569`, `:1051`; `crates/memory/src/workspace.rs:33`;
+  `crates/runtime/src/native_memory.rs:69`, `:80`; `crates/sandbox/src/shell_dispatcher.rs:380`;
+  `crates/runtime/src/browser.rs:74`, `:129`, `:177`.
+- The helpers set `creation_flags(CREATE_NO_WINDOW)` and overwrite earlier flags; no site above sets other
+  flags today. The patch must OR with any it adds.
+- PTY spawns (`shell.rs:3572`, `terminal_session.rs:426`, through `ExecEnv::spawn_pty`,
+  `crates/sandbox/src/lib.rs:547-581`) use portable_pty's ConPTY on Windows, which has no `creation_flags`; that a
+  ConPTY child opens no window is **unverified** and is part of the Windows test.
+
+The file list in `codewhale.lock` grows to the sites above when the patch is written.
+
+## Not covered by this task's paths (open drift)
+
+- **The drift test** is `host/host-worker/tests/drift.rs` (02#2's path), but `host/host-worker/` is 02#12's and
+  does not exist yet, the copied `EngineConfig` builder is the worker's, and a new workspace member is a change
+  to the root `Cargo.toml` (02#1). Until then `tools/build-codewhale/check.py fields` is the upstream half:
+  `engine/engine-config.fields` pins the 93 fields of `EngineConfig` at the pin and the check fails on any field
+  added, removed or retyped. The builder half (every field has a builder line) waits for 02#12.
+- **The two-runner reproducible build:** the comparison job belongs in `.github/workflows/` (02#1's path; 02#2
+  has no `adds_to` there).

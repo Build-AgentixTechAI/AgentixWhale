@@ -1,0 +1,46 @@
+# The pinned Codewhale build (02#2; 02 §2.2, §5.9). Checked by tools/build-codewhale/check.py patches.
+# Every change under crates/ belongs to one of the five patches below; patch_digest moves with each patch
+# commit (python tools/build-codewhale/check.py digest). checksums holds the SHA-256 of buildx-engine per
+# platform once two CI runners have built it and agreed; none is recorded yet.
+
+commit = "4f134c53cc0b5feb6ed6c0f2586fe136c7fa4022"
+upstream = "https://github.com/codewhale-hq/Codewhale"
+path = "library"
+toolchain = "1.100.0"
+build_flags = ["--locked", "--release", "SOURCE_DATE_EPOCH=<commit time of the pinned tree>",
+               "--remap-path-prefix=<build dir>=/buildx", "panic=abort (upstream profile)"]
+patch_digest = "19ab36d4a1b6429d57c5c88c9af6f685bd1c48e01c54f2cac7870a53671e7cd1"
+
+[[patch]]
+number = 1
+title = "Execution policy from configuration, failing closed"
+status = "pending"
+files = ["crates/engine/src/tools/shell.rs", "crates/engine/src/tools/spec.rs"]
+
+[[patch]]
+number = 2
+title = "Telemetry off by default, writing nothing"
+status = "applied"
+files = ["crates/config/src/config_resolve.rs", "crates/config/src/config_toml.rs",
+         "crates/config/src/telemetry.rs", "crates/config/src/tests.rs"]
+
+[[patch]]
+number = 3
+title = "Spill and home paths"
+status = "pending"
+files = ["crates/engine/src/tools/shell.rs", "crates/engine/src/tools/truncate.rs"]
+
+[[patch]]
+number = 4
+title = "retry_after_ms in ErrorEnvelope"
+status = "applied"
+files = ["crates/engine/src/core/protocol_parity.rs", "crates/engine/src/llm_error_envelope.rs",
+         "crates/error-taxonomy/src/lib.rs"]
+
+[[patch]]
+number = 5
+title = "No console windows"
+status = "pending"
+files = ["crates/runtime/src/process_tree.rs"]
+
+[checksums]
