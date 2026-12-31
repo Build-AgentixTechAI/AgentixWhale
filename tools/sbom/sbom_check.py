@@ -9,6 +9,10 @@ appear in the SBOMs as `pkg:cargo/<name>@<version>` (qualifiers and subpath igno
 package fails. Several SBOMs (one per crate, as cargo-cyclonedx writes them) are checked against the lock
 together. `require` names crates whose SBOM must be among them (by metadata.component.name). Each failure
 names the file and what is wrong.
+
+cargo-cyclonedx leaves dev-dependencies out of the SBOMs. With `dev_only` (dev_only.py, computed from
+`cargo metadata`), a lock package that is missing from the SBOMs is reported in `notes` instead of failing only
+when metadata proves workspace dev-dependencies alone reach it. Without it, every lock package is required.
 """
 
 from __future__ import annotations
@@ -130,9 +134,11 @@ def registry_packages(lock: Path) -> tuple[list[tuple[str, str]], list[str]]:
     return found, []
 
 
-def check(paths: list[Path], lock: Path | None = None,
-          require: list[str] | None = None) -> tuple[list[str], int, int]:
-    """Findings, the number of components and the number of lock packages checked."""
+def check(paths: list[Path], lock: Path | None = None, require: list[str] | None = None,
+          dev_only: frozenset[tuple[str, str]] | None = None,
+          notes: list[str] | None = None) -> tuple[list[str], int, int]:
+    """Findings, the number of components and the number of lock packages checked. A lock package missing from
+    the SBOMs but in `dev_only` is appended to `notes` instead of failing."""
     findings: list[str] = []
     purls: set[str] = set()
     names: set[str] = set()
@@ -153,7 +159,13 @@ def check(paths: list[Path], lock: Path | None = None,
     packages, problems = registry_packages(lock)
     findings += problems
     for name, version in packages:
-        if f"pkg:cargo/{name}@{version}" not in purls:
+        if f"pkg:cargo/{name}@{version}" in purls:
+            continue
+        if dev_only is not None and (name, version) in dev_only:
+            if notes is not None:
+                notes.append(f"{lock.as_posix()}: {name} {version} is not in the SBOM: only workspace "
+                             f"dev-dependencies reach it (cargo metadata), not shipped")
+        else:
             findings.append(f"{lock.as_posix()}: {name} {version} is not in the SBOM "
                             f"(no purl pkg:cargo/{name}@{version})")
     return findings, components, len(packages)

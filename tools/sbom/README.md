@@ -20,6 +20,14 @@ The scan of the real workspace runs only after owner approval (see CI below); un
   (qualifiers ignored), and a lock with no such package fails. Several SBOMs (cargo-cyclonedx writes one per
   crate) cover the lock together. `--require <crate>` fails unless an SBOM's metadata.component.name is that
   crate; CI requires `buildx-host-bin` (host/host-bin) and `codewhale-cli` (crates/cli).
+- `dev_only.py` (`sbom ... --lock Cargo.lock --metadata <cargo metadata json>`): cargo-cyclonedx 0.5.10 leaves
+  dev-dependencies out of every SBOM (they are not in the shipped binaries; no flag includes them). From the
+  resolve graph of `cargo metadata --format-version 1 --all-features --locked` (every target), a lock package
+  that only workspace dev-dependencies reach may be absent from the SBOMs; it is printed as a note, counted in
+  the OK line, and stays in the cargo-deny and cargo-audit scans of the whole lock. A package reached through a
+  normal or build edge, or one the metadata does not reach at all, must be in the SBOMs. Metadata that cannot be
+  read, has no resolve graph or workspace members, or has a dependency without `dep_kinds` is a finding, and the
+  strict rule (every lock package) then applies. Without `--metadata` the strict rule applies.
 - `advisories.py` (`advisories --cargo-audit <json>` or `--pip-audit <json>`): the advisory policy.
   - High means a CVSS v3.0/v3.1 base score of 7.0 or more (`cvss.py`, FIRST's formula with Roundup).
   - No CVSS vector, an unreadable one, or a pip-audit finding (pip-audit gives no severity) counts as high.
@@ -105,12 +113,14 @@ format; its advisory id is illustrative. The SBOM fixture is hand-written Cyclon
 
 ## Limits: not verified locally
 
-- Real tool output. cargo-deny, cargo-audit and cargo-cyclonedx never ran here; their flags and output were not
-  tried. The first CI run of `planted` checks them on the fixture. Not verified: cargo-deny's `--format json`
-  diagnostic shape, cargo-audit's exit code for a failed run, and that cargo-cyclonedx sets
-  metadata.component.name to the package name (what `--require` matches).
-- The workspace scan. It waits for owner approval and has never run. Whether cargo-cyclonedx's per-crate SBOMs
-  together cover every registry, sparse and git package in Cargo.lock (dev-dependencies, `--target all`) is unknown until then.
+- Real tool output. The tools run on CI only, never here. The first owner-approved run (52940545832, 31 Dec)
+  showed: cargo-deny 0.22.3 rejects `--config` after `check` (it is a top-level option; fixed); cargo-audit
+  exits 1 with findings; cargo-cyclonedx names each SBOM's metadata.component after the package. cargo-deny's
+  `--format json` diagnostic shape was read from its 0.22.3 source (`diag/grapher.rs` `cs_diag_to_json`,
+  `diag_to_json`), matching `planted.py`; the planted job's CI run is the test.
+- SBOM completeness. In that run the 51 SBOMs covered all 806 lock packages that normal or build edges reach;
+  the 50 others are reached only by workspace dev-dependencies (cucumber, insta, tiny_http, rio-vt and their
+  dependencies), which cargo-cyclonedx leaves out. Hence `--metadata` (above).
 - deny.toml ignores three advisories (RUSTSEC-2025-0141, RUSTSEC-2026-0543, RUSTSEC-2026-0542) and
   `waivers.toml` records no waiver, so `deny-waivers` fails on the real deny.toml today. That is the honest
   result: the owner records waivers with an expiry, or the ignores go.

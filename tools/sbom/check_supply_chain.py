@@ -1,6 +1,6 @@
 """CI check 02#24 (02 §15.4): SBOMs and dependency scanning, one command line for each part.
 
-    python tools/sbom/check_supply_chain.py sbom <sbom.json>... [--lock Cargo.lock]
+    python tools/sbom/check_supply_chain.py sbom <sbom.json>... [--lock Cargo.lock [--metadata <metadata.json>]]
     python tools/sbom/check_supply_chain.py advisories (--cargo-audit <report.json> | --pip-audit <report.json>)
     python tools/sbom/check_supply_chain.py deny-waivers [--deny-toml deny.toml]
     python tools/sbom/check_supply_chain.py manifest-attach --manifest <m.json> --artifact <name> --sbom <s.json>
@@ -26,6 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import advisories  # noqa: E402
 import deny_waivers  # noqa: E402
+import dev_only  # noqa: E402
 import gate  # noqa: E402
 import manifest  # noqa: E402
 import planted  # noqa: E402
@@ -63,6 +64,9 @@ def parser() -> argparse.ArgumentParser:
     sub.add_argument("--lock", type=Path, help="Cargo.lock whose registry/sparse/git packages must be in the SBOMs")
     sub.add_argument("--require", action="append", default=[], metavar="CRATE",
                      help="a crate whose SBOM must be given (metadata.component.name); repeatable")
+    sub.add_argument("--metadata", type=Path,
+                     help="cargo metadata --format-version 1 --all-features --locked output: a lock package only "
+                          "workspace dev-dependencies reach is reported instead of failing (needs --lock)")
     sub = subs.add_parser("advisories", help="apply the advisory policy to an audit report")
     kind = sub.add_mutually_exclusive_group(required=True)
     kind.add_argument("--cargo-audit", type=Path)
@@ -121,9 +125,17 @@ def report(command: str, findings: list[str], ok: str, notes: list[str] | None =
 
 
 def cmd_sbom(args) -> int:
-    findings, components, packages = sbom_check.check(args.sboms, args.lock, args.require)
+    if args.metadata and not args.lock:
+        print("sbom: --metadata needs --lock", file=sys.stderr)
+        return 2
+    exempt, problems = dev_only.dev_only(args.metadata) if args.metadata else (None, [])
+    notes: list[str] = []
+    findings, components, packages = sbom_check.check(args.sboms, args.lock, args.require,
+                                                      None if problems else exempt, notes)
+    findings = problems + findings
     lock = f", {packages} lock packages" if args.lock else ""
-    return report("sbom", findings, f"{len(args.sboms)} SBOMs, {components} components{lock}")
+    dev = f" ({len(notes)} dev-only, not shipped)" if notes else ""
+    return report("sbom", findings, f"{len(args.sboms)} SBOMs, {components} components{lock}{dev}", notes)
 
 
 def cmd_advisories(args) -> int:

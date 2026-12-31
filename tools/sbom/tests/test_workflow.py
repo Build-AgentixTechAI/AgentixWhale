@@ -122,6 +122,17 @@ def test_cargo_deny_output_is_json_for_the_planted_proof():
     block = job_block("planted")
     assert "cargo deny --format json --manifest-path" in block
     assert '--deny-output "$out/deny.jsonl"' in block
+    # cargo-deny 0.22.3 takes --config before the subcommand (run 52940545832: "unexpected argument '--config'").
+    command = " ".join(line.strip().rstrip("\\") for line in block.splitlines() if not line.strip().startswith("#"))
+    assert "--config tools/sbom/fixtures/planted/deny.toml check advisories" in command
+    assert not re.search(r"\bcheck\b[^>]*--config", command)
+
+
+def test_the_sbom_check_reads_cargo_metadata_of_every_target_and_feature():
+    block = job_block("workspace-scan")
+    assert "cargo metadata --format-version 1 --all-features --locked >" in block
+    assert "--filter-platform" not in block and "--no-deps" not in block
+    assert '--metadata "$RESULTS/cargo-metadata.json"' in block
 
 
 def test_the_planted_fixture_does_not_name_the_advisory():

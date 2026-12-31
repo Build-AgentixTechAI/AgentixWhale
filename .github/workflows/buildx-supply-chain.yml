@@ -107,8 +107,9 @@ jobs:
           cargo audit --json --file tools/sbom/fixtures/planted/Cargo.lock > "$out/audit.json"
           audit_exit=$?
           # JSON lines (diagnostics go to stderr); the proof parses them for advisory.id, never a substring.
+          # In cargo-deny 0.22 --config is a top-level option like --manifest-path; after `check` it is rejected.
           cargo deny --format json --manifest-path tools/sbom/fixtures/planted/Cargo.toml \
-            check --config tools/sbom/fixtures/planted/deny.toml advisories > "$out/deny.jsonl" 2>&1
+            --config tools/sbom/fixtures/planted/deny.toml check advisories > "$out/deny.jsonl" 2>&1
           deny_exit=$?
           set -e
           echo "cargo audit exit $audit_exit, cargo deny exit $deny_exit"
@@ -179,17 +180,27 @@ jobs:
             --findings-file "$RUNNER_TEMP/advisories.txt"
       # The release crates (host/host-bin: buildx-host-bin, crates/cli: codewhale-cli) must each have an SBOM,
       # found by metadata.component.name, not by file name (cargo-cyclonedx's naming is not verified here).
+      # cargo-cyclonedx leaves dev-dependencies out of every SBOM; cargo metadata (all features, every target)
+      # shows which lock packages only workspace dev-dependencies reach, and only those may be absent
+      # (tools/sbom/dev_only.py). They are still in the cargo-deny and cargo-audit scans of the whole lock.
       - name: CycloneDX 1.5 SBOMs, checked against Cargo.lock
         run: |
           set +e
-          cargo cyclonedx --format json --spec-version 1.5 --all-features --target all > "$RUNNER_TEMP/sbom.txt" 2>&1
+          mkdir -p "$RESULTS"
+          cargo metadata --format-version 1 --all-features --locked > "$RESULTS/cargo-metadata.json" \
+            2> "$RUNNER_TEMP/sbom.txt"
           code=$?
+          if [ "$code" -eq 0 ]; then
+            cargo cyclonedx --format json --spec-version 1.5 --all-features --target all > "$RUNNER_TEMP/sbom.txt" 2>&1
+            code=$?
+          fi
           mkdir -p "$RESULTS/sbom"
           find . -path ./target -prune -o -path ./supply-chain-results -prune -o -name '*.cdx.json' -print \
             | while read -r f; do mkdir -p "$RESULTS/sbom/$(dirname "$f")"; cp "$f" "$RESULTS/sbom/$f"; done
           if [ "$code" -eq 0 ]; then
             find "$RESULTS/sbom" -name '*.cdx.json' -print0 | xargs -0 --no-run-if-empty \
               python tools/sbom/check_supply_chain.py sbom --lock Cargo.lock \
+                --metadata "$RESULTS/cargo-metadata.json" \
                 --require buildx-host-bin --require codewhale-cli > "$RUNNER_TEMP/sbom.txt" 2>&1
             code=$?
             if ! find "$RESULTS/sbom" -name '*.cdx.json' | grep -q .; then
