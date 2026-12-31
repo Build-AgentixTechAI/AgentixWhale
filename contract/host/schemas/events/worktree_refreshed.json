@@ -101,6 +101,23 @@
           "target_commit"
         ]
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "failed"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "required": [
+          "reason_code"
+        ]
+      }
     }
   ]
 }

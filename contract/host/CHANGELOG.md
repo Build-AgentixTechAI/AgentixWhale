@@ -69,4 +69,10 @@ Phase 1 is not closed, so the contract is not frozen: the amendment is made in p
 - `service.state.reason_code` may be `qa_env_failed`; the reason codes also list `apply_now`, which `step.cancel` and `provider.call.cancel_reason` already named in the plans.
 - `check.run` kind `qa_case` with `case {case_id, scenario_id, persona_id, kind: ui | api | cli | data, check_ref}` and `snapshot_id`; `check.result` gains `server_errors` and `outbound_hosts[]`, both required for `qa_case`, whose artifacts include a `qa_result` (`buildx.qa-result/1`). The check kind `playwright_journey` is removed.
 
+**From the cross-review of 02#33 (31 Dec 2026, BuildX D-IMP-79).** Still in place, `VERSION` stays `1.0`.
+- `service.state` gains `detail?` (`text`): the failing step of a `start_failed`, `ready_probe`, `shared_database` or a run-profile step; golden variant `service_state.start_failed`.
+- `check.result.server_errors` stays a list of messages: any one fails the case, and the count is its length.
+- The `qa_case_api` golden passes with no server error; the variant `check_result.qa_server_error` shows the same case failed by a `5xx`.
+- `worktree.refreshed` with outcome `failed` requires `reason_code`.
+
 **Conformance.** Besides its own golden frame, a message may have variants, `golden/<category>/<name>.<variant>.json`, one per case its schema tells apart (the outcomes of `provider.call`, the four results of `worktree.refresh_base`, each `qa_case` kind). The kit validates each against the same schema and refuses a variant that carries another message or has none.

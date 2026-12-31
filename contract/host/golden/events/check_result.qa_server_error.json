@@ -1,0 +1,57 @@
+{
+  "type": "events",
+  "v": "1.0",
+  "stream": "execution:00000001-0000-4000-8000-000000000001",
+  "events": [
+    {
+      "seq": 12,
+      "kind": "check.result",
+      "at_mono": 120000,
+      "fence": {
+        "execution_id": "00000001-0000-4000-8000-000000000001",
+        "segment": 1,
+        "step_id": "build.task.7",
+        "attempt": 2,
+        "lease": 1
+      },
+      "data": {
+        "check_id": "chk_qa_api_5xx",
+        "kind": "qa_case",
+        "outcome": "failed",
+        "exit_code": 1,
+        "duration_s": 12.5,
+        "sleep_s": 0.0,
+        "counts": {
+          "total": 1,
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0,
+          "errored": 0
+        },
+        "counts_source": "report",
+        "command_digest": "8888888888888888888888888888888888888888888888888888888888888888",
+        "log": {
+          "sha256": "9999999999999999999999999999999999999999999999999999999999999999"
+        },
+        "artifacts": [
+          {
+            "kind": "qa_result",
+            "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+          },
+          {
+            "kind": "log",
+            "sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        ],
+        "resources": {
+          "peak_commit_mb": 700.0,
+          "cpu_s": 9.0
+        },
+        "server_errors": [
+          "GET /api/books 500"
+        ],
+        "outbound_hosts": []
+      }
+    }
+  ]
+}

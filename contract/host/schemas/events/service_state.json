@@ -26,6 +26,11 @@
       "$ref": "../codes.json#/$defs/reason_code",
       "x-export-class": "verbatim"
     },
+    "detail": {
+      "type": "string",
+      "minLength": 1,
+      "x-export-class": "text"
+    },
     "log": {
       "$ref": "../common.json#/$defs/digest_ref",
       "x-export-class": "verbatim"

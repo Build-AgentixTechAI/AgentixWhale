@@ -460,3 +460,43 @@ def test_knowledge_build_without_its_fence_fails_its_schema(name):
     assert frame_errors("command", frame) == []
     frame.pop("fence")
     assert frame_errors("command", frame)
+
+
+# Cross-review of 02#33 (D-IMP-79): service.state detail, a qa_case that passed carries no server error,
+# and a failed refresh names its reason.
+def test_a_start_failed_service_names_its_failing_step_in_detail():
+    frame = golden("events/service_state.start_failed.json")
+    assert frame_errors("events", frame) == []
+    data = frame["events"][0]["data"]
+    assert (data["state"], data["reason_code"], data["detail"]) == ("failed", "start_failed", "ready_probe")
+
+
+@pytest.mark.parametrize("detail", ["", 7, None, ["ready_probe"]])
+def test_a_service_state_detail_that_is_not_text_fails_its_schema(detail):
+    frame = golden("events/service_state.start_failed.json")
+    frame["events"][0]["data"]["detail"] = detail
+    assert frame_errors("events", frame)
+
+
+def test_every_qa_case_golden_that_passed_has_no_server_error_and_a_server_error_fails_the_case():
+    results = {path.name: load_json(path)["events"][0]["data"]
+               for path in (HOST_ROOT / "golden/events").glob("check_result.*.json")}
+    qa = {name: data for name, data in results.items() if data["kind"] == "qa_case"}
+    assert all(data["server_errors"] == [] for data in qa.values() if data["outcome"] == "passed"), qa
+    failing = {name for name, data in qa.items() if data["server_errors"]}
+    assert failing == {"check_result.qa_server_error.json"}
+    assert all(qa[name]["outcome"] == "failed" for name in failing)
+
+
+def test_a_refresh_that_failed_without_a_reason_code_fails_its_schema():
+    frame = golden("events/worktree_refreshed.failed.json")
+    assert frame_errors("events", frame) == []
+    frame["events"][0]["data"].pop("reason_code")
+    assert frame_errors("events", frame)
+
+
+@pytest.mark.parametrize("variant", ["", ".unchanged", ".conflict"])
+def test_a_refresh_that_did_not_fail_still_needs_no_reason_code(variant):
+    frame = golden(f"events/worktree_refreshed{variant}.json")
+    assert "reason_code" not in frame["events"][0]["data"]
+    assert frame_errors("events", frame) == []
