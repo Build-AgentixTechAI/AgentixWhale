@@ -156,7 +156,8 @@ def check(paths: list[Path], lock: Path | None = None, require: list[str] | None
         components += result.components
         try:
             if dev_sbom_mod.is_dev_sbom(json.loads(path.read_text(encoding="utf-8"))):
-                findings.append(f"{path.as_posix()}: the dev-only SBOM is given as a shipped SBOM")
+                findings.append(f"{path.as_posix()}: the dev-only SBOM (or a dev-only component) is given as a "
+                                "shipped SBOM")
         except (OSError, UnicodeDecodeError, ValueError):
             pass
     for crate in require or []:

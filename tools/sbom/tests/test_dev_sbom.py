@@ -78,6 +78,14 @@ def _add(name):
      "nested components are not allowed"),
     (lambda b: b.update(specVersion="1.4"), "specVersion is '1.4', not '1.5'"),
     (lambda b: b["components"][0].update(purl="pkg:cargo/devchild@9.9.9"), "devchild@9.9.9 is not dev-only"),
+    # From the second review: a false name, version, qualifier, bom-ref or a repeated entry.
+    (lambda b: b["components"][0].update(name="openssl", version="0.0.1"),
+     "purl 'pkg:cargo/devchild@1.0.0' is not exactly 'pkg:cargo/openssl@0.0.1'"),
+    (lambda b: b["components"][0].update(purl="pkg:cargo/devchild@1.0.0?repository_url=https://evil.invalid"),
+     "(name, version, no qualifiers)"),
+    (lambda b: b["components"][0].update(**{"bom-ref": "x"}), "bom-ref 'x' is not <source>#devchild@1.0.0"),
+    (lambda b: b["components"].append(dict(b["components"][0])), "purl 'pkg:cargo/devchild@1.0.0' is listed twice"),
+    (lambda b: b["components"][1].update(**{"bom-ref": b["components"][0]["bom-ref"]}), "is listed twice"),
 ])
 def test_a_wrong_dev_sbom_fails_and_its_packages_are_then_uncovered(tmp_path, mutate, message):
     findings = _check(tmp_path, _dev(tmp_path, mutate))
@@ -92,12 +100,28 @@ def test_a_dev_entry_that_a_shipped_sbom_contains_fails_independently_of_metadat
     findings = _check(tmp_path, _dev(tmp_path, _add("smallvec")), dev=dev)
     assert any("smallvec@1.0.0 is listed as dev-only but a shipped SBOM (cargo-cyclonedx) contains it" in line
                for line in findings), findings
+    # The dev SBOM then covers nothing: both dev-only lock packages are uncovered.
+    assert sum("is not in the SBOM (no purl" in line for line in findings) == 2
 
 
 def test_the_dev_sbom_given_as_a_shipped_sbom_fails(tmp_path):
     dev_path = _dev(tmp_path)
     findings = sbom_check.check([_bom(tmp_path, SHIPPED), dev_path], _lock(tmp_path, LOCKED))[0]
-    assert any("the dev-only SBOM is given as a shipped SBOM" in line for line in findings), findings
+    assert any("the dev-only SBOM (or a dev-only component) is given as a" in line for line in findings), findings
+
+
+def test_a_shipped_sbom_with_a_dev_only_component_fails(tmp_path):
+    bom = json.loads(_bom(tmp_path, SHIPPED).read_text(encoding="utf-8"))
+    bom["components"][0]["properties"] = [{"name": dev_sbom.DEP_KIND, "value": dev_sbom.MARK}]
+    findings = sbom_check.check([write_json(tmp_path / "s.json", bom)], _lock(tmp_path, SHIPPED))[0]
+    assert any("a dev-only component) is given as a shipped SBOM" in line for line in findings), findings
+
+
+def test_a_failed_dev_sbom_run_removes_an_earlier_file(tmp_path):
+    out = _dev(tmp_path)
+    result = run("dev-sbom", "--metadata", str(_meta(tmp_path)), "--lock", str(_lock(tmp_path, LOCKED + ["x"])),
+                 "--out", str(out))
+    assert result.returncode == 1 and not out.exists()
 
 
 def test_no_dev_sbom_is_built_from_bad_or_foreign_metadata(tmp_path):

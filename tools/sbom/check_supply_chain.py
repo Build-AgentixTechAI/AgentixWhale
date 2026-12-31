@@ -147,6 +147,7 @@ def cmd_sbom(args) -> int:
 
 
 def cmd_dev_sbom(args) -> int:
+    args.out.unlink(missing_ok=True)  # a failed run leaves no earlier dev SBOM behind
     bom, problems = dev_sbom.build(args.metadata, args.lock)
     if bom is None:
         return report("dev-sbom", problems, "")

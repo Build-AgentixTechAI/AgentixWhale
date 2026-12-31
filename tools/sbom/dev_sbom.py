@@ -10,6 +10,8 @@ shipped artifact) and the property `buildx:dependency-kind = dev-only`, and meta
 The check (`check`) fails, naming each problem, when the dev SBOM:
 - is not a valid CycloneDX 1.5 SBOM (sbom_check.check_bom), or lacks the dev-only markers or a component's
   `scope: "excluded"`;
+- has a component whose purl is not exactly `pkg:cargo/<name>@<version>` of its own name and version (no
+  qualifiers), whose bom-ref is not `<source>#<name>@<version>`, or a purl or bom-ref listed twice;
 - lists a package that is not dev-only by the metadata (a false entry), or misses one that is (a missing entry);
 - lists a package that a shipped SBOM (cargo-cyclonedx) also contains: cargo-cyclonedx would not ship a
   dev-only package, so the two disagree. This cross-check does not rely on dev_only.py.
@@ -81,8 +83,15 @@ def _props(item: dict) -> dict:
 
 
 def is_dev_sbom(bom: object) -> bool:
-    metadata = bom.get("metadata") if isinstance(bom, dict) else None
-    return isinstance(metadata, dict) and _props(metadata).get(KIND) == MARK
+    """True for the dev-only SBOM, or any SBOM with a component marked dev-only."""
+    if not isinstance(bom, dict):
+        return False
+    metadata = bom.get("metadata")
+    if isinstance(metadata, dict) and _props(metadata).get(KIND) == MARK:
+        return True
+    components = bom.get("components")
+    return any(isinstance(c, dict) and _props(c).get(DEP_KIND) == MARK
+               for c in (components if isinstance(components, list) else []))
 
 
 def check(path: Path, dev: frozenset[tuple[str, str]], shipped_purls: set[str]) -> tuple[list[str], set[str]]:
@@ -96,13 +105,28 @@ def check(path: Path, dev: frozenset[tuple[str, str]], shipped_purls: set[str]) 
     findings = list(result.findings)
     if not isinstance(bom, dict):
         return findings, set()
-    if not is_dev_sbom(bom):
+    metadata = bom.get("metadata")
+    if not (isinstance(metadata, dict) and _props(metadata).get(KIND) == MARK):
         findings.append(f"{name}: metadata.properties has no {KIND} = {MARK}; not the dev-only SBOM")
     components = bom.get("components")
+    seen_purls: set[str] = set()
+    seen_refs: set[str] = set()
     for index, comp in enumerate(components if isinstance(components, list) else []):
         if not isinstance(comp, dict):
             continue
         label = f"{name}: components[{index}] ({comp.get('name')})"
+        purl, ref = comp.get("purl"), comp.get("bom-ref")
+        expected_purl = f"pkg:cargo/{comp.get('name')}@{comp.get('version')}"
+        if purl != expected_purl:
+            findings.append(f"{label}: purl {purl!r} is not exactly {expected_purl!r} (name, version, no qualifiers)")
+        if not isinstance(ref, str) or not ref.endswith(f"#{comp.get('name')}@{comp.get('version')}"):
+            findings.append(f"{label}: bom-ref {ref!r} is not <source>#{comp.get('name')}@{comp.get('version')}")
+        if purl in seen_purls:
+            findings.append(f"{label}: purl {purl!r} is listed twice")
+        if ref in seen_refs:
+            findings.append(f"{label}: bom-ref {ref!r} is listed twice")
+        seen_purls.add(purl)
+        seen_refs.add(ref)
         if comp.get("scope") != "excluded":
             findings.append(f"{label}: scope is {comp.get('scope')!r}, not 'excluded'")
         if _props(comp).get(DEP_KIND) != MARK:

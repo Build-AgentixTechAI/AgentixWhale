@@ -138,6 +138,9 @@ def test_the_sbom_check_reads_cargo_metadata_of_every_target_and_feature():
     assert "check_supply_chain.py dev-sbom --metadata \"$RESULTS/cargo-metadata.json\"" in block
     assert f"--out {out}" in block and f"--dev-sbom {out}" in block
     assert block.index("dev-sbom --metadata") < block.index("--dev-sbom")
+    # The shipped-SBOM sweep must not pick up the results folder, where the dev SBOM is written.
+    assert "-path ./supply-chain-results -prune" in block
+    assert "RESULTS: ${{ github.workspace }}/supply-chain-results" in WORKFLOW.read_text(encoding="utf-8")
 
 
 def test_the_planted_fixture_does_not_name_the_advisory():
