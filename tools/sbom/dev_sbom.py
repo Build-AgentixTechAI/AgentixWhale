@@ -89,13 +89,18 @@ def is_dev_sbom(bom: object) -> bool:
     metadata = bom.get("metadata")
     if isinstance(metadata, dict) and _props(metadata).get(KIND) == MARK:
         return True
-    components = bom.get("components")
-    return any(isinstance(c, dict) and _props(c).get(DEP_KIND) == MARK
-               for c in (components if isinstance(components, list) else []))
+
+    def marked(components: object) -> bool:
+        return any(isinstance(c, dict) and (_props(c).get(DEP_KIND) == MARK or marked(c.get("components")))
+                   for c in (components if isinstance(components, list) else []))
+
+    return marked(bom.get("components"))
 
 
-def check(path: Path, dev: frozenset[tuple[str, str]], shipped_purls: set[str]) -> tuple[list[str], set[str]]:
-    """Findings of the dev SBOM at `path` against the dev-only set, and its purls."""
+def check(path: Path, dev: frozenset[tuple[str, str]], shipped_purls: set[str],
+          lock: Path | None = None) -> tuple[list[str], set[str]]:
+    """Findings of the dev SBOM at `path` against the dev-only set, and its purls. With `lock`, each bom-ref
+    must be exactly `<lock source>#<name>@<version>`."""
     name = path.as_posix()
     try:
         bom = json.loads(path.read_text(encoding="utf-8"))
@@ -108,6 +113,12 @@ def check(path: Path, dev: frozenset[tuple[str, str]], shipped_purls: set[str]) 
     metadata = bom.get("metadata")
     if not (isinstance(metadata, dict) and _props(metadata).get(KIND) == MARK):
         findings.append(f"{name}: metadata.properties has no {KIND} = {MARK}; not the dev-only SBOM")
+    sources: dict[tuple[str, str], tuple[str, str | None]] = {}
+    if lock is not None:
+        try:
+            sources = _checksums(lock)
+        except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError, KeyError) as error:
+            findings.append(f"{lock.as_posix()}: cannot read Cargo.lock to check bom-refs: {error}")
     components = bom.get("components")
     seen_purls: set[str] = set()
     seen_refs: set[str] = set()
@@ -119,8 +130,11 @@ def check(path: Path, dev: frozenset[tuple[str, str]], shipped_purls: set[str]) 
         expected_purl = f"pkg:cargo/{comp.get('name')}@{comp.get('version')}"
         if purl != expected_purl:
             findings.append(f"{label}: purl {purl!r} is not exactly {expected_purl!r} (name, version, no qualifiers)")
-        if not isinstance(ref, str) or not ref.endswith(f"#{comp.get('name')}@{comp.get('version')}"):
-            findings.append(f"{label}: bom-ref {ref!r} is not <source>#{comp.get('name')}@{comp.get('version')}")
+        key = (str(comp.get("name")), str(comp.get("version")))
+        expected_ref = f"{sources[key][0]}#{key[0]}@{key[1]}" if key in sources else None
+        if not isinstance(ref, str) or not ref.endswith(f"#{key[0]}@{key[1]}") \
+                or (lock is not None and ref != expected_ref):
+            findings.append(f"{label}: bom-ref {ref!r} is not <lock source>#{key[0]}@{key[1]}")
         if purl in seen_purls:
             findings.append(f"{label}: purl {purl!r} is listed twice")
         if ref in seen_refs:

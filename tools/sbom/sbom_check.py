@@ -168,7 +168,7 @@ def check(paths: list[Path], lock: Path | None = None, require: list[str] | None
         if dev is None:
             findings.append(f"{dev_sbom.as_posix()}: no dev-only set to check the dev-only SBOM against")
         else:
-            dev_findings, dev_purls = dev_sbom_mod.check(dev_sbom, dev, purls)
+            dev_findings, dev_purls = dev_sbom_mod.check(dev_sbom, dev, purls, lock)
             findings += dev_findings
             if dev_findings:
                 dev_purls = set()

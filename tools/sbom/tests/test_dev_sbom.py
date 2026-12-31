@@ -83,7 +83,8 @@ def _add(name):
      "purl 'pkg:cargo/devchild@1.0.0' is not exactly 'pkg:cargo/openssl@0.0.1'"),
     (lambda b: b["components"][0].update(purl="pkg:cargo/devchild@1.0.0?repository_url=https://evil.invalid"),
      "(name, version, no qualifiers)"),
-    (lambda b: b["components"][0].update(**{"bom-ref": "x"}), "bom-ref 'x' is not <source>#devchild@1.0.0"),
+    (lambda b: b["components"][0].update(**{"bom-ref": "x"}), "bom-ref 'x' is not <lock source>#devchild@1.0.0"),
+    (lambda b: b["components"][0].update(**{"bom-ref": "evil#devchild@1.0.0"}), "bom-ref 'evil#devchild@1.0.0'"),
     (lambda b: b["components"].append(dict(b["components"][0])), "purl 'pkg:cargo/devchild@1.0.0' is listed twice"),
     (lambda b: b["components"][1].update(**{"bom-ref": b["components"][0]["bom-ref"]}), "is listed twice"),
 ])
@@ -113,6 +114,14 @@ def test_the_dev_sbom_given_as_a_shipped_sbom_fails(tmp_path):
 def test_a_shipped_sbom_with_a_dev_only_component_fails(tmp_path):
     bom = json.loads(_bom(tmp_path, SHIPPED).read_text(encoding="utf-8"))
     bom["components"][0]["properties"] = [{"name": dev_sbom.DEP_KIND, "value": dev_sbom.MARK}]
+    findings = sbom_check.check([write_json(tmp_path / "s.json", bom)], _lock(tmp_path, SHIPPED))[0]
+    assert any("a dev-only component) is given as a shipped SBOM" in line for line in findings), findings
+
+
+def test_a_nested_dev_only_component_in_a_shipped_sbom_fails(tmp_path):
+    bom = json.loads(_bom(tmp_path, SHIPPED).read_text(encoding="utf-8"))
+    bom["components"][0]["components"] = [{"name": "devonly", "version": "1.0.0", "purl": "pkg:cargo/devonly@1.0.0",
+                                           "properties": [{"name": dev_sbom.DEP_KIND, "value": dev_sbom.MARK}]}]
     findings = sbom_check.check([write_json(tmp_path / "s.json", bom)], _lock(tmp_path, SHIPPED))[0]
     assert any("a dev-only component) is given as a shipped SBOM" in line for line in findings), findings
 
