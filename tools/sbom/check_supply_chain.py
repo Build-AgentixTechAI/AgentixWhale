@@ -128,7 +128,7 @@ def cmd_sbom(args) -> int:
     if args.metadata and not args.lock:
         print("sbom: --metadata needs --lock", file=sys.stderr)
         return 2
-    exempt, problems = dev_only.dev_only(args.metadata) if args.metadata else (None, [])
+    exempt, problems = dev_only.dev_only(args.metadata, args.lock) if args.metadata else (None, [])
     notes: list[str] = []
     findings, components, packages = sbom_check.check(args.sboms, args.lock, args.require,
                                                       None if problems else exempt, notes)

@@ -119,6 +119,17 @@ def _broken(mutate):
     (_broken(lambda d: d["resolve"]["nodes"][0]["deps"][0].update(dep_kinds=[])), "malformed dependency"),
     (_broken(lambda d: d["resolve"]["nodes"][0]["deps"][0].update(dep_kinds=[{}])), "malformed dependency"),
     (_broken(lambda d: d["resolve"]["nodes"][0].pop("deps")), "malformed resolve node"),
+    # Wrong values, not only missing fields (independent review): each would exempt a shipped package.
+    (_broken(lambda d: d["resolve"]["nodes"][0]["deps"][0]["dep_kinds"][0].update(kind="normal")),
+     "dependency kind 'normal' of app@0.1.0 is not normal (null), build or dev"),
+    (_broken(lambda d: d["resolve"]["nodes"].pop(2)), "dependency smallvec@1.0.0 is not a resolve node"),
+    (_broken(lambda d: d["resolve"]["nodes"][0]["deps"].append(_dep("ghost@1.0.0", None))),
+     "dependency ghost@1.0.0 is not a resolve node"),
+    (_broken(lambda d: d["resolve"]["nodes"].append({"id": "smallvec@1.0.0", "deps": []})),
+     "lists the resolve node smallvec@1.0.0 twice"),
+    (_broken(lambda d: d["packages"].append(_pkg("smallvec", source="git+https://example.invalid/x#1"))),
+     "one id listed twice"),
+    (_broken(lambda d: d["packages"].append({"name": "noid"})), "a package without an id"),
 ])
 def test_unreadable_metadata_is_a_problem_and_exempts_nothing(tmp_path, data, message):
     path = tmp_path / "metadata.json"
@@ -156,3 +167,38 @@ def test_cli_with_bad_metadata_fails_on_it_and_applies_the_strict_rule(tmp_path)
 def test_cli_metadata_needs_lock(tmp_path):
     result = run("sbom", str(_bom(tmp_path, SHIPPED)), "--metadata", str(_meta(tmp_path)))
     assert result.returncode == 2
+
+
+def test_a_dev_and_build_edge_ships(tmp_path):
+    data = _broken(lambda d: d["resolve"]["nodes"][0]["deps"][3]["dep_kinds"].append({"kind": "build", "target": None}))
+    exempt, problems = dev_only.dev_only(_meta(tmp_path, data))
+    # app -> devonly is both dev and build, so devonly and what it needs ship.
+    assert problems == [] and exempt == frozenset()
+
+
+def test_metadata_must_match_the_lock(tmp_path):
+    exempt, problems = dev_only.dev_only(_meta(tmp_path), _lock(tmp_path, LOCKED))
+    assert problems == [] and len(exempt) == 2
+
+
+@pytest.mark.parametrize("names, source, message", [
+    (LOCKED + ["stray"], REG, "stray 1.0.0 (" + REG + ") is not in the metadata"),
+    ([n for n in LOCKED if n != "devonly"], REG, "devonly 1.0.0 (" + REG + ") is not in"),
+    (LOCKED, "registry+https://example.invalid/index", "is not in the metadata"),
+])
+def test_metadata_from_another_lock_is_a_problem(tmp_path, names, source, message):
+    lock = _lock(tmp_path, names)
+    lock.write_text(lock.read_text(encoding="utf-8").replace(REG, source), encoding="utf-8")
+    exempt, problems = dev_only.dev_only(_meta(tmp_path), lock)
+    # A changed source differs both ways: one problem for each direction.
+    assert exempt == frozenset() and problems and any(message in line for line in problems), problems
+    assert all("the metadata was not made from this lock" in line for line in problems)
+
+
+def test_cli_with_metadata_of_another_lock_fails_strictly(tmp_path):
+    result = run("sbom", str(_bom(tmp_path, SHIPPED)), "--lock", str(_lock(tmp_path, LOCKED + ["stray"])),
+                 "--metadata", str(_meta(tmp_path)))
+    assert result.returncode == 1
+    lines = result.stdout.splitlines()
+    assert "the metadata was not made from this lock" in lines[0]
+    assert sum("is not in the SBOM (no purl" in line for line in lines) == 3
