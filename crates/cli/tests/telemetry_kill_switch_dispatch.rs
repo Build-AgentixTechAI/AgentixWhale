@@ -15,7 +15,8 @@ use std::process::Command;
 use codewhale_config::{SetupState, TELEMETRY_NOTICE_VERSION};
 use tempfile::TempDir;
 
-/// `CODEWHALE_TELEMETRY=0` beats `--telemetry true`, end to end.
+/// `CODEWHALE_TELEMETRY=0` beats `--telemetry true` and a config opt-in, end
+/// to end.
 ///
 /// The positive control proves the runtime is enabled before the kill switch is
 /// applied, so the zero-state assertion cannot pass vacuously.
@@ -24,10 +25,11 @@ fn env_off_beats_cli_on_end_to_end() {
     // Positive control first: the flag reaches the in-process runtime and
     // arms its dry-run sink, so the assertion below is about the floor and not
     // about a command that never crossed the dispatch boundary.
+    // BuildX patch 2: telemetry is off unless turned on.
     let on = dispatch_and_read_telemetry(None);
-    let dry_run = on
-        .dry_run
-        .expect("current consent plus `--telemetry true` must write the dry-run sink");
+    let dry_run = on.dry_run.expect(
+        "current consent, `telemetry = true` and `--telemetry true` must write the dry-run sink",
+    );
     assert!(
         dry_run.contains("\"event\":\"session_start\"")
             && dry_run.contains("\"event\":\"session_end\""),
@@ -37,7 +39,7 @@ fn env_off_beats_cli_on_end_to_end() {
     let off = dispatch_and_read_telemetry(Some("0"));
     assert!(
         !off.telemetry_dir_exists && off.dry_run.is_none(),
-        "`CODEWHALE_TELEMETRY=0` must beat `--telemetry true` before the runtime arms"
+        "`CODEWHALE_TELEMETRY=0` must beat `telemetry = true` and `--telemetry true` before the runtime arms"
     );
 }
 
@@ -45,7 +47,15 @@ fn env_off_beats_cli_on_end_to_end() {
 /// network latency. The next interactive session owns delivery.
 #[test]
 fn short_cli_exit_persists_without_network_delivery() {
-    let evidence = dispatch_and_read_telemetry_with_endpoint(None, None, None, false);
+    // BuildX patch 2: telemetry is off unless turned on, and an unset endpoint
+    // has no destination, so both are configured here.
+    let evidence = dispatch_and_read_telemetry_with_endpoint(
+        None,
+        Some(codewhale_config::DEFAULT_TELEMETRY_ENDPOINT),
+        None,
+        true,
+        false,
+    );
     let pending = evidence
         .pending
         .expect("short CLI must seal its pending telemetry before process exit");
@@ -170,37 +180,34 @@ fn config_set_true_reenables_a_historical_decline_through_settings() {
 }
 
 #[test]
-fn missing_preference_defaults_on_without_inventing_acceptance() {
+fn missing_preference_defaults_off_without_inventing_acceptance() {
+    // BuildX patch 2: telemetry is off unless turned on.
     for version in [None, Some("1"), Some("4")] {
-        let evidence = dispatch_and_read_telemetry_with_endpoint(None, Some(""), version, false);
-        let batch: serde_json::Value = serde_json::from_str(
-            evidence
-                .dry_run
-                .as_ref()
-                .expect("default-on writes dry run")
-                .lines()
-                .next()
-                .unwrap(),
-        )
-        .unwrap();
-        assert_eq!(batch["schema_version"], 4);
-        assert_eq!(batch["notice_version"], 6);
-        assert!(batch.get("consent_version").is_none());
-        let state = evidence.setup.expect("disclosure display marker");
-        assert_eq!(
-            state.telemetry_notice_shown_for.as_deref(),
-            Some(TELEMETRY_NOTICE_VERSION)
-        );
-        assert_eq!(state.telemetry_notice_decided_for.as_deref(), version);
-        assert!(!state.telemetry_accepted(TELEMETRY_NOTICE_VERSION));
-        assert!(evidence.stderr.contains("on by default"));
-        assert!(evidence.stderr.contains("Codewhale processes"));
-        assert!(!evidence.stderr.contains("PostHog"));
+        let evidence =
+            dispatch_and_read_telemetry_with_endpoint(None, Some(""), version, false, false);
         assert!(
-            evidence
-                .stderr
-                .contains("codewhale config set telemetry false")
+            evidence.dry_run.is_none(),
+            "the default must not write the dry-run sink"
         );
+        assert!(
+            !evidence.telemetry_dir_exists,
+            "the default must create no telemetry folder"
+        );
+        assert!(evidence.pending.is_none());
+        match evidence.setup {
+            None => assert_eq!(version, None),
+            Some(state) => {
+                assert_ne!(
+                    state.telemetry_notice_shown_for.as_deref(),
+                    Some(TELEMETRY_NOTICE_VERSION),
+                    "no disclosure is shown while telemetry is off"
+                );
+                assert_eq!(state.telemetry_notice_decided_for.as_deref(), version);
+                assert!(!state.telemetry_accepted(TELEMETRY_NOTICE_VERSION));
+            }
+        }
+        assert!(!evidence.stderr.contains("on by default"));
+        assert!(!evidence.stderr.contains("Usage reporting"));
     }
 }
 
@@ -220,6 +227,7 @@ fn dispatch_and_read_telemetry(telemetry_env: Option<&str>) -> DispatchEvidence 
         Some(""),
         Some(TELEMETRY_NOTICE_VERSION),
         true,
+        true,
     )
 }
 
@@ -227,6 +235,7 @@ fn dispatch_and_read_telemetry_with_endpoint(
     telemetry_env: Option<&str>,
     endpoint: Option<&str>,
     consent_version: Option<&str>,
+    config_on: bool,
     cli_on: bool,
 ) -> DispatchEvidence {
     let fixture = TempDir::new().expect("fixture root");
@@ -247,6 +256,11 @@ fn dispatch_and_read_telemetry_with_endpoint(
 
     let config_path = fixture.path().join("config.toml");
     let mut config = String::new();
+    // BuildX patch 2: telemetry is off unless turned on; `--telemetry true`
+    // alone cannot turn it on, so an opt-in comes from the config file.
+    if config_on {
+        config.push_str("telemetry = true\n");
+    }
     if let Some(endpoint) = endpoint {
         config.push_str(&format!("telemetry_endpoint = {endpoint:?}\n"));
     }

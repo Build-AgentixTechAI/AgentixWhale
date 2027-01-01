@@ -18744,15 +18744,16 @@ mod doctor_setup_state_tests {
 
         // Nothing configured anywhere: the shipped default applies and is
         // named, in both the text line and the JSON posture section.
+        // BuildX patch 2: telemetry is off unless turned on.
         let config = Config::default();
         assert!(config.telemetry.is_none());
         let line = doctor_runtime_posture_line(&config, &workspace);
         assert!(
-            line.contains("telemetry=on (default)"),
+            line.contains("telemetry=off (default)"),
             "doctor line should name the defaulted consent: {line}"
         );
         let report = doctor_setup_report_json(&config, &workspace);
-        assert_eq!(report["runtime_posture"]["telemetry"]["value"], true);
+        assert_eq!(report["runtime_posture"]["telemetry"]["value"], false);
         assert_eq!(report["runtime_posture"]["telemetry"]["source"], "default");
 
         let configured_on = {

@@ -379,19 +379,27 @@ async fn current_explicit_consent_buffers_one_complete_session_without_network()
 }
 
 #[tokio::test(flavor = "current_thread")]
-async fn default_on_reports_local_persistence_without_network() {
+async fn default_off_reports_no_local_persistence_and_no_network() {
+    // BuildX patch 2: telemetry is off unless turned on.
     let server = start_recorder().await;
     let fixture = Fixture::new().with_endpoint(&server.uri());
 
     let output = fixture.run_short_command();
 
-    assert_short_cli_persistence_without_network(
-        &fixture,
-        &server,
-        &output,
-        "the documented default",
-    )
-    .await;
+    assert_no_batches(&server, "the documented default").await;
+    assert!(
+        !fixture.telemetry_root().exists(),
+        "the default must create no telemetry state"
+    );
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        !stderr.contains("telemetry local persistence outcome="),
+        "the default must never arm the local buffer: {stderr}"
+    );
+    assert!(
+        !stderr.contains("Usage reporting"),
+        "the default must not print the on-here disclosure: {stderr}"
+    );
 }
 
 #[tokio::test(flavor = "current_thread")]
@@ -529,16 +537,18 @@ async fn an_unparseable_telemetry_env_value_sends_zero_requests() {
     );
 }
 
-/// A fresh headless run defaults on and records presentation, not acceptance.
+/// A fresh headless opted-in run records presentation, not acceptance.
 #[tokio::test(flavor = "current_thread")]
-async fn telemetry_defaults_on_without_notice_buffers_a_complete_session() {
+async fn telemetry_opt_in_without_notice_buffers_a_complete_session() {
+    // BuildX patch 2: telemetry is off unless turned on.
     let server = start_recorder().await;
     let fixture = Fixture::new().with_endpoint(&server.uri());
+    fixture.write_config("telemetry = true\n");
     // Deliberately no `record_notice`.
 
     let output = fixture.run_short_command();
 
-    assert_short_cli_persistence_without_network(&fixture, &server, &output, "default-on usage")
+    assert_short_cli_persistence_without_network(&fixture, &server, &output, "opted-in usage")
         .await;
     let state = SetupState::load_from(&fixture.setup_state_path()).expect("shown state");
     assert_eq!(
@@ -1160,13 +1170,9 @@ fn sentinel_config(base_url: &str, telemetry: bool) -> String {
 }
 
 fn plant_sentinels(fixture: &Fixture, base_url: &str) {
-    let config = sentinel_config(base_url, true);
-    fixture.write_config(
-        config
-            .strip_prefix("telemetry = true\n")
-            .expect("fixture preference"),
-    );
-    // No saved preference or acceptance: the real exec path must use default-on.
+    // BuildX patch 2: telemetry is off unless turned on.
+    fixture.write_config(&sentinel_config(base_url, true));
+    // No saved acceptance: the real exec path must use the config opt-in.
     std::fs::write(
         fixture.workspace.join(SENTINEL_FILENAME),
         "sentinel workspace file\n",

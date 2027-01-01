@@ -181,7 +181,7 @@ pub fn record_presented() {
 
 /// Return the saved telemetry preference shown by `/settings`.
 ///
-/// A missing preference defaults on. An existing
+/// A missing preference is off (BuildX patch 2). An existing
 /// unreadable record may contain an opt-out, so the Settings row fails closed
 /// and shows Off rather than guessing.
 pub fn saved_preference_enabled(config: &codewhale_runtime::config::Config) -> bool {
@@ -195,7 +195,8 @@ fn saved_preference_enabled_at(
     config: &codewhale_runtime::config::Config,
     setup_state_path: &Path,
 ) -> bool {
-    if config.telemetry == Some(false) {
+    // BuildX patch 2: telemetry is off unless turned on.
+    if config.telemetry != Some(true) {
         return false;
     }
     match codewhale_telemetry::load_setup_state_for_decision_at(setup_state_path) {
@@ -429,10 +430,11 @@ mod tests {
     }
 
     #[test]
-    fn a_due_disclosure_does_not_gate_default_on_collection() {
+    fn a_due_disclosure_does_not_gate_opted_in_collection() {
+        // BuildX patch 2: telemetry is off unless turned on.
         let dir = tempfile::tempdir().unwrap();
         let config_path = dir.path().join("config.toml");
-        std::fs::write(&config_path, "").unwrap();
+        std::fs::write(&config_path, "telemetry = true\n").unwrap();
         let store = codewhale_config::ConfigStore::load(Some(config_path)).unwrap();
         let plan = plan_for_store_and_state(
             store,
@@ -470,7 +472,8 @@ mod tests {
     }
 
     #[test]
-    fn settings_preference_defaults_on_and_preserves_old_declines() {
+    fn settings_preference_defaults_off_and_preserves_old_declines() {
+        // BuildX patch 2: telemetry is off unless turned on.
         let dir = tempfile::tempdir().expect("tempdir");
         let state_path = dir.path().join("setup_state.json");
         let config = {
@@ -482,8 +485,15 @@ mod tests {
         };
 
         assert!(
+            !saved_preference_enabled_at(
+                &codewhale_runtime::config::Config::default(),
+                &state_path
+            ),
+            "an unset preference shows Off"
+        );
+        assert!(
             saved_preference_enabled_at(&config, &state_path),
-            "a missing privacy record uses default-on"
+            "a missing privacy record does not block an explicit opt-in"
         );
 
         let mut state = SetupState::default();
@@ -496,7 +506,7 @@ mod tests {
         state.record_telemetry_notice(TELEMETRY_NOTICE_VERSION, true);
         state.save_to(&state_path).expect("seed current acceptance");
         assert!(saved_preference_enabled_at(&config, &state_path));
-        assert!(saved_preference_enabled_at(
+        assert!(!saved_preference_enabled_at(
             &codewhale_runtime::config::Config::default(),
             &state_path
         ));

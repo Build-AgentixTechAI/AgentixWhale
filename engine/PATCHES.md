@@ -125,6 +125,14 @@ telemetry` help, its help test, and the `doctor` status, which reads "Off (defau
 `crates/telemetry/src/notice.rs` (the notice and the startup disclosure, with the notice test in
 `crates/telemetry/src/tests.rs`); `codewhale-telemetry` 81 passed after it, `crates/cli` is not compiled here.
 
+**Adjusted, not compiled yet (1 Jan 2027):** `crates/cli/tests/telemetry_kill_switch_dispatch.rs`,
+`crates/tui/tests/integration/telemetry_contract.rs`, `crates/tui/src/lib.rs` and
+`crates/engine/src/telemetry_notice.rs`: tests that needed telemetry on now opt in (`telemetry = true` in their
+fixture config, and the shipped endpoint where a test needs a real endpoint); tests that asserted the default now
+assert off (no dry run, no telemetry folder, "off (default)"); kill-switch assertions are kept against a real
+opt-in; the `/settings` display treats unset as off. They run in the consolidated CI run after the rebase
+(`crates/cli` and `crates/tui` compile there for the first time). The paragraph below is what they replace.
+
 **Follow-up (D-IMP-127 (1), recorded, not fixed here):** the end-to-end tests above in
 `crates/cli/tests/telemetry_kill_switch_dispatch.rs` and `crates/tui/tests/integration/telemetry_contract.rs`, the
 doctor test in `crates/tui/src/lib.rs`, and the `/settings` display in `crates/engine/src/telemetry_notice.rs:184`
