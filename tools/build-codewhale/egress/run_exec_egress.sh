@@ -42,10 +42,14 @@ if [ "${EGRESS_IN_NETNS:-}" != 1 ]; then
 fi
 
 # Inside the namespace: loopback up, nothing else.
-ip link set lo up
-others="$(ip -o link show | awk -F': ' '{print $2}' | grep -v '^lo$' || true)"
-[ -z "$others" ] || fail "the namespace has other interfaces: $others"
-[ -z "$(ip route show; ip -6 route show | grep -v '^::1 ' || true)" ] || fail "the namespace has routes"
+ip link set lo up || fail "cannot bring lo up in the namespace"
+links="$(ip -o link show)" || fail "cannot list the namespace's interfaces"
+up="$(printf '%s\n' "$links" | awk -F': ' '$2 != "lo" && $3 ~ /[<,]UP[,>]/ {print $2}')"
+[ -z "$up" ] || fail "the namespace has other interfaces up: $up"  # down tunnel devices (sit0, tunl0) carry nothing
+routes4="$(ip route show)" || fail "cannot list IPv4 routes"
+routes6="$(ip -6 route show)" || fail "cannot list IPv6 routes"
+[ -z "$routes4" ] || fail "the namespace has IPv4 routes: $routes4"
+[ -z "$(printf '%s\n' "$routes6" | grep -v -e '^::1 ' -e '^$' || true)" ] || fail "the namespace has IPv6 routes"
 as_user=()
 if [ -n "${EGRESS_UID:-}" ]; then as_user=(setpriv "--reuid=$EGRESS_UID" "--regid=$EGRESS_GID" --init-groups --); fi
 
@@ -63,7 +67,7 @@ client() { # $1 = also try 192.0.2.1
   cat <<PY
 import json, socket, urllib.request
 r = urllib.request.Request("http://127.0.0.1:$port/v1/chat/completions", data=b'{"stream":true}', method="POST")
-assert "egress-ok" in urllib.request.urlopen(r, timeout=10).read().decode()
+assert "loopback-7f3a91" in urllib.request.urlopen(r, timeout=10).read().decode()
 if $1:
     for send in (lambda s: s.connect(("192.0.2.1", 9)), lambda s: s.sendto(b"x", ("192.0.2.1", 9))):
         try:
@@ -74,22 +78,22 @@ PY
 }
 check() { python3 -I "$here/check_egress.py" --trace "$1" --model-port "$port" --model-log "$work/model.log" "${@:2}"; }
 
-timeout 60 "${as_user[@]}" strace -f -qq -e "trace=$TRACE_SET" -o "$work/positive.trace" python3 -I -c "$(client False)"
+timeout 60 "${as_user[@]}" strace -f -q -e "trace=$TRACE_SET" -o "$work/positive.trace" python3 -I -c "$(client False)"
 check "$work/positive.trace" || fail "the positive control did not pass"
 
-timeout 60 "${as_user[@]}" strace -f -qq -e "trace=$TRACE_SET" -o "$work/negative.trace" python3 -I -c "$(client True)"
+timeout 60 "${as_user[@]}" strace -f -q -e "trace=$TRACE_SET" -o "$work/negative.trace" python3 -I -c "$(client True)"
 check "$work/negative.trace" --expect-egress-to 192.0.2.1 || fail "the negative control was not refused as expected"
 
 : > "$work/model.log"
-mkdir -p "$work/home" "$work/engine" "$work/workspace"
+mkdir -p "$work/home" "$work/engine" "$work/workspace" "$work/tmp"
 : > "$work/config.toml"
 [ -z "${EGRESS_UID:-}" ] || chown -R "$EGRESS_UID:$EGRESS_GID" "$work"
-(cd "$work/workspace" && timeout 300 "${as_user[@]}" env -i PATH="$PATH" HOME="$work/home" USERPROFILE="$work/home" \
+(cd "$work/workspace" && timeout 300 "${as_user[@]}" env -i PATH="$PATH" TMPDIR="$work/tmp" HOME="$work/home" USERPROFILE="$work/home" \
    CODEWHALE_HOME="$work/engine" CODEWHALE_CONFIG_PATH="$work/config.toml" \
    DEEPSEEK_API_KEY="synthetic-egress-key" DEEPSEEK_BASE_URL="http://127.0.0.1:$port/v1" \
-   strace -f -qq -e "trace=$TRACE_SET" -o "$work/run.trace" "$bin" exec "Reply with egress-ok" \
+   strace -f -q -e "trace=$TRACE_SET" -o "$work/run.trace" "$bin" exec "Reply with the word you were given" \
    > "$work/stdout.txt" 2> "$work/stderr.txt") || { cat "$work/stderr.txt"; fail "codewhale exec failed or timed out"; }
-grep -q "egress-ok" "$work/stdout.txt" || { cat "$work/stdout.txt"; fail "the reply did not come from the loopback model"; }
+grep -q "loopback-7f3a91" "$work/stdout.txt" || { cat "$work/stdout.txt"; fail "the reply did not come from the loopback model"; }
 check "$work/run.trace" || fail "the codewhale exec run did not pass the checker"
 leaks="$(find "$work" \( -name telemetry -o -name dryrun.jsonl -o -name buffer.jsonl \) -print)"
 [ -z "$leaks" ] || fail "telemetry files were written: $leaks"

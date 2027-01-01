@@ -1,13 +1,14 @@
 """Judge an strace record of one run for the 02#2 egress check (02 §5.11). Standard library only.
 
-The record comes from `strace -f -qq -e trace=connect,sendto,sendmsg,sendmmsg,io_uring_setup -o FILE`. Findings are
+The record comes from `strace -f -q -e trace=connect,sendto,sendmsg,sendmmsg,io_uring_setup -o FILE`. Findings are
 typed, so a caller can tell "egress seen" from "evidence unusable":
 
 - `egress`: an IPv4/IPv6 destination other than exactly 127.0.0.1 in connect/sendto/sendmsg/sendmmsg (02 §5.11
   names 127.0.0.1; `::1` and other 127/8 addresses are findings too; `::ffff:127.0.0.1` is 127.0.0.1);
 - `unreadable`: a traced call whose address cannot be read (a changed strace format fails, never passes);
 - `io_uring`: io_uring was set up, so connections may bypass the traced syscalls;
-- `incomplete`: the record is empty, or the traced command did not exit 0;
+- `incomplete`: the record is empty, has no `+++ exited` record, or a process was killed by a signal (the caller
+  checks the traced command's own exit status);
 - `no_contact`: no connect() reached the loopback model's port; `no_chat`: the model logged no chat completion.
 Unix-domain, netlink and unspecified families are not network egress. sendto/sendmsg without an address use the
 socket's connect(), which is judged itself.
@@ -31,6 +32,7 @@ ADDRESS = re.compile(r"sa_family=(AF_[A-Z0-9]+)((?:[^{}]|\{[^{}]*\})*)\}")
 V4 = re.compile(r'sin_port=htons\((\d+)\), sin_addr=inet_addr\("([^"]+)"\)')
 V6 = re.compile(r'sin6_port=htons\((\d+)\).*?inet_pton\(AF_INET6, "([^"]+)"')
 EXITED = re.compile(r"^(\d+)\s+\+\+\+ exited with (\d+) \+\+\+")
+KILLED = re.compile(r"^(\d+)\s+\+\+\+ killed by (\S+)")
 NOT_NETWORK = {"AF_UNIX", "AF_LOCAL", "AF_NETLINK", "AF_UNSPEC"}
 ALLOWED = ipaddress.ip_address("127.0.0.1")
 
@@ -46,11 +48,8 @@ def judge(trace: str, model_port: int, model_log: str) -> list[tuple[str, str]]:
     lines = [line for line in trace.splitlines() if line.strip()]
     if not lines:
         return [("incomplete", "the trace is empty")]
-    first_pid = None
     for line in lines:
         head = LINE.match(line)
-        if head and first_pid is None:
-            first_pid = head.group(1)
         if "resumed>" in line:
             continue  # the address was on the matching <unfinished ...> line
         call = head.group(2) if head else None
@@ -83,9 +82,12 @@ def judge(trace: str, model_port: int, model_log: str) -> list[tuple[str, str]]:
                 findings.append(("egress", f"{call}() to {host}:{port}, not 127.0.0.1"))
             elif call == "connect" and port == model_port:
                 reached = True
-    exits = {m.group(1): m.group(2) for m in (EXITED.match(line) for line in lines) if m}
-    if first_pid is None or exits.get(first_pid) != "0":
-        findings.append(("incomplete", f"the traced command did not exit 0 (exit {exits.get(first_pid)!r})"))
+    exits = [m.groups() for m in (EXITED.match(line) for line in lines) if m]
+    killed = [m.groups() for m in (KILLED.match(line) for line in lines) if m]
+    if not exits:
+        findings.append(("incomplete", "the trace has no exit record (strace must run with one -q, not -qq)"))
+    for pid, signal in killed:
+        findings.append(("incomplete", f"process {pid} was killed by {signal}"))
     if not reached:
         findings.append(("no_contact", f"no connect() to 127.0.0.1:{model_port}: the run never reached the model"))
     if "POST " not in model_log or "/chat/completions" not in model_log:

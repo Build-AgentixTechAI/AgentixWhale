@@ -67,22 +67,25 @@ nor 02#12). `run_exec_egress.sh` for a Linux job that built `target/debug/codewh
   `sudo -n unshare -n` with the commands run back as the runner user through `setpriv`), brings `lo` up and checks
   there is no other interface and no route before anything runs. No host firewall or interface is touched; a packet
   to any other address fails with ENETUNREACH and never leaves the runner.
-- **Evidence:** `strace -f -qq -e trace=connect,sendto,sendmsg,sendmmsg,io_uring_setup`, judged by
+- **Evidence:** `strace -f -q -e trace=connect,sendto,sendmsg,sendmmsg,io_uring_setup` (one `-q`: `-qq` drops the exit records), judged by
   `check_egress.py` with typed findings: `egress` (any destination other than exactly 127.0.0.1, per §5.11; `::1`
-  and 127.0.0.2 are findings), `unreadable` (fails closed), `io_uring`, `incomplete` (empty, or the traced command did
-  not exit 0), `no_contact`, `no_chat`.
+  and 127.0.0.2 are findings), `unreadable` (fails closed), `io_uring`, `incomplete` (empty, no exit record, or a process
+  killed by a signal; the runner checks the command's own exit status), `no_contact`, `no_chat`.
 - **Controls:** a positive control (a client that talks to the loopback model) must pass; the negative control (the
   same client plus a UDP `connect` and `sendto` to TEST-NET `192.0.2.1`, refused by the namespace) must yield
   egress findings to that address **and nothing else**, with real model contact (`--expect-egress-to`).
 - **The run:** `codewhale exec` with a cleared environment (no telemetry variable), a temporary home and engine
-  home, `DEEPSEEK_BASE_URL` at the stand-in, under a 300 s timeout; it must print the stand-in's reply, pass the
+  home, `DEEPSEEK_BASE_URL` at the stand-in, under a 300 s timeout; it must print the stand-in's reply token (`loopback-7f3a91`, which no prompt contains), with `TMPDIR` inside
+  the sandbox, pass the
   checker, and leave no `telemetry`, `dryrun.jsonl` or `buffer.jsonl` anywhere in the sandbox.
 - **Cleanup:** only a validated positive PID it started is signalled, and only its own `egress.*` directory removed.
 - **Not an nftables audit:** in a namespace with no route, a packet to another address is dropped at the route
   lookup, before any netfilter hook, so nftables logging would see nothing; §5.11's firewall audit stays a later,
   fuller proof. **Residual limits:** a connection made by a path strace does not trace (io_uring fails the check; raw
   syscalls from other interfaces would not be recorded) is still kept in the namespace but not reported.
-- Tests: `tools/build-codewhale/tests/test_egress.py` (23: strace's own formats including unfinished and resumed
+- Open in the tests: there is no strace record taken from a real run yet (strace is not available here); the first
+  CI run provides one, to be kept as a fixture.
+- Tests: `tools/build-codewhale/tests/test_egress.py` (26 after the review round, 23 before it: strace's own formats including unfinished and resumed
   records, sendto/sendmsg/sendmmsg, IPv4-mapped, unreadable and io_uring fail closed, incomplete traces, the negative
   control not satisfiable by another failure, the stand-in on loopback, and the runner's early refusals with no
   work directory left and no collateral signal). Against the previous version (`f70dd688e`) 20 of the 23 fail.

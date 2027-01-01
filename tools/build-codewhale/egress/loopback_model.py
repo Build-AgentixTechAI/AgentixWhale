@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 MODEL = "deepseek-v4-pro"
-REPLY = "egress-ok"
+REPLY = "loopback-7f3a91"  # not in any prompt the runner sends, so an echo cannot pass
 
 
 def _chunk(delta: dict, finish: str | None, usage: dict | None = None) -> bytes:

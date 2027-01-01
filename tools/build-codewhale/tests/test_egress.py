@@ -91,11 +91,31 @@ def test_unusable_evidence_fails_closed(line, kind):
     assert kind in kinds(check_egress.judge(trace(line), PORT, LOG))
 
 
-def test_an_empty_or_failed_or_unfinished_run_is_incomplete():
+def test_an_empty_record_or_one_without_exit_records_or_with_a_killed_process_is_incomplete():
     assert kinds(check_egress.judge("", PORT, LOG)) == ["incomplete"]
-    assert "incomplete" in kinds(check_egress.judge(trace(code=1), PORT, LOG))
+    # strace -qq suppresses the exit records: such a trace is refused, never passed.
     no_exit = V4.format(pid=PID, port=PORT, host="127.0.0.1")
     assert "incomplete" in kinds(check_egress.judge(no_exit, PORT, LOG))
+    killed = trace("1235 +++ killed by SIGKILL +++")
+    assert "incomplete" in kinds(check_egress.judge(killed, PORT, LOG))
+
+
+def test_a_worker_thread_first_in_the_record_does_not_decide_completeness():
+    # The leader is not necessarily the first traced line; exit codes are the caller's to check.
+    record = "\n".join([V4.format(pid="101", port=PORT, host="127.0.0.1"), "101 +++ exited with 0 +++",
+                        "100 +++ exited with 1 +++"])
+    assert check_egress.judge(record, PORT, LOG) == []
+
+
+def test_the_runner_uses_one_q_so_strace_keeps_exit_records():
+    text = (EGRESS / "run_exec_egress.sh").read_text()
+    assert "strace -f -q -e" in text and "-qq" not in text.replace("-qq ", "") and "strace -f -qq" not in text
+
+
+def test_the_reply_token_is_not_in_any_prompt_the_runner_sends():
+    text = (EGRESS / "run_exec_egress.sh").read_text()
+    prompt = text.split('exec "', 1)[1].split('"', 1)[0]
+    assert "loopback-7f3a91" not in prompt and 'grep -q "loopback-7f3a91"' in text
 
 
 def test_no_model_contact_or_no_chat_request_fails_the_positive_control():
@@ -139,7 +159,7 @@ def test_the_loopback_model_answers_on_loopback_only(tmp_path):
         request = urllib.request.Request(f"{base}/chat/completions", data=b'{"stream":true}', method="POST",
                                          headers={"content-type": "application/json"})
         body = urllib.request.urlopen(request, timeout=5).read().decode()
-        assert '"content": "egress-ok"' in body and body.endswith("data: [DONE]\n\n")
+        assert '"content": "loopback-7f3a91"' in body and body.endswith("data: [DONE]\n\n")
         time.sleep(0.1)
         assert "POST /v1/chat/completions" in log.read_text()
     finally:
