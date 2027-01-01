@@ -207,9 +207,11 @@ patch**:
   flags today. The patch must OR with any it adds.
 - **Condition from the security review (HIGH):** `contained_run_with_limits` spawns without `CREATE_SUSPENDED`
   and attaches the Job after the child runs, so a child can start grandchildren outside the Job. The patch uses
-  `configure_contained_command` there (suspended plus no window, resumed once the Job is attached), ORs its flags
-  with any already set and sets them last, because the helpers overwrite (`crates/util/src/utils.rs:93`) and one
-  applied after `process_tree.rs:386` would drop `CREATE_SUSPENDED`. No site sets `CREATE_BREAKAWAY_FROM_JOB`,
+  `configure_contained_command` there (suspended plus no window, resumed once the Job is attached) and sets
+  them last. As written it sets `CREATE_SUSPENDED | CREATE_NO_WINDOW` and overwrites earlier flags, like the
+  helpers (`crates/util/src/utils.rs:93`); today no contained caller sets a flag other than `CREATE_NO_WINDOW`,
+  so nothing is lost (second security review, 1 Jan 2027). **Follow-up:** read and OR the flags if a caller
+  ever needs one; a helper applied after `process_tree.rs:386` would drop `CREATE_SUSPENDED`. No site sets `CREATE_BREAKAWAY_FROM_JOB`,
   `DETACHED_PROCESS` or a new console. A grep of `Command::new` cannot see spawns inside dependencies.
 - PTY spawns (`shell.rs:3572`, `terminal_session.rs:426`, through `ExecEnv::spawn_pty`,
   `crates/sandbox/src/lib.rs:547-581`) use portable_pty's ConPTY on Windows, which has no `creation_flags`; that a
@@ -225,6 +227,19 @@ new dependency). None of them set other creation flags, so nothing is overwritte
 `buildx-codewhale-patches.yml` checks it, and the plan's window-enumeration test (a scripted turn opens no
 console window) is not written yet; the ConPTY path is still unverified.
 Files: `crates/engine/src/external_agents/cli_agent.rs`, `crates/engine/src/fleet/host.rs`, `crates/engine/src/hooks/worktree_setup.rs`, `crates/engine/src/operate.rs`, `crates/engine/src/tools/resource_admission.rs`, `crates/engine/src/voice.rs`, `crates/lane/src/runtime.rs`, `crates/memory/src/workspace.rs`, `crates/runtime/src/browser.rs`, `crates/runtime/src/native_memory.rs`, `crates/runtime/src/process_tree.rs`, `crates/sandbox/src/shell_dispatcher.rs`.
+
+## Follow-ups (D-IMP-127: below HIGH, recorded, not fixed in this task)
+
+- The worker (02#12) must call `require_host_exec_policy()` before building its first engine; nothing in the
+  repository calls it yet, and the worker's tests must prove it is called.
+- The shell tool's `interact` action and run-mode `stdin` pass input the rules never see; the worker's profiles
+  must not allow them, or a later change refuses them in `Required` mode.
+- The patch 1 latch and `Required` tests are `#[cfg(unix)]`; Windows has no test of them yet.
+- Patch 5 is compiled on Windows only by `cargo check`; suspend, attach and resume have not run on Windows, and the
+  window-enumeration test of the plan is not written.
+- `CODEWHALE_TELEMETRY` and `CODEWHALE_TELEMETRY_ENDPOINT` in the environment still turn telemetry on; the worker
+  clears them.
+- The `crates/cli` and `crates/tui` end-to-end telemetry tests and the engine `/settings` display (patch 2).
 
 ## What the check does not see
 
