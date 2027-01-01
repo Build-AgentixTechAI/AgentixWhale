@@ -1,11 +1,14 @@
 //! BuildX patch 1 (`engine/PATCHES.md`): with the host's rules required, only an `Allow` runs a shell call.
 
 use super::*;
+#[cfg(unix)]
 use crate::tools::spec::{ExecPolicySource, RuntimeToolServices, ToolContext};
 use codewhale_execpolicy::toml_rules::ExecPolicyConfig;
+#[cfg(unix)]
 use std::sync::Arc;
 use tempfile::tempdir;
 
+#[cfg(unix)]
 fn context(workspace: &std::path::Path, rules: Option<&str>) -> ToolContext {
     let policy =
         rules.map(|text| Arc::new(ExecPolicyConfig::parse(text).expect("test rules parse")));
@@ -15,6 +18,7 @@ fn context(workspace: &std::path::Path, rules: Option<&str>) -> ToolContext {
     })
 }
 
+#[cfg(unix)]
 async fn run(context: &ToolContext, command: &str) -> ToolResult {
     LowercaseBashTool
         .execute(json!({ "command": command }), context)
@@ -22,6 +26,7 @@ async fn run(context: &ToolContext, command: &str) -> ToolResult {
         .expect("the tool answers")
 }
 
+#[cfg(unix)]
 fn assert_refused(result: &ToolResult, marker: &std::path::Path) {
     assert!(!result.success, "{}", result.content);
     assert!(
