@@ -60,15 +60,31 @@ files = ["crates/engine/src/external_agents/cli_agent.rs",
          "crates/runtime/src/process_tree.rs",
          "crates/sandbox/src/shell_dispatcher.rs"]
 
-# Build inputs outside crates/ that differ from the pin, each pinned to its blob at the checked revision.
+# Build inputs outside crates/ that differ from the pin, each pinned to its object at the checked revision.
+
 [[build_input]]
 path = "Cargo.toml"
-blob = "48adfc2db73304933257bc4e85f6646170965748"
-reason = "02#1: the host/host-bin workspace member"
+blob = "4de7efea4e7238b061602992543d809f03553ea6"
+reason = "02#1: the host/host-bin workspace member; 02#24: the syntect and cucumber path patches (D-IMP-137)"
 
 [[build_input]]
 path = "Cargo.lock"
-blob = "3c831516dbc511374170a9e1318f9e3caed0f097"
-reason = "02#1: the buildx-host-bin package"
+blob = "8e4906ad34160794d4f6798b481e4b34756a7748"
+reason = "02#1: the buildx-host-bin package; 02#24: tiny_http 0.12.2 and the patched syntect and cucumber (D-IMP-132, D-IMP-137)"
+
+[[build_input]]
+path = "patches/PATCHES.md"
+blob = "e41ddc9972c8be21e292ea4f3759f9e1b29c20c7"
+reason = "02#24: the record of the vendored dependency patches (D-IMP-137)"
+
+[[build_input]]
+path = "patches/syntect-5.3.0/"
+tree = "f4f07313b8196ba75d6641b30a94461c11432af9"
+reason = "02#24: syntect 5.3.0 without bincode, RUSTSEC-2025-0141 (D-IMP-137)"
+
+[[build_input]]
+path = "patches/cucumber-0.23.0/"
+tree = "b698a77a9f3a313c5aca3db1ae74165e3a852d6f"
+reason = "02#24: cucumber 0.23.0 without humantime, RUSTSEC-2026-0542, dev-only (D-IMP-137)"
 
 [checksums]
