@@ -2,6 +2,8 @@
 //! whose context was built without them (the upstream `File` default, as a runtime-thread manager or a
 //! fleet worker builds it) is refused. Its own test binary, because the latch is process-wide.
 
+#![cfg(unix)]
+
 use codewhale_engine::tools::shell::LowercaseBashTool;
 use codewhale_engine::tools::spec::{
     ExecPolicySource, RuntimeToolServices, ToolContext, ToolSpec, host_exec_policy_required,

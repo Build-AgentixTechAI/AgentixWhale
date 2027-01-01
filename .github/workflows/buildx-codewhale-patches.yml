@@ -62,7 +62,9 @@ jobs:
       - name: Patch 4 (retry_after_ms)
         run: |
           cargo test -p codewhale-error-taxonomy --locked
-          cargo test -p codewhale-engine --locked --lib llm_error_envelope
+          # One thread: an upstream test in this module captures tracing output and races other tests'
+          # callsite registration when run in parallel (run 53115384026).
+          cargo test -p codewhale-engine --locked --lib llm_error_envelope -- --test-threads=1
       - name: Patch 2 (telemetry off by default)
         run: cargo test -p codewhale-config -p codewhale-telemetry --locked
       - name: Patch 1 (execution policy from configuration, failing closed)
