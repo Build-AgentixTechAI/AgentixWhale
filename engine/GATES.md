@@ -61,6 +61,21 @@ One scripted library session, one ACP session and one exec run under `nftables` 
 any destination other than `127.0.0.1`. It needs the scripted provider (02#3) and the worker's builder (02#12) for
 the library session; the exec run of the `codewhale` binary with every telemetry key unset can come first.
 
+**CLI-only part, prepared (not run; no runtime proof yet):** `tools/build-codewhale/egress/`. It needs neither 02#3
+nor 02#12: a stdlib loopback model stand-in (`loopback_model.py`, 127.0.0.1 only, synthetic key), the checker
+(`check_egress.py`: every IPv4/IPv6 `connect()` of the traced process tree must be loopback, the stand-in's port
+must have been reached, and it must have logged a chat completion; an unreadable record fails), and
+`run_exec_egress.sh` for a Linux job that already built `target/debug/codewhale`: a negative control first (a real
+strace record of a UDP `connect()` to TEST-NET `192.0.2.1`, which sends no packet, must fail the checker), then
+`codewhale exec` under `strace -f -e trace=connect` with a cleared environment (so every telemetry variable is
+unset), a temporary home and engine home, `DEEPSEEK_BASE_URL` at the stand-in; it must print the stand-in's reply,
+pass the checker and leave no `telemetry/` folder. The firewall audit of §5.11 (`nftables`) stays the later, fuller
+proof. Tests here: `tools/build-codewhale/tests/test_egress.py` (synthetic strace records: loopback passes; outside
+IPv4, IPv6, IPv4-mapped and DNS destinations fail; no model contact fails; unreadable records fail; the stand-in
+answers on loopback). To run it: one step after `Build the codewhale binary` in the dispatch-only `acceptance` job,
+`sudo apt-get install -y strace && bash tools/build-codewhale/egress/run_exec_egress.sh`, when the root coordinates a
+dispatch. Unverified until then: that `codewhale exec` accepts this environment and prints the reply to stdout.
+
 ## 6. H2: the plain CLI and the person's `~/.deepseek` rules
 
 **Product scope.** BuildX ships the engine only inside the host: the worker sets `ExecPolicySource::Required`
