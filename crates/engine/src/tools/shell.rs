@@ -4919,17 +4919,19 @@ use codewhale_execpolicy::toml_rules::{ExecPolicyConfig, RuleDecision};
 use codewhale_runtime::features::Feature;
 use serde_json::json;
 
-/// The TOML execpolicy file lives in the user config home; the rule engine
-/// itself is `codewhale_execpolicy::toml_rules`.
-fn default_execpolicy_path() -> Option<std::path::PathBuf> {
-    codewhale_paths::user_home().map(|home| home.join(".deepseek").join("execpolicy.toml"))
+/// The TOML execpolicy file of the upstream `File` mode lives in the explicit engine home only
+/// (BuildX patch 3): never `~/.deepseek` or `~/.codewhale`. No engine home means no file rules, as
+/// a missing file did; an invalid `CODEWHALE_HOME` is an error. The rule engine itself is
+/// `codewhale_execpolicy::toml_rules`.
+fn default_execpolicy_path() -> anyhow::Result<Option<std::path::PathBuf>> {
+    Ok(codewhale_paths::codewhale_home_override()?.map(|home| home.join("execpolicy.toml")))
 }
 
 fn load_default_policy() -> anyhow::Result<Option<ExecPolicyConfig>> {
     /// A parsed rules file, tagged with the identity it was parsed from.
     type PolicyKey = (std::path::PathBuf, u64, Option<std::time::SystemTime>);
 
-    let Some(path) = default_execpolicy_path() else {
+    let Some(path) = default_execpolicy_path()? else {
         return Ok(None);
     };
     // An unreadable or missing file (including a permissions error, which

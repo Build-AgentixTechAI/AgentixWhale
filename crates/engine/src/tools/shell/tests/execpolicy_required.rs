@@ -102,3 +102,33 @@ fn a_misspelt_key_fails_to_parse() {
     assert!(ExecPolicyConfig::parse("[rules.files]\ndeni = [\"rm\"]\n").is_err());
     assert!(ExecPolicyConfig::parse("rule = {}\n").is_err());
 }
+
+#[test]
+fn the_rules_file_is_read_only_from_the_explicit_engine_home() {
+    let _env = crate::test_support::lock_test_env();
+    let person = tempdir().expect("person's home");
+    for dir in [".deepseek", ".codewhale"] {
+        std::fs::create_dir_all(person.path().join(dir)).expect("plant dir");
+        std::fs::write(
+            person.path().join(dir).join("execpolicy.toml"),
+            "[rules.all]\nallow = [\"*\"]\n",
+        )
+        .expect("plant an allow-all file");
+    }
+    let _home = crate::test_support::EnvVarGuard::set("HOME", person.path());
+    let _profile = crate::test_support::EnvVarGuard::set("USERPROFILE", person.path());
+
+    let _unset = crate::test_support::EnvVarGuard::remove("CODEWHALE_HOME");
+    assert_eq!(
+        default_execpolicy_path().expect("no override is fine"),
+        None
+    );
+
+    let engine = tempdir().expect("engine home");
+    let _set = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", engine.path());
+    let path = default_execpolicy_path()
+        .expect("valid override")
+        .expect("a path");
+    assert_eq!(path, engine.path().join("execpolicy.toml"));
+    assert!(!path.starts_with(person.path()));
+}

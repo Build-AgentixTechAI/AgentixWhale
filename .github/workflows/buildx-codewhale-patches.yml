@@ -69,3 +69,5 @@ jobs:
         run: |
           cargo test -p codewhale-execpolicy --locked
           cargo test -p codewhale-engine --locked --lib execpolicy_required
+      - name: Patch 3 (spill and home paths)
+        run: cargo test -p codewhale-engine --locked --lib home_paths_tests
