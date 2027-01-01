@@ -164,3 +164,11 @@ unicode-width = { path = "patches/unicode-width-0.2.2" }
 # Also drops one redundant pair of parentheses and allows upstream warnings, because a
 # path crate is built under our `-D warnings`.
 crossterm = { path = "patches/crossterm-0.29.0" }
+# RUSTSEC-2025-0141 (bincode, unmaintained): syntect 5.3.0 with upstream 7acaeb58a's serializer
+# change backported (bincode -> serde-wincode, same format; PR #705). Drop when a syntect release
+# without bincode is out. 02#24, D-IMP-137; see patches/PATCHES.md.
+syntect = { path = "patches/syntect-5.3.0" }
+# RUSTSEC-2026-0542 (humantime, unmaintained), dev-only: cucumber 0.23.0 with upstream PR #413
+# (f70b802e6, humantime -> jiff). Drop when a cucumber release without humantime is out.
+# 02#24, D-IMP-137; see patches/PATCHES.md.
+cucumber = { path = "patches/cucumber-0.23.0" }
