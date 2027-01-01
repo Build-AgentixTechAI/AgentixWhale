@@ -80,6 +80,6 @@ scope. No code change, no home access, no weakening of `Required` or the latch.
 **Regression tests (written 1 Jan 2027, run in CI only):** in
 `crates/engine/src/tools/shell/tests/execpolicy_required.rs`, with an allow-all `execpolicy.toml` planted in a
 temporary person's `~/.deepseek` and `~/.codewhale`: `the_rules_file_is_read_only_from_the_explicit_engine_home`
-(the path never resolves into the person's home), `a_planted_allow_all_in_the_persons_home_does_not_open_a_required_session`
-(a `Required` session stays refused) and `an_invalid_engine_home_fails_the_file_mode_closed` (a relative
+(the path never resolves into the person's home), `the_file_mode_never_reads_a_rules_file_from_the_persons_home`
+(a deny-all planted there is not applied: the H2 behaviour, stated as a test) and `an_invalid_engine_home_fails_the_file_mode_closed` (a relative
 `CODEWHALE_HOME` makes the plain File mode fail the call; the planted file is not used instead).

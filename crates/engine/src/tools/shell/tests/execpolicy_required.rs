@@ -11,18 +11,12 @@ use tempfile::tempdir;
 
 /// A command that creates the empty file `name` in the working directory, for the shell of this platform.
 fn marker_command(name: &str) -> String {
-    #[cfg(windows)]
-    {
-        if codewhale_sandbox::shell_dispatcher::global_dispatcher()
-            .kind()
-            .is_powershell()
-        {
-            return format!("New-Item -ItemType File {name}");
-        }
+    let kind = codewhale_sandbox::shell_dispatcher::global_dispatcher().kind();
+    if kind.is_powershell() {
+        format!("New-Item -ItemType File {name}")
+    } else if matches!(kind, codewhale_sandbox::shell_dispatcher::ShellKind::Cmd) {
         format!("copy nul {name}")
-    }
-    #[cfg(not(windows))]
-    {
+    } else {
         format!("touch {name}")
     }
 }
@@ -184,19 +178,37 @@ fn plant_allow_all_in(person: &std::path::Path) {
     }
 }
 
-/// H2 (`engine/GATES.md` section 6): an allow-all rules file in the person's home never reaches a session that
-/// requires the host's rules.
+/// H2 (`engine/GATES.md` section 6), as designed: with no engine home, the plain File mode reads no rules file
+/// from the person's home, so a deny-all planted in `~/.deepseek` and `~/.codewhale` is not applied (and an
+/// allow-all there would not be either). The BuildX host never runs this mode: it requires its own rules.
 #[tokio::test]
-async fn a_planted_allow_all_in_the_persons_home_does_not_open_a_required_session() {
+async fn the_file_mode_never_reads_a_rules_file_from_the_persons_home() {
     let _env = crate::test_support::lock_test_env();
     let person = tempdir().expect("person's home");
-    plant_allow_all_in(person.path());
+    for dir in [".deepseek", ".codewhale"] {
+        std::fs::create_dir_all(person.path().join(dir)).expect("plant dir");
+        std::fs::write(
+            person.path().join(dir).join("execpolicy.toml"),
+            "[rules.all]\nallow = []\ndeny = [\"*\"]\n",
+        )
+        .expect("plant a deny-all file");
+    }
     let _home = crate::test_support::EnvVarGuard::set("HOME", person.path());
     let _profile = crate::test_support::EnvVarGuard::set("USERPROFILE", person.path());
     let _unset = crate::test_support::EnvVarGuard::remove("CODEWHALE_HOME");
     let workspace = tempdir().expect("workspace");
-    let result = run(&context(workspace.path(), None), &marker_command("ran")).await;
-    assert_refused(&result, &workspace.path().join("ran"));
+    let result = LowercaseBashTool
+        .execute(
+            json!({ "command": marker_command("ran") }),
+            &ToolContext::new(workspace.path()),
+        )
+        .await
+        .expect("the tool answers");
+    assert!(result.success, "{}", result.content);
+    assert!(
+        workspace.path().join("ran").exists(),
+        "the person's file was applied"
+    );
 }
 
 /// H2: an invalid engine home fails the upstream File mode closed; the person's home is not used instead.

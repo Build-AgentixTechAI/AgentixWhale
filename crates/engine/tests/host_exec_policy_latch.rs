@@ -11,18 +11,12 @@ use serde_json::json;
 
 /// A command that creates the empty file `name`, for the shell of this platform (no redirection).
 fn marker_command(name: &str) -> String {
-    #[cfg(windows)]
-    {
-        if codewhale_sandbox::shell_dispatcher::global_dispatcher()
-            .kind()
-            .is_powershell()
-        {
-            return format!("New-Item -ItemType File {name}");
-        }
+    let kind = codewhale_sandbox::shell_dispatcher::global_dispatcher().kind();
+    if kind.is_powershell() {
+        format!("New-Item -ItemType File {name}")
+    } else if matches!(kind, codewhale_sandbox::shell_dispatcher::ShellKind::Cmd) {
         format!("copy nul {name}")
-    }
-    #[cfg(not(windows))]
-    {
+    } else {
         format!("touch {name}")
     }
 }

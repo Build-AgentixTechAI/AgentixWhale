@@ -117,6 +117,8 @@ jobs:
         run: bash scripts/ci/ci-apt-install.sh libdbus-1-dev pkg-config
       - name: Ubuntu build headroom
         run: bash scripts/ci/prepare-ubuntu-build-headroom.sh
+      - name: Build the codewhale binary the tui tests drive
+        run: cargo build -p codewhale-cli --bin codewhale --locked
       - name: Patch 2 follow-ups (cli, tui, engine settings display)
         run: |
           cargo test -p codewhale-engine --locked --lib telemetry_notice
