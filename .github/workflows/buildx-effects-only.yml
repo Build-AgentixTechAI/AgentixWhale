@@ -1,0 +1,40 @@
+name: BuildX effects only
+
+# Task 02#31 (rule R6): every external side effect goes through the effects ledger, so on the host only the
+# effect executor, host/host-effects/ (D-IMP-71), may call the code host (push, pull request open, update,
+# comment and close, CI re-run) or run `git push`. A static check over host/; any other call site fails,
+# naming the file and the line. A separate workflow so buildx-ci.yml (02#1) is untouched (02#31 adds to
+# .github/workflows/). Python only: no Rust toolchain is needed.
+
+on:
+  push:
+    branches: [buildx/main]
+  pull_request:
+    branches: [buildx/main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buildx-effects-only-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  effects-only:
+    name: Only the effect executor calls the code host
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Install the pinned tools
+        run: python -m pip install --disable-pip-version-check --require-hashes -r tools/ci/arch/effects_only/requirements.txt
+      - name: Unit and integration tests of the check
+        run: python -m pytest -q tools/ci/arch/effects_only
+      - name: The check on the host crates
+        run: python tools/ci/arch/effects_only/check_effects_only.py

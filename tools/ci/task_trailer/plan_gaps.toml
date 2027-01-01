@@ -1,0 +1,4 @@
+# Plan gaps: paths a task changes that the pinned tasks.yaml does not give it yet (02#30).
+# Each entry is merged into the generated tools/ci/ownership.toml under `gap_paths` / `gap_adds_to`,
+# so it stays visible there. Remove an entry once BuildX's tasks.yaml carries it and the copy is
+# re-vendored; the generator fails on an entry the pinned tasks.yaml already has.

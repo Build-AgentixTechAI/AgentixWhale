@@ -1,0 +1,76 @@
+{
+ "packages": [
+  {
+   "name": "codewhale-engine",
+   "version": "0.1.0",
+   "id": "path+file:///fake/crates/engine#codewhale-engine@0.1.0",
+   "manifest_path": "/fake/crates/engine/Cargo.toml",
+   "dependencies": [],
+   "targets": []
+  },
+  {
+   "name": "buildx-host-worker",
+   "version": "0.1.0",
+   "id": "path+file:///fake/host/host-worker#buildx-host-worker@0.1.0",
+   "manifest_path": "/fake/host/host-worker/Cargo.toml",
+   "dependencies": [
+    {
+     "name": "codewhale-engine",
+     "source": null,
+     "req": "*",
+     "kind": null,
+     "rename": null,
+     "optional": false,
+     "path": "/fake/crates/engine"
+    }
+   ],
+   "targets": []
+  },
+  {
+   "name": "buildx-host-session",
+   "version": "0.1.0",
+   "id": "path+file:///fake/host/host-session#buildx-host-session@0.1.0",
+   "manifest_path": "/fake/host/host-session/Cargo.toml",
+   "dependencies": [
+    {
+     "name": "buildx-host-worker",
+     "source": null,
+     "req": "*",
+     "kind": null,
+     "rename": null,
+     "optional": false,
+     "path": "/fake/host/host-worker"
+    }
+   ],
+   "targets": []
+  },
+  {
+   "name": "buildx-host-bin",
+   "version": "0.1.0",
+   "id": "path+file:///fake/host/host-bin#buildx-host-bin@0.1.0",
+   "manifest_path": "/fake/host/host-bin/Cargo.toml",
+   "dependencies": [
+    {
+     "name": "buildx-host-worker",
+     "source": null,
+     "req": "*",
+     "kind": null,
+     "rename": null,
+     "optional": false,
+     "path": "/fake/host/host-worker"
+    }
+   ],
+   "targets": []
+  }
+ ],
+ "workspace_members": [
+  "path+file:///fake/crates/engine#codewhale-engine@0.1.0",
+  "path+file:///fake/host/host-worker#buildx-host-worker@0.1.0",
+  "path+file:///fake/host/host-session#buildx-host-session@0.1.0",
+  "path+file:///fake/host/host-bin#buildx-host-bin@0.1.0"
+ ],
+ "workspace_root": "/fake",
+ "target_directory": "/fake/target",
+ "version": 1,
+ "metadata": null
+}

@@ -1,0 +1,8 @@
+# The vendored copy of BuildX's tasks.yaml (02#30; 01 §15). Replace tasks.yaml only by copying the file
+# from a BuildX commit, then update `buildx_commit` and `sha256` here and regenerate
+# tools/ci/ownership.toml (python tools/ci/task_trailer/generate_ownership.py). CI fails when the
+# file's digest (SHA-256 of the file with CRLF normalised to LF) differs from `sha256`.
+source = "BuildX tasks.yaml"
+file = "tools/ci/task_trailer/tasks.yaml"
+buildx_commit = "7761d703011eb5f7e9e5059235f0cff255cc6300"
+sha256 = "sha256:a776be3db0c53c999a20722eccad38fbe94f4b5f0b863fd8955df9e02a4df80e"

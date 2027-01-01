@@ -1,0 +1,4 @@
+# Clippy settings for the host crates (02#32), used through CLIPPY_CONF_DIR=tools/ci/quality.
+# A function over 80 lines fails (clippy::too_many_lines counts the body's lines of code, not blank lines or
+# comments). Keep equal to quality.toml [limits] max_function_lines.
+too-many-lines-threshold = 80

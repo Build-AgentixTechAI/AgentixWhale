@@ -1,0 +1,53 @@
+name: BuildX code quality
+
+# Task 02#32 (01 §15): lints over BuildX's own crates (host/), never upstream's. A file over 500 lines or a
+# function over 80 lines fails; cargo clippy -D warnings; unused dependencies fail (cargo machete); each
+# dependency needs a reason in tools/ci/quality/deps.toml; errors carry a reason code of 05; logging goes
+# through the host's one logging module. A finding fails the run, naming the file, the line and the rule.
+# A separate workflow so buildx-ci.yml (02#1) is untouched (02#32 adds to .github/workflows/).
+
+on:
+  push:
+    branches: [buildx/main]
+  pull_request:
+    branches: [buildx/main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buildx-quality-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # The cargo tests of the lint fail instead of skipping when a tool is missing.
+  BUILDX_QUALITY_REQUIRE_TOOLS: "1"
+
+jobs:
+  quality:
+    name: Host crate quality lints
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # Same toolchain as rust-toolchain.toml and buildx-ci.yml.
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.100.0
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Install the pinned tools
+        run: |
+          python -m pip install --disable-pip-version-check --require-hashes -r tools/ci/quality/requirements.txt
+          cargo install cargo-machete --version 0.10.1 --locked
+      - name: Unit and integration tests of the lints
+        run: python -m pytest -q tools/ci/quality
+      - name: The lints on the host crates
+        run: python tools/ci/quality/check_quality.py --cargo

@@ -1,0 +1,242 @@
+{
+ "packages": [
+  {
+   "name": "codewhale-engine",
+   "version": "0.1.0",
+   "id": "path+file:///fake/crates/engine#codewhale-engine@0.1.0",
+   "manifest_path": "/fake/crates/engine/Cargo.toml",
+   "dependencies": [
+    {
+     "name": "anyhow",
+     "source": "registry+https://github.com/rust-lang/crates.io-index",
+     "req": "*",
+     "kind": null,
+     "rename": null,
+     "optional": false
+    }
+   ],
+   "targets": []
+  },
+  {
+   "name": "codewhale-util",
+   "version": "0.1.0",
+   "id": "path+file:///fake/crates/util#codewhale-util@0.1.0",
+   "manifest_path": "/fake/crates/util/Cargo.toml",
+   "dependencies": [],
+   "targets": []
+  },
+  {
+   "name": "codewhale-app-server",
+   "version": "0.1.0",
+   "id": "path+file:///fake/crates/app-server#codewhale-app-server@0.1.0",
+   "manifest_path": "/fake/crates/app-server/Cargo.toml",
+   "dependencies": [
+    {
+     "name": "codewhale-engine",
+     "source": null,
+     "req": "*",
+     "kind": null,
+     "rename": null,
+     "optional": false,
+     "path": "/fake/crates/engine"
+    },
+    {
+     "name": "codewhale-engine",
+     "source": null,
+     "req": "*",
+     "kind": "dev",
+     "rename": null,
+     "optional": false,
+     "path": "/fake/crates/engine"
+    }
+   ],
+   "targets": []
+  },
+  {
+   "name": "codewhale-tui",
+   "version": "0.1.0",
+   "id": "path+file:///fake/crates/tui#codewhale-tui@0.1.0",
+   "manifest_path": "/fake/crates/tui/Cargo.toml",
+   "dependencies": [
+    {
+     "name": "codewhale-engine",
+     "source": null,
+     "req": "*",
+     "kind": null,
+     "rename": null,
+     "optional": false,
+     "path": "/fake/crates/engine"
+    },
+    {
+     "name": "codewhale-app-server",
+     "source": null,
+     "req": "*",
+     "kind": null,
+     "rename": null,
+     "optional": false,
+     "path": "/fake/crates/app-server"
+    }
+   ],
+   "targets": []
+  },
+  {
+   "name": "codewhale-cli",
+   "version": "0.1.0",
+   "id": "path+file:///fake/crates/cli#codewhale-cli@0.1.0",
+   "manifest_path": "/fake/crates/cli/Cargo.toml",
+   "dependencies": [
+    {
+     "name": "codewhale-tui",
+     "source": null,
+     "req": "*",
+     "kind": null,
+     "rename": null,
+     "optional": false,
+     "path": "/fake/crates/tui"
+    }
+   ],
+   "targets": []
+  },
+  {
+   "name": "codewhale-test-kit",
+   "version": "0.1.0",
+   "id": "path+file:///fake/crates/test-kit#codewhale-test-kit@0.1.0",
+   "manifest_path": "/fake/crates/test-kit/Cargo.toml",
+   "dependencies": [
+    {
+     "name": "codewhale-engine",
+     "source": null,
+     "req": "*",
+     "kind": "dev",
+     "rename": null,
+     "optional": false,
+     "path": "/fake/crates/engine"
+    },
+    {
+     "name": "codewhale-util",
+     "source": null,
+     "req": "*",
+     "kind": null,
+     "rename": null,
+     "optional": false,
+     "path": "/fake/crates/util"
+    }
+   ],
+   "targets": []
+  },
+  {
+   "name": "buildx-host-worker",
+   "version": "0.1.0",
+   "id": "path+file:///fake/host/host-worker#buildx-host-worker@0.1.0",
+   "manifest_path": "/fake/host/host-worker/Cargo.toml",
+   "dependencies": [
+    {
+     "name": "codewhale-engine",
+     "source": null,
+     "req": "*",
+     "kind": null,
+     "rename": null,
+     "optional": false,
+     "path": "/fake/crates/engine"
+    },
+    {
+     "name": "codewhale-engine",
+     "source": null,
+     "req": "*",
+     "kind": "dev",
+     "rename": null,
+     "optional": false,
+     "path": "/fake/crates/engine"
+    },
+    {
+     "name": "codewhale-tui",
+     "source": null,
+     "req": "*",
+     "kind": null,
+     "rename": null,
+     "optional": false,
+     "path": "/fake/crates/tui"
+    }
+   ],
+   "targets": []
+  },
+  {
+   "name": "buildx-host-bin",
+   "version": "0.1.0",
+   "id": "path+file:///fake/host/host-bin#buildx-host-bin@0.1.0",
+   "manifest_path": "/fake/host/host-bin/Cargo.toml",
+   "dependencies": [
+    {
+     "name": "buildx-host-worker",
+     "source": null,
+     "req": "*",
+     "kind": null,
+     "rename": null,
+     "optional": false,
+     "path": "/fake/host/host-worker"
+    },
+    {
+     "name": "buildx-host-session",
+     "source": null,
+     "req": "*",
+     "kind": null,
+     "rename": null,
+     "optional": false,
+     "path": "/fake/host/host-session"
+    }
+   ],
+   "targets": []
+  },
+  {
+   "name": "buildx-host-session",
+   "version": "0.1.0",
+   "id": "path+file:///fake/host/host-session#buildx-host-session@0.1.0",
+   "manifest_path": "/fake/host/host-session/Cargo.toml",
+   "dependencies": [
+    {
+     "name": "buildx-host-worker",
+     "source": null,
+     "req": "*",
+     "kind": null,
+     "rename": null,
+     "optional": false,
+     "path": "/fake/host/host-worker"
+    },
+    {
+     "name": "codewhale-util",
+     "source": null,
+     "req": "*",
+     "kind": null,
+     "rename": null,
+     "optional": false,
+     "path": "/fake/crates/util"
+    },
+    {
+     "name": "codewhale-test-kit",
+     "source": null,
+     "req": "*",
+     "kind": "dev",
+     "rename": null,
+     "optional": false,
+     "path": "/fake/crates/test-kit"
+    }
+   ],
+   "targets": []
+  }
+ ],
+ "workspace_members": [
+  "path+file:///fake/crates/engine#codewhale-engine@0.1.0",
+  "path+file:///fake/crates/util#codewhale-util@0.1.0",
+  "path+file:///fake/crates/app-server#codewhale-app-server@0.1.0",
+  "path+file:///fake/crates/tui#codewhale-tui@0.1.0",
+  "path+file:///fake/crates/cli#codewhale-cli@0.1.0",
+  "path+file:///fake/crates/test-kit#codewhale-test-kit@0.1.0",
+  "path+file:///fake/host/host-worker#buildx-host-worker@0.1.0",
+  "path+file:///fake/host/host-bin#buildx-host-bin@0.1.0",
+  "path+file:///fake/host/host-session#buildx-host-session@0.1.0"
+ ],
+ "workspace_root": "/fake",
+ "target_directory": "/fake/target",
+ "version": 1,
+ "metadata": null
+}

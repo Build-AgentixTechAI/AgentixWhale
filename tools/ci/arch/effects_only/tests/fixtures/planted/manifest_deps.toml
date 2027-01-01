@@ -1,0 +1,11 @@
+[package]
+name = "buildx-host-a"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+serde = "1"
+octocrab = { version = "0.44", default-features = false } # VIOLATION: client-crate octocrab
+
+[target.'cfg(unix)'.dev-dependencies]
+lab = { package = "gitlab", version = "0.1700" } # VIOLATION: client-crate gitlab

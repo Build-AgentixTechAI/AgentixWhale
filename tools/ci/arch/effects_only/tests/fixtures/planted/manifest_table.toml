@@ -1,0 +1,10 @@
+[package]
+name = "buildx-host-a"
+version = "0.1.0"
+edition = "2024"
+
+[build-dependencies.octocrab] # VIOLATION: client-crate octocrab
+version = "0.44"
+
+[dev-dependencies]
+gitlab.workspace = true # VIOLATION: client-crate gitlab
