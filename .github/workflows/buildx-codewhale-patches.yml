@@ -65,3 +65,7 @@ jobs:
           cargo test -p codewhale-engine --locked --lib llm_error_envelope
       - name: Patch 2 (telemetry off by default)
         run: cargo test -p codewhale-config -p codewhale-telemetry --locked
+      - name: Patch 1 (execution policy from configuration, failing closed)
+        run: |
+          cargo test -p codewhale-execpolicy --locked
+          cargo test -p codewhale-engine --locked --lib execpolicy_required

@@ -98,8 +98,22 @@ pub trait DynamicToolExecutor: Send + Sync {
 pub type OwnerAccountingOriginLookup =
     Arc<dyn Fn(&str) -> Option<crate::cost_status::NativeUsageOrigin> + Send + Sync>;
 
+/// Where the shell tool's execution policy comes from (BuildX patch 1, `engine/PATCHES.md`).
+#[derive(Clone, Default)]
+pub enum ExecPolicySource {
+    /// Upstream behaviour: the rules file, whose missing file means no rules. Only the upstream CLI
+    /// and its tests use it.
+    #[default]
+    File,
+    /// The host's rules, in memory. Only an `Allow` runs a command: `None` (no rules carried), a
+    /// `Deny` and an `AskUser` all refuse the call, whatever the approval mode or feature switches.
+    Required(Option<Arc<codewhale_execpolicy::toml_rules::ExecPolicyConfig>>),
+}
+
 #[derive(Clone)]
 pub struct RuntimeToolServices {
+    /// BuildX patch 1: the shell tool's execution policy.
+    pub exec_policy: ExecPolicySource,
     pub fleet_authority: Option<FleetToolAuthority>,
     pub accounting_origin: Option<crate::cost_status::NativeUsageOrigin>,
     pub owner_accounting_origin: Option<OwnerAccountingOriginLookup>,
@@ -137,6 +151,7 @@ pub struct RuntimeToolServices {
 impl Default for RuntimeToolServices {
     fn default() -> Self {
         Self {
+            exec_policy: ExecPolicySource::File,
             fleet_authority: None,
             accounting_origin: None,
             owner_accounting_origin: None,
