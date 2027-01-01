@@ -1,0 +1,67 @@
+name: BuildX Codewhale patches (02#2)
+
+# Task 02#2 (02 §2.2, §5.9, §5.11), D-IMP-132 (5): a new workflow for the pinned-engine checks only.
+#
+# One focused Linux job for the 02#2 candidate: the pinned-tree checks, a compile of the engine library and
+# its tests, and the tests of every applied patch. It never builds release binaries, never publishes, and
+# never uses a secret. The two-runner reproducible build of buildx-engine (02 §2.2) is a separate job, added
+# when the patch set is complete.
+
+on:
+  push:
+    branches: [buildx/02-2-pinned-build]
+  pull_request:
+    branches: [buildx/main]
+    paths: ["crates/**", "engine/**", "tools/build-codewhale/**", "Cargo.toml", "Cargo.lock"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buildx-codewhale-patches-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  patches:
+    name: Patch set, engine compile and patch tests (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      CARGO_BUILD_JOBS: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0          # the patch check diffs against the pinned upstream commit
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Install the pinned test packages
+        run: python -m pip install --disable-pip-version-check --require-hashes -r tools/ci/task_trailer/requirements.txt
+      - name: Tests of the pinned-tree checks
+        run: python -m pytest -q tools/build-codewhale
+      - name: The lock matches crates/ and PATCHES.md; EngineConfig matches its record
+        run: |
+          python tools/build-codewhale/check.py patches
+          python tools/build-codewhale/check.py fields
+      # Same toolchain as rust-toolchain.toml and buildx-ci.yml.
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.100.0
+          components: rustfmt
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - name: Install Linux system dependencies
+        run: bash scripts/ci/ci-apt-install.sh libdbus-1-dev pkg-config
+      - name: Ubuntu build headroom
+        run: bash scripts/ci/prepare-ubuntu-build-headroom.sh
+      - name: Format of the patched files
+        run: git diff --name-only 4f134c53cc0b5feb6ed6c0f2586fe136c7fa4022 HEAD -- 'crates/*.rs' | xargs --no-run-if-empty rustfmt --edition 2024 --check
+      - name: Compile the engine library and its tests
+        run: cargo test -p codewhale-engine --locked --no-run
+      - name: Patch 4 (retry_after_ms)
+        run: |
+          cargo test -p codewhale-error-taxonomy --locked
+          cargo test -p codewhale-engine --locked --lib llm_error_envelope
+      - name: Patch 2 (telemetry off by default)
+        run: cargo test -p codewhale-config -p codewhale-telemetry --locked
