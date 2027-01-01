@@ -339,6 +339,8 @@ impl LocalProcessFleetHostAdapter {
                 }
             });
         }
+        // BuildX patch 5: no console window on Windows.
+        codewhale_util::utils::suppress_console_window(&mut command);
 
         let child = command.spawn().map_err(|err| {
             classify_spawn_error(err, format!("starting worker {}", request.worker_id))

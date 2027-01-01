@@ -440,10 +440,10 @@ fn host_memory_free_fraction() -> Option<f64> {
 
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 fn run_capture(program: &str, args: &[&str]) -> Option<String> {
-    let output = std::process::Command::new(program)
-        .args(args)
-        .output()
-        .ok()?;
+    let mut cmd = std::process::Command::new(program);
+    // BuildX patch 5: no console window on Windows.
+    codewhale_util::utils::suppress_console_window(&mut cmd);
+    let output = cmd.args(args).output().ok()?;
     if !output.status.success() {
         return None;
     }

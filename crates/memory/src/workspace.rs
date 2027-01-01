@@ -30,7 +30,14 @@ pub fn snapshot(root: &Path, paths: impl IntoIterator<Item = String>) -> Result<
     if !root.is_dir() {
         return Err(Error::Invalid("workspace root is not a directory".into()));
     }
-    let revision = Command::new("git")
+    let mut git = Command::new("git");
+    // BuildX patch 5: no console window on Windows.
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        git.creation_flags(0x0800_0000);
+    }
+    let revision = git
         .arg("-C")
         .arg(&root)
         .args(["rev-parse", "--verify", "HEAD"])

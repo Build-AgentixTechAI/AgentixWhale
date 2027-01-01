@@ -163,6 +163,8 @@ impl WorktreeSetupSession {
             codewhale_runtime::child_env::string_map_env(&env),
         );
         push_shell_args(&mut command, program, args);
+        // BuildX patch 5: no console window on Windows.
+        codewhale_util::utils::suppress_console_window(&mut command);
         let output = command
             .current_dir(&exec_env.cwd)
             .stdin(Stdio::null())

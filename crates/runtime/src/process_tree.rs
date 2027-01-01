@@ -552,12 +552,22 @@ async fn contained_run_with_limits(
     .stdout(Stdio::piped())
     .stderr(Stdio::piped())
     .kill_on_drop(true);
-    #[cfg(unix)]
-    configure_unix_contained_command(cmd.as_std_mut());
+    // BuildX patch 5 (`engine/PATCHES.md`): on Windows the child starts suspended and without a
+    // console window, and runs only once it is inside the Job, as `spawn_contained_tokio` does.
+    configure_contained_command(cmd.as_std_mut());
     let mut child = cmd.spawn()?;
     // Never report a contained run when attachment failed. The child's
     // kill-on-drop guard still cleans up the direct child on this error path.
     let tree = attach(&child)?;
+    #[cfg(windows)]
+    {
+        let pid = child
+            .id()
+            .ok_or_else(|| std::io::Error::other("child already exited"))?;
+        resume_windows_process(pid).map_err(|error| {
+            std::io::Error::other(format!("failed to start contained process: {error}"))
+        })?;
+    }
     let mut stdout_pipe = child.stdout.take();
     let mut stderr_pipe = child.stderr.take();
     let stdin_pipe = child.stdin.take();

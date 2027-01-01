@@ -9,7 +9,7 @@ path = "library"
 toolchain = "1.100.0"
 build_flags = ["--locked", "--profile dist (upstream shipping profile; no panic=abort, it unwinds)",
                "SOURCE_DATE_EPOCH=<commit time of the pinned tree>", "--remap-path-prefix=<build dir>=/buildx"]
-patch_digest = "13b06989fd7ff8ae7ce42ee46c3250213a10b8d25960d2c93f04b0463131a5b3"
+patch_digest = "c7d57ef3f77ddc78005c4f8617346cc141037d11eaad64a767aa2968d76536bb"
 
 [[patch]]
 number = 1
@@ -44,8 +44,19 @@ files = ["crates/engine/src/core/protocol_parity.rs", "crates/engine/src/llm_err
 [[patch]]
 number = 5
 title = "No console windows"
-status = "pending"
-files = ["crates/runtime/src/process_tree.rs"]
+status = "applied"
+files = ["crates/engine/src/external_agents/cli_agent.rs",
+         "crates/engine/src/fleet/host.rs",
+         "crates/engine/src/hooks/worktree_setup.rs",
+         "crates/engine/src/operate.rs",
+         "crates/engine/src/tools/resource_admission.rs",
+         "crates/engine/src/voice.rs",
+         "crates/lane/src/runtime.rs",
+         "crates/memory/src/workspace.rs",
+         "crates/runtime/src/browser.rs",
+         "crates/runtime/src/native_memory.rs",
+         "crates/runtime/src/process_tree.rs",
+         "crates/sandbox/src/shell_dispatcher.rs"]
 
 # Build inputs outside crates/ that differ from the pin, each pinned to its blob at the checked revision.
 [[build_input]]

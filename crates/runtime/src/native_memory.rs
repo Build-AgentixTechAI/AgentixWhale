@@ -66,7 +66,10 @@ impl NativeMemoryStore {
         Ok(Self::owner_scope().workspace(id))
     }
     pub fn workspace_id(workspace: &Path) -> Result<Option<String>> {
-        let out = Command::new("git")
+        let mut git = Command::new("git");
+        // BuildX patch 5: no console window on Windows.
+        codewhale_util::utils::suppress_console_window(&mut git);
+        let out = git
             .arg("-C")
             .arg(workspace)
             .args(["config", "--get", "remote.origin.url"])
@@ -77,7 +80,10 @@ impl NativeMemoryStore {
                 return Ok(Some(policy::sha256(value.as_bytes())));
             }
         }
-        let toplevel = Command::new("git")
+        let mut git = Command::new("git");
+        // BuildX patch 5: no console window on Windows.
+        codewhale_util::utils::suppress_console_window(&mut git);
+        let toplevel = git
             .arg("-C")
             .arg(workspace)
             .args(["rev-parse", "--show-toplevel"])

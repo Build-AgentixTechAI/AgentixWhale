@@ -479,6 +479,12 @@ pub fn run_lane_log_proxy(spec: LaneLogProxySpec) -> Result<i32> {
     child_command.args(&command[1..]);
     child_command.envs(environment);
     child_command.stdout(Stdio::piped()).stderr(Stdio::piped());
+    // BuildX patch 5: no console window on Windows.
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        child_command.creation_flags(0x0800_0000);
+    }
     let mut child = match child_command.spawn() {
         Ok(child) => child,
         Err(error) => {
@@ -562,11 +568,24 @@ enum TmuxSessionState {
 fn tmux_command(socket: &Path) -> Command {
     let mut command = Command::new("tmux");
     command.arg("-S").arg(socket);
+    // BuildX patch 5: no console window on Windows.
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x0800_0000);
+    }
     command
 }
 
 fn ensure_tmux_available() -> Result<()> {
-    let output = Command::new("tmux")
+    let mut command = Command::new("tmux");
+    // BuildX patch 5: no console window on Windows.
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x0800_0000);
+    }
+    let output = command
         .arg("-V")
         .output()
         .context("tmux runtime requires the `tmux` executable")?;
@@ -1057,6 +1076,12 @@ impl RuntimeBackend for InlineRuntime {
         }
         cmd.envs(spec.environment.iter().map(|(key, value)| (key, value)));
         cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
+        // BuildX patch 5: no console window on Windows.
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x0800_0000);
+        }
         let mut child = match cmd.spawn() {
             Ok(child) => child,
             Err(err) => {

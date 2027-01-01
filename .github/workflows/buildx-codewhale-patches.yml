@@ -72,3 +72,21 @@ jobs:
           cargo test -p codewhale-engine --locked --test host_exec_policy_latch
       - name: Patch 3 (spill and home paths)
         run: cargo test -p codewhale-engine --locked --lib home_paths_tests
+
+  windows-compile:
+    name: Engine compile on Windows (patch 5 is Windows-only code)
+    runs-on: windows-latest
+    timeout-minutes: 180
+    env:
+      CARGO_BUILD_JOBS: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.100.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - name: Check the engine library and its tests
+        run: cargo check -p codewhale-engine --locked --all-targets
+
