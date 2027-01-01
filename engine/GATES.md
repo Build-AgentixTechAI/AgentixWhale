@@ -1,0 +1,76 @@
+# 02#2: the gates still open, and how each is proved (1 Jan 2027)
+
+02#2 is not done until every gate below has evidence from a CI run of the exact head. Evidence so far: CI
+run 53117637970 on `2de539ffc` (Linux: the engine and its tests compile, every applied patch's tests pass;
+Windows: `cargo check -p codewhale-engine --all-targets`). Nothing here that needs 02#12's `host-worker` is
+counted for 02#2.
+
+## 1. Rebase onto `buildx/main` `100e3b208` (after the 02#33 integration is stable)
+
+Verified as a dry run in a throwaway worktree, not pushed:
+- `git rebase --onto origin/buildx/main 2db80c97a` applies all 13 commits. Git drops `e283d2a3a` itself
+  ("patch contents already upstream"): `13c2faf99` on `buildx/main` is byte-identical (the plan-gap overlay and
+  `ownership.toml`).
+- `check.py patches` then fails closed: `Cargo.lock` moved from blob `3c831516d` to
+  `2037b0930fb0a3276e375dbd0f5f4d45a601083b` (02#24's tiny_http 0.12.2 in `100e3b208`).
+- The one follow-up commit (kept as a patch in the scratch folder) pins `[[build_input]] Cargo.lock` at
+  `2037b0930…` with both reasons. No file under `crates/` changes, so `patch_digest` stays. After it:
+  `check.py patches` OK, tools/build-codewhale 32 passed, `check_changes.py` OK (14 commits), and the
+  `crates/` diff is byte-identical to the candidate's.
+- Then one consolidated run of `buildx-codewhale-patches.yml` on the rebased head.
+
+## 2. Windows at run time (patch 5, and patch 1 on Windows)
+
+- **No console window:** the plan's test is a scripted turn that runs a shell command and starts a stdio MCP
+  server, with a window enumeration during the turn (`EnumWindows` filtered by the Job's process ids) that finds
+  none. It needs the scripted provider (02#3) and a Windows test host: written as an engine integration test
+  under `crates/engine/tests/` with `#[cfg(windows)]`, run by a `windows-latest` job. Not written yet; it is the
+  02#2 gate for patch 5.
+- **ConPTY:** the PTY spawns (`shell.rs:3572`, `terminal_session.rs:426`) cannot take `CREATE_NO_WINDOW`; the
+  same enumeration with a `tty: true` shell call proves or disproves that a ConPTY child opens no window.
+- **Contained runner:** a `#[cfg(windows)]` test that `contained_output` of a child which starts a grandchild
+  leaves no process outside the Job (the Job's process list against a toolhelp snapshot).
+- **Patch 1 on Windows:** the `Required` and latch tests use `touch`; on Windows they need a command that
+  creates a marker file under the shell the tool uses there. Follow-up, with the job above.
+
+## 3. The binary acceptance tests (upstream, unchanged)
+
+`crates/tui/tests/cucumber/plugin_e2e_acceptance.rs`: `plugin_module_does_not_break_binary_load` (:366),
+`plugin_toml_binary_lifecycle_skill_and_stdio_mcp_acceptance` (:856), `a_continued_session_resumes_again_after_each_turn`
+(:1114). All three are `#[cfg(all(unix, feature = "long-running-tests"))]` and no workflow enables that feature
+today. They run the `codewhale` binary under a sealed `HOME` (`tests/support/qa_harness/harness.rs:121-136`), which
+does not set `CODEWHALE_HOME`: with patch 3 those runs have no spill root and no rules file (File mode), and
+none of the three relies on spillover, execpolicy or telemetry (grep). Command, for one dispatch-only job:
+`cargo test -p codewhale-tui --locked --features long-running-tests --test cucumber -- plugin_module_does_not_break_binary_load plugin_toml_binary_lifecycle_skill_and_stdio_mcp_acceptance a_continued_session_resumes_again_after_each_turn`
+(builds the `codewhale` binary; heavyweight, so only after the base CI and the 02#33 landing are settled).
+
+## 4. Reproducible build (02 §2.2)
+
+Two jobs on two runners of the same image build `buildx-engine` with `--locked --profile dist`,
+`SOURCE_DATE_EPOCH` = the commit time of the pinned tree, `--remap-path-prefix=$GITHUB_WORKSPACE=/buildx` and
+`CARGO_HOME` remapped, then upload the SHA-256; a third job fails unless both equal and records them in
+`engine/codewhale.lock` `[checksums]` through a reviewed commit. Open question for the planner: which binary target
+`buildx-engine` is at the pin (the upstream `codewhale` binary of `crates/cli` under another name, or a new
+target). Until that is decided, no checksum is recorded and the gate is open.
+
+## 5. Egress (02 §5.11)
+
+One scripted library session, one ACP session and one exec run under `nftables` logging (Linux job) that fails on
+any destination other than `127.0.0.1`. It needs the scripted provider (02#3) and the worker's builder (02#12) for
+the library session; the exec run of the `codewhale` binary with every telemetry key unset can come first.
+
+## 6. H2: the plain CLI and the person's `~/.deepseek` rules
+
+**Product scope.** BuildX ships the engine only inside the host: the worker sets `ExecPolicySource::Required`
+and the process latch, and the host runs `buildx-engine` exec and ACP with an engine home and its own rules
+(§5.10). The fork's plain CLI with no engine home is not a BuildX product surface.
+
+**Compatibility.** In that plain mode, patch 3 no longer reads `~/.deepseek/execpolicy.toml`, so a person's own
+deny rules there stop applying and, with no engine home, there are no file rules (upstream behaviour for a missing
+file). Reading the person's home again would break patch 3's rule and 02 §5.8; denying every shell call in plain
+mode would deny upstream's own shell tests and the CLI suite.
+
+**Recommended minimal resolution (for the owner and planner):** keep "never the person's home" as written;
+document in the CLI help and `docs/` that the rules file lives at `$CODEWHALE_HOME/execpolicy.toml`; and record
+that the plain CLI is not shipped by BuildX, so its compatibility with upstream's `~/.deepseek` location is out of
+scope. No code change, no home access, no weakening of `Required` or the latch.
