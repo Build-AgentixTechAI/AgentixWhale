@@ -69,9 +69,17 @@ default" and will fail in CI until they are updated in this patch** (their crate
   `crates/config/src/config_resolve.rs:1126`), `:47` (`short_cli_exit_persists_without_network_delivery`);
 - `crates/tui/tests/integration/telemetry_contract.rs:534`, `:382`, and probably `:398`;
 - `crates/tui/src/lib.rs:18732` (`doctor_reports_resolved_telemetry_with_its_source`, asserts `on (default)`).
-User-facing text still says telemetry is on by default: `crates/cli/src/lib.rs:123`, `:2023` (help, locked by the
-test at `:15167`) and `crates/telemetry/src/notice.rs:37`, `:41` (the startup disclosure). These files join patch 2's
-list when they are changed. Still to prove (§5.11 egress test): a scripted session with every telemetry key unset makes
+The user-facing text now says off by default: `crates/cli/src/lib.rs` (the `--telemetry` help, the `config
+telemetry` help, its help test, and the `doctor` status, which reads "Off (default)" when nothing was said) and
+`crates/telemetry/src/notice.rs` (the notice and the startup disclosure, with the notice test in
+`crates/telemetry/src/tests.rs`); `codewhale-telemetry` 81 passed after it, `crates/cli` is not compiled here.
+
+**Follow-up (D-IMP-127 (1), recorded, not fixed here):** the end-to-end tests above in
+`crates/cli/tests/telemetry_kill_switch_dispatch.rs` and `crates/tui/tests/integration/telemetry_contract.rs`, the
+doctor test in `crates/tui/src/lib.rs`, and the `/settings` display in `crates/engine/src/telemetry_notice.rs:184`
+(`saved_preference_enabled` still treats an unset preference as on; display only, the collection decision is the
+patched config's) need a positive opt-in in their fixtures or the new default asserted. They are rewritten when a
+CI run compiles `crates/cli` and `crates/tui`; until then a full-workspace `cargo test` fails on them. Still to prove (§5.11 egress test): a scripted session with every telemetry key unset makes
 no telemetry connection and leaves no `telemetry/` folder in the engine home.
 
 ## Patch 3: spill and home paths

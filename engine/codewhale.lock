@@ -9,7 +9,7 @@ path = "library"
 toolchain = "1.100.0"
 build_flags = ["--locked", "--profile dist (upstream shipping profile; no panic=abort, it unwinds)",
                "SOURCE_DATE_EPOCH=<commit time of the pinned tree>", "--remap-path-prefix=<build dir>=/buildx"]
-patch_digest = "19ab36d4a1b6429d57c5c88c9af6f685bd1c48e01c54f2cac7870a53671e7cd1"
+patch_digest = "088783f26949366bfaa27f5f91409038d1d3bbcf6a9d050824d911052ee715da"
 
 [[patch]]
 number = 1
@@ -21,8 +21,9 @@ files = ["crates/engine/src/tools/shell.rs", "crates/engine/src/tools/spec.rs"]
 number = 2
 title = "Telemetry off by default, writing nothing"
 status = "applied"
-files = ["crates/config/src/config_resolve.rs", "crates/config/src/config_toml.rs",
-         "crates/config/src/telemetry.rs", "crates/config/src/tests.rs"]
+files = ["crates/cli/src/lib.rs", "crates/config/src/config_resolve.rs", "crates/config/src/config_toml.rs",
+         "crates/config/src/telemetry.rs", "crates/config/src/tests.rs", "crates/telemetry/src/notice.rs",
+         "crates/telemetry/src/tests.rs"]
 
 [[patch]]
 number = 3

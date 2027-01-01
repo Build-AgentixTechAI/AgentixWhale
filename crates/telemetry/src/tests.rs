@@ -1815,7 +1815,7 @@ fn the_notice_summarizes_what_the_schema_collects_and_states_every_red_line() {
         "aggregate feature and error counters",
         "random ID stored on this machine",
         "every 90 days",
-        "on by default",
+        "off by default",
         "Codewhale",
     ] {
         assert!(

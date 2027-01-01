@@ -7,7 +7,7 @@
 //!
 //! Two properties of the wording are deliberate and load-bearing:
 //!
-//! 1. **Usage defaults on with durable opt-out.** Disclosure presentation
+//! 1. **Usage defaults off (BuildX patch 2), with a durable opt-out.** Disclosure presentation
 //!    records only that it was shown, never fictional human acceptance.
 //! 2. **The red lines are stated as "not collected", not as "anonymized".**
 //!    Sampling and hashing are not the same promise, and a notice that implies
@@ -34,11 +34,11 @@ every 90 days. Change your mind any time:
 
 Full schema, field by field:  docs/TELEMETRY.md
 
-Usage reporting is on by default. Codewhale processes these first-party
+Usage reporting is off by default. Codewhale processes these first-party
 counts when delivery is configured. No IP is collected.";
 
 /// Concise disclosure for every armed runtime surface, including headless CLI.
-pub const STARTUP_DISCLOSURE: &str = "Usage reporting is on by default: Codewhale processes aggregate version/platform, session, feature, error, model/token and built-in tool counts when delivery is configured. No content or IP. Turn off: codewhale config set telemetry false. Details: codewhale config telemetry";
+pub const STARTUP_DISCLOSURE: &str = "Usage reporting is off by default and on here: Codewhale processes aggregate version/platform, session, feature, error, model/token and built-in tool counts when delivery is configured. No content or IP. Turn off: codewhale config set telemetry false. Details: codewhale config telemetry";
 
 /// Present the policy once per revision without recording human acceptance.
 /// Failure to save the display marker only causes a later repeat disclosure.

@@ -120,7 +120,7 @@ struct Cli {
     #[arg(
         long,
         value_name = "BOOL",
-        help = "Control usage reporting (default on; first-party Codewhale only; \
+        help = "Control usage reporting (default off; first-party Codewhale only; \
                 durable off: config set telemetry false; CODEWHALE_TELEMETRY=0 always wins)"
     )]
     telemetry: Option<bool>,
@@ -2020,7 +2020,7 @@ enum ConfigCommand {
     Unset {
         key: String,
     },
-    /// Review first-party usage reporting by Codewhale (default on).
+    /// Review first-party usage reporting by Codewhale (default off).
     Telemetry {
         /// Optional compatibility form: enable future sessions under this policy version.
         #[arg(long, value_name = "VERSION")]
@@ -6784,6 +6784,8 @@ fn telemetry_preference_status(preference: Option<bool>) -> &'static str {
     if !enabled {
         return match source {
             codewhale_config::TelemetrySource::Env => "Off (environment or run kill switch)",
+            // BuildX patch 2: nothing said is off.
+            codewhale_config::TelemetrySource::Default => "Off (default)",
             _ => "Off (saved preference)",
         };
     }
@@ -15164,7 +15166,7 @@ verbosity = "concise"
             "expected a help string beside --telemetry, got: {telemetry_line}"
         );
         assert!(
-            telemetry_line.contains("default on"),
+            telemetry_line.contains("default off"),
             "the help string must disclose the default: {telemetry_line}"
         );
         assert!(
