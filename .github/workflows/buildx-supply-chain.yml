@@ -252,7 +252,6 @@ jobs:
     # Upstream measured a cold workspace build at about 111 minutes (buildx-ci.yml).
     timeout-minutes: 180
     env:
-      CARGO_TERM_COLOR: always
       CARGO_BUILD_JOBS: "2"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -269,12 +268,26 @@ jobs:
       - name: The locked tree resolves tiny_http 0.12.2
         # default-members is crates/cli only, so the dev graph needs --workspace.
         run: cargo tree --locked --workspace -i tiny_http@0.12.2 -e dev --target all
+      # Each step fails when its filter selects no test, so a green step means tests ran and passed.
       - name: account-cli handoff tests (tiny_http mock server)
-        run: cargo test --locked -p codewhale-account-cli --lib handoff::tests
+        shell: bash
+        run: |
+          cargo test --locked -p codewhale-account-cli --lib handoff::tests 2>&1 | tee "$RUNNER_TEMP/handoff.log"
+          grep -Eq '^test result: ok\. [1-9][0-9]* passed; 0 failed' "$RUNNER_TEMP/handoff.log"
       - name: tui integration skill_cli tests (tiny_http tarball server)
-        run: cargo test --locked -p codewhale-tui --test integration skill_cli
-      - name: tui cucumber plugin_e2e_acceptance tests (tiny_http model server)
-        run: cargo test --locked -p codewhale-tui --test cucumber plugin_e2e_acceptance
+        shell: bash
+        run: |
+          cargo test --locked -p codewhale-tui --test integration skill_cli 2>&1 | tee "$RUNNER_TEMP/skill_cli.log"
+          grep -Eq '^test result: ok\. [1-9][0-9]* passed; 0 failed' "$RUNNER_TEMP/skill_cli.log"
+      # Only the cucumber-target test that drives tiny_http without the long-running-tests feature. The binary
+      # acceptance tests (plugin_module_does_not_break_binary_load needs target/debug/codewhale; the
+      # long-running-tests ones also use the tiny_http model server) belong to 02#2's acceptance run.
+      - name: tui cucumber hermetic model server test (tiny_http keep-alive POST)
+        shell: bash
+        run: |
+          cargo test --locked -p codewhale-tui --test cucumber -- --exact \
+            plugin_e2e_acceptance::hermetic_model_server_answers_http11_keepalive_post 2>&1 | tee "$RUNNER_TEMP/cucumber.log"
+          grep -Eq '^test result: ok\. 1 passed; 0 failed' "$RUNNER_TEMP/cucumber.log"
 
   gate:
     name: Supply-chain gate (required jobs and results)

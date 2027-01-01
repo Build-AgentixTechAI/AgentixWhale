@@ -98,9 +98,12 @@ error.
   `BUILDX_SUPPLY_CHAIN_SCAN` is `approved`. The owner sets it.
 - `gate`: always runs. It fails while `workspace-scan` is skipped, so the workflow is red until the owner
   approves the scan, instead of passing on a scan that never ran.
-- `tiny-http-tests` (not a gate job): the three workspace test targets that use tiny_http (account-cli
-  `handoff::tests`, tui `integration` `skill_cli`, tui `cucumber` `plugin_e2e_acceptance`), built from the
-  locked tree, as evidence for the Cargo.lock change to tiny_http 0.12.2 (RUSTSEC-2026-0729, -0730).
+- `tiny-http-tests` (not a gate job; scan branch or by hand only): the workspace tests that use tiny_http
+  (account-cli `handoff::tests`, tui `integration` `skill_cli`, and in tui `cucumber` only
+  `plugin_e2e_acceptance::hermetic_model_server_answers_http11_keepalive_post`), built from the locked tree,
+  as evidence for the Cargo.lock change to tiny_http 0.12.2 (RUSTSEC-2026-0729, -0730). Each step fails when
+  its filter selects no test. The binary acceptance tests (they need `target/debug/codewhale` or the
+  `long-running-tests` feature) belong to 02#2.
 
 cargo-deny is stricter than the 02#24 rule: its advisories check fails on every vulnerability, whatever the
 severity and whether or not a fix exists, and on unmaintained and unsound crates. A medium advisory the policy
