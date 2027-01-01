@@ -14,6 +14,12 @@ on:
     branches: [buildx/main]
     paths: ["crates/**", "engine/**", "tools/build-codewhale/**", "Cargo.toml", "Cargo.lock"]
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "acceptance (the heavy follow-up and binary acceptance tests) or egress (the CLI-only egress check)"
+        type: choice
+        options: [acceptance, egress]
+        default: acceptance
 
 permissions:
   contents: read
@@ -25,6 +31,7 @@ concurrency:
 jobs:
   patches:
     name: Patch set, engine compile and patch tests (Linux)
+    if: ${{ github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
@@ -77,6 +84,7 @@ jobs:
 
   windows-compile:
     name: Engine compile on Windows (patch 5 is Windows-only code)
+    if: ${{ github.event_name != 'workflow_dispatch' }}
     runs-on: windows-latest
     timeout-minutes: 180
     env:
@@ -100,7 +108,7 @@ jobs:
   # the patch 2 follow-ups), never on push.
   acceptance:
     name: Telemetry follow-ups and binary acceptance tests (Linux, dispatch only)
-    if: ${{ github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'acceptance' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     env:
@@ -130,4 +138,30 @@ jobs:
           cargo test -p codewhale-tui --locked --features long-running-tests --test cucumber --
           plugin_module_does_not_break_binary_load plugin_toml_binary_lifecycle_skill_and_stdio_mcp_acceptance
           a_continued_session_resumes_again_after_each_turn
+
+  # Dispatch with mode=egress only: the CLI-only egress check of engine/GATES.md section 5. Builds only the locked
+  # codewhale CLI, then runs the loopback-only, unprivileged-namespace check. No secrets; contents read-only.
+  egress:
+    name: CLI-only egress check (Linux, dispatch mode=egress)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'egress' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CARGO_BUILD_JOBS: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.100.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - name: Install Linux system dependencies and strace
+        run: bash scripts/ci/ci-apt-install.sh libdbus-1-dev pkg-config strace
+      - name: Ubuntu build headroom
+        run: bash scripts/ci/prepare-ubuntu-build-headroom.sh
+      - name: Build the codewhale binary
+        run: cargo build -p codewhale-cli --bin codewhale --locked
+      - name: Egress check (positive and negative controls, then codewhale exec)
+        run: bash tools/build-codewhale/egress/run_exec_egress.sh
 
