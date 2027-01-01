@@ -9,14 +9,15 @@ path = "library"
 toolchain = "1.100.0"
 build_flags = ["--locked", "--profile dist (upstream shipping profile; no panic=abort, it unwinds)",
                "SOURCE_DATE_EPOCH=<commit time of the pinned tree>", "--remap-path-prefix=<build dir>=/buildx"]
-patch_digest = "1a7f7c545386afe56c76fac1de3b672a601985e6de2aef0ed4bfeed3423b3f85"
+patch_digest = "13b06989fd7ff8ae7ce42ee46c3250213a10b8d25960d2c93f04b0463131a5b3"
 
 [[patch]]
 number = 1
 title = "Execution policy from configuration, failing closed"
 status = "applied"
 files = ["crates/engine/src/tools/shell.rs", "crates/engine/src/tools/shell/tests/execpolicy_required.rs",
-         "crates/engine/src/tools/spec.rs", "crates/execpolicy/src/toml_rules.rs"]
+         "crates/engine/src/tools/spec.rs", "crates/engine/tests/host_exec_policy_latch.rs",
+         "crates/execpolicy/src/toml_rules.rs"]
 
 [[patch]]
 number = 2

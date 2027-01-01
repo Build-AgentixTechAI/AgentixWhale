@@ -7602,10 +7602,19 @@ impl ToolSpec for BashTool {
         let background = background || tty;
 
         let mut execpolicy_decision: Option<RuleDecision> = None;
-        // BuildX patch 1: with the host's rules required, only `Allow` runs the command.
-        if let crate::tools::spec::ExecPolicySource::Required(rules) = &context.runtime.exec_policy
-        {
-            let decision = match rules {
+        // BuildX patch 1: with the host's rules required, only `Allow` runs the command. Once the host
+        // has required them for the process, a context without them is refused too.
+        let required = match &context.runtime.exec_policy {
+            crate::tools::spec::ExecPolicySource::Required(rules) => Some(rules.clone()),
+            crate::tools::spec::ExecPolicySource::File
+                if crate::tools::spec::host_exec_policy_required() =>
+            {
+                Some(None)
+            }
+            crate::tools::spec::ExecPolicySource::File => None,
+        };
+        if let Some(rules) = required {
+            let decision = match &rules {
                 Some(policy) => policy.evaluate(command),
                 None => RuleDecision::Deny(
                     "execpolicy: no rules were given to this session".to_string(),
