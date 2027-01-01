@@ -38,14 +38,33 @@ effect.
   them (`crates/tui/src/lib.rs:2845`, `crates/telemetry/src/decision.rs:382`, `:416`). The library path does not
   call it (`spawn_headless_engine`, `crates/engine/src/core/engine.rs:12500`).
 
-**Design (to write, one writer, before patch 3 in the same file):** the rules travel in memory on
-`RuntimeToolServices` (`crates/engine/src/tools/spec.rs:102-135`), which `EngineConfig.runtime_services` already
-carries into every tool context, so `EngineConfig` gains no field. `None` (no rules carried) and a policy that
-failed to parse deny every shell call with an `execpolicy` denial; the check no longer depends on
-`Feature::ExecPolicy`. `load_default_policy` no longer reads the person's home; the CLI path reads the file under
-the engine home (patch 3) and passes it the same way. Tests: rules absent → denied; corrupt → denied; the
-`Feature::ExecPolicy` switch off → still denied; a planted `<home>/.deepseek/execpolicy.toml` `allow` has no
-effect; a matching allow rule runs the command.
+**Design (to write, one writer, before patch 3 in the same file), as corrected by the independent security
+review of 1 Jan 2027:**
+- The rules travel in memory on `RuntimeToolServices` (`crates/engine/src/tools/spec.rs:102-135`), which
+  `EngineConfig.runtime_services` carries into every tool context, and which in-process children inherit
+  (`child_host.rs:98`, `rlm_host.rs:422`; a fresh one built at `manager.rs:18565` defaults to none and so fails
+  closed). `EngineConfig` gains no field.
+- **Only `RuleDecision::Allow` runs a command.** At the pin the shell tool stops only on `Deny`
+  (`shell.rs:7599`) and runs on `AskUser` (`:8308-8319`), and `evaluate` returns `AskUser` for an unmatched command
+  and for syntax that is not prefix-eligible (`toml_rules.rs:105`, `:122`), so empty rules or allow-only rules
+  would be fail-open. No rules carried, rules that failed to parse, `Deny` and `AskUser` all deny, whatever the
+  approval mode (`auto_approve` and Bypass decide approval only).
+- The check no longer depends on `Feature::ExecPolicy`.
+- `ExecPolicyConfig` and `RuleSet` reject unknown keys (`deny_unknown_fields`), so a misspelt `deny` fails to
+  parse, which denies (`crates/execpolicy/src/toml_rules.rs:32-44` joins the patch's files).
+- Tests: no rules, empty rules, an unmatched command under allow rules, corrupt rules, a misspelt key, the
+  feature switch off, `auto_approve` on: all denied; a planted `~/.deepseek/execpolicy.toml` and
+  `~/.codewhale/execpolicy.toml` `allow` have no effect; a matching allow rule runs the command.
+
+**Outside this patch, for the worker (02#12) and technical check 1 (HIGH in the review):** the tools that run
+model-supplied commands without the shell tool's rules are not only `terminal_run`/`terminal_send` and `gate_run`
+but also `start_mcp_server` (`crates/engine/src/tools/runtime_mcp.rs:222`), `start_registry_mcp_server`
+(`mcp_registry.rs:1064`), `run_verifiers` (`verifier.rs:379`), the workflow tool and the cargo runner
+(`test_runner.rs:348`). "Do not register these" is a denylist; the boundary must be an **allowlist** of tools in
+the worker's builder and a test that fails on any registered tool with `ToolCapability::ExecutesCode` other than
+the shell tool. Dispatch resolves only registered tools (`tool_preparation.rs:170`), so a model cannot re-enable
+one through tool search. The shell tool's `interact` (`shell.rs:8696`) writes stdin to a running shell without
+evaluating it: the worker's profiles must not allow `tty`/interactive shells.
 
 ## Patch 2: telemetry off by default, writing nothing
 
@@ -94,9 +113,21 @@ back to `.deepseek` (`crates/engine/src/tools/truncate.rs:87-104`); it ignores `
 `codewhale_paths::codewhale_home()` honours (`crates/paths/src/lib.rs:135`). Its callers pass no context
 (`engine.rs:3328`, `turn_loop.rs:289`, `:382`, `:497`, `codemode.rs:1980`, `subagent/mod.rs:21922`).
 
-**Design (to write):** the execution-policy file is `codewhale_home()/execpolicy.toml`; the spill root is
-`codewhale_home()/tool_outputs`, so both follow the per-execution home the builder sets (§5.8). Tests: with a
-temporary engine home and a different user home, the spill and the policy read land under the engine home only.
+**Design (to write), as corrected by the security review:** `codewhale_home()` falls back to
+`user_home()/.codewhale` when `CODEWHALE_HOME` is unset (`crates/paths/src/lib.rs:135-141`), so it cannot be the
+patch's root. The execution-policy file and the spill root use the **explicit** engine home only (the variable
+or the builder's path); when none is set, shell calls are denied (patch 1) and output is not spilled (it is
+truncated in memory). Tests: with `CODEWHALE_HOME` unset, nothing is read or written under the user home
+(planted `~/.deepseek/execpolicy.toml` and `~/.codewhale/execpolicy.toml`); with it set, the spill and the policy
+read land under it only. The process-wide variable is one home per worker process, which is the worker's design
+(one worker per session).
+
+**Outside this patch (HIGH in the review), for the worker's builder (02#12) and technical checks 6 and 13:**
+reads that go to `user_home()` directly, whatever `CODEWHALE_HOME` says: the global instruction files, including
+`~/.claude/CLAUDE.md` (`crates/engine/src/project_context.rs:226`, `:236`, `:2311`), the MCP import of
+`~/.claude.json` (`crates/engine/src/mcp/external_import.rs:580`), auto-review context (`auto_review.rs:764`,
+`:860`), the log fallback (`runtime_log.rs:242`) and the plugin tools fallback (`engine.rs:11823`). §5.8 already
+says the builder loads no instruction file; whether the library path reaches each site is unverified.
 
 ## Patch 4: `retry_after_ms` in `ErrorEnvelope`
 
@@ -131,6 +162,12 @@ patch**:
   `crates/runtime/src/browser.rs:74`, `:129`, `:177`.
 - The helpers set `creation_flags(CREATE_NO_WINDOW)` and overwrite earlier flags; no site above sets other
   flags today. The patch must OR with any it adds.
+- **Condition from the security review (HIGH):** `contained_run_with_limits` spawns without `CREATE_SUSPENDED`
+  and attaches the Job after the child runs, so a child can start grandchildren outside the Job. The patch uses
+  `configure_contained_command` there (suspended plus no window, resumed once the Job is attached), ORs its flags
+  with any already set and sets them last, because the helpers overwrite (`crates/util/src/utils.rs:93`) and one
+  applied after `process_tree.rs:386` would drop `CREATE_SUSPENDED`. No site sets `CREATE_BREAKAWAY_FROM_JOB`,
+  `DETACHED_PROCESS` or a new console. A grep of `Command::new` cannot see spawns inside dependencies.
 - PTY spawns (`shell.rs:3572`, `terminal_session.rs:426`, through `ExecEnv::spawn_pty`,
   `crates/sandbox/src/lib.rs:547-581`) use portable_pty's ConPTY on Windows, which has no `creation_flags`; that a
   ConPTY child opens no window is **unverified** and is part of the Windows test.
