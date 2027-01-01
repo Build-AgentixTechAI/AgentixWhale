@@ -165,20 +165,42 @@ def check(repo: Path, rev: str = "HEAD") -> Report:
     return report
 
 
+def _object_id(repo: Path, rev: str, path: str) -> str:
+    """The git object id of a file (blob) or a directory (tree, `path` ending in `/`) at `rev`, or 'deleted'."""
+    found = git(repo, "rev-parse", "--verify", "-q", f"{rev}:{path.rstrip('/')}", check=False)
+    return found.strip() if found else "deleted"
+
+
 def _check_build_inputs(repo: Path, pin: str, rev: str, lock: dict, report: Report) -> None:
-    allowed: dict[str, str] = {}
-    for entry in lock.get("build_input", []) if isinstance(lock.get("build_input", []), list) else [None]:
+    """A file entry (`path`, `blob`) pins one file; a directory entry (`path` ending in `/`, `tree`) pins every
+    file under it by the directory's tree id, so any change inside it fails until the lock records it."""
+    files: dict[str, str] = {}
+    dirs: dict[str, str] = {}
+    entries = lock.get("build_input", [])
+    for entry in entries if isinstance(entries, list) else [None]:
+        path = entry.get("path") if isinstance(entry, dict) else None
+        key = "tree" if isinstance(path, str) and path.endswith("/") else "blob"
         if not isinstance(entry, dict) or not all(isinstance(entry.get(k), str) and entry.get(k)
-                                                  for k in ("path", "blob", "reason")):
-            report.findings.append(f"{LOCK}: a [[build_input]] needs path, blob and reason: {entry!r}")
+                                                  for k in ("path", key, "reason")):
+            report.findings.append(f"{LOCK}: a [[build_input]] needs path, {key} and reason: {entry!r}")
             continue
-        allowed[entry["path"]] = entry["blob"]
+        if not path.startswith(BUILD_INPUTS) and path not in BUILD_INPUTS:
+            report.findings.append(f"{LOCK}: [[build_input]] {path} is not a build input ({', '.join(BUILD_INPUTS)})")
+            continue
+        (dirs if key == "tree" else files)[path] = entry[key]
+    for path, tree in sorted(dirs.items()):
+        now = _object_id(repo, rev, path)
+        if now != tree:
+            report.findings.append(f"build input {path} changed since its [[build_input]] (tree {tree[:10]}, "
+                                   f"now {now[:10]})")
     for path in _changed(repo, pin, rev, BUILD_INPUTS):
-        if path not in allowed:
+        if path in files:
+            now = blob(repo, rev, path)
+            if files[path] != now:
+                report.findings.append(f"build input {path} changed since its [[build_input]] (blob "
+                                       f"{files[path][:10]}, now {now[:10]})")
+        elif not any(path.startswith(d) for d in dirs):
             report.findings.append(f"build input {path} differs from {pin[:10]} and no [[build_input]] allows it")
-        elif allowed[path] != blob(repo, rev, path):
-            report.findings.append(f"build input {path} changed since its [[build_input]] (blob "
-                                   f"{allowed[path][:10]}, now {blob(repo, rev, path)[:10]})")
 
 
 def _check_doc(repo: Path, rev: str, patches: dict[int, dict], report: Report) -> None:

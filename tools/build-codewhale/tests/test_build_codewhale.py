@@ -290,3 +290,50 @@ def test_braces_in_comments_and_strings_do_not_end_the_struct():
     source = ('pub struct EngineConfig {\n    /// a } brace\n    #[serde(rename = "}")]\n    pub a: u8,\n'
               "    pub b: u8,\n}\n")
     assert [name for name, _ in ecf.fields(source)] == ["a", "b"]
+
+
+def _pin_dir(root, rel, reason="02#24: a vendored crate"):
+    tree = patch_check._object_id(root, "HEAD", rel)
+    path = root / "engine/codewhale.lock"
+    path.write_text(path.read_text(encoding="utf-8").replace(
+        "\n[checksums]\n", f'\n[[build_input]]\npath = "{rel}"\ntree = "{tree}"\nreason = "{reason}"\n\n[checksums]\n'),
+        encoding="utf-8")
+    commit(root, "pin the directory")
+
+
+def test_a_vendored_directory_is_allowed_by_its_tree_and_any_change_inside_fails(repo):
+    root, _ = repo
+    write(root, "patches/syntect-5.3.0/src/lib.rs", "pub fn vendored() {}\n")
+    write(root, "patches/syntect-5.3.0/Cargo.toml", "[package]\nname = 'syntect'\n")
+    commit(root, "vendor a crate")
+    assert any("patches/syntect-5.3.0/src/lib.rs differs" in line for line in findings(root))
+    _pin_dir(root, "patches/syntect-5.3.0/")
+    assert findings(root) == []
+    write(root, "patches/syntect-5.3.0/src/lib.rs", "pub fn vendored() { evil() }\n")
+    commit(root, "a change inside")
+    assert any("build input patches/syntect-5.3.0/ changed since its [[build_input]] (tree" in line
+               for line in findings(root)), findings(root)
+
+
+def test_a_file_next_to_a_pinned_directory_is_not_covered_by_it(repo):
+    root, _ = repo
+    write(root, "patches/syntect-5.3.0/src/lib.rs", "pub fn vendored() {}\n")
+    commit(root, "vendor a crate")
+    _pin_dir(root, "patches/syntect-5.3.0/")
+    write(root, "patches/syntect-5.3.0-evil/src/lib.rs", "pub fn evil() {}\n")
+    commit(root, "a sibling directory")
+    assert any("patches/syntect-5.3.0-evil/src/lib.rs differs" in line for line in findings(root)), findings(root)
+
+
+def test_a_directory_entry_needs_a_tree_and_must_be_a_build_input(repo):
+    root, _ = repo
+    path = root / "engine/codewhale.lock"
+    path.write_text(path.read_text(encoding="utf-8").replace(
+        "\n[checksums]\n",
+        '\n[[build_input]]\npath = "patches/x/"\nblob = "y"\nreason = "r"\n'
+        '\n[[build_input]]\npath = "src/"\ntree = "y"\nreason = "r"\n\n[checksums]\n'),
+        encoding="utf-8")
+    commit(root, "bad entries")
+    found = findings(root)
+    assert any("needs path, tree and reason" in line for line in found), found
+    assert any("[[build_input]] src/ is not a build input" in line for line in found), found
