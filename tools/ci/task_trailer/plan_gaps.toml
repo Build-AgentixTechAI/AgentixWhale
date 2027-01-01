@@ -12,5 +12,6 @@ adds_to = [".github/workflows/", "Cargo.toml", "Cargo.lock"]
 note = "D-IMP-132 (5): new workflow files for the pinned-engine checks only (permissions contents: read, no edit of another task's workflow); Cargo.toml and Cargo.lock only the member lines and lock entries of 02#2's own new crates; central tasks.yaml 251f8d87"
 
 [gaps."02#24"]
-adds_to = ["Cargo.lock"]
-note = "D-IMP-132 (5): lock entries of the advisory remediation only (as in f4916ed35); central tasks.yaml 251f8d87"
+paths = ["patches/syntect-5.3.0/", "patches/cucumber-0.23.0/", "patches/PATCHES.md"]
+adds_to = ["Cargo.lock", "Cargo.toml"]
+note = "D-IMP-132 (5): lock entries of the advisory remediation only (as in f4916ed35); D-IMP-137: the temporary path patches B1 and H1 and their one metadata file (the sources of patches/crossterm-0.29.0 and patches/unicode-width-0.2.2 stay unowned), and in Cargo.toml only their two [patch.crates-io] entries; central tasks.yaml 1e79ad16"
