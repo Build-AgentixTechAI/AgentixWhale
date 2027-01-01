@@ -79,9 +79,8 @@ static TEST_SPILLOVER_ROOT: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex
 #[cfg(any(test, feature = "test-support"))]
 pub static TEST_SPILLOVER_GUARD: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
-/// Resolve `~/.codewhale/tool_outputs/`. Returns `None` if the home
-/// directory can't be determined (CI containers occasionally hit
-/// this). Callers should treat `None` as "spillover unavailable" and
+/// Resolve `$CODEWHALE_HOME/tool_outputs/` (BuildX patch 3: the explicit engine home only). Returns
+/// `None` when no engine home is set or it is invalid. Callers should treat `None` as "spillover unavailable" and
 /// degrade gracefully rather than fail the tool call.
 #[must_use]
 pub fn spillover_root() -> Option<PathBuf> {
@@ -94,13 +93,10 @@ pub fn spillover_root() -> Option<PathBuf> {
         return Some(root);
     }
 
-    let home = codewhale_paths::user_home()?;
-    let primary = home.join(".codewhale").join(SPILLOVER_DIR_NAME);
-    let legacy = home.join(".deepseek").join(SPILLOVER_DIR_NAME);
-    if primary.exists() || !legacy.exists() {
-        return Some(primary);
-    }
-    Some(legacy)
+    // BuildX patch 3 (`engine/PATCHES.md`): only an explicit engine home, never the person's home;
+    // without one, spillover is unavailable and callers degrade as the contract above says.
+    let home = codewhale_paths::codewhale_home_override().ok()??;
+    Some(home.join(SPILLOVER_DIR_NAME))
 }
 
 /// Override the spillover root for tests without mutating `$HOME`.
@@ -2532,3 +2528,7 @@ mod tests {
         });
     }
 }
+
+#[cfg(test)]
+#[path = "truncate/home_paths_tests.rs"]
+mod home_paths_tests;

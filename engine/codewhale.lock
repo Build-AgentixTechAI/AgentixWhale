@@ -9,7 +9,7 @@ path = "library"
 toolchain = "1.100.0"
 build_flags = ["--locked", "--profile dist (upstream shipping profile; no panic=abort, it unwinds)",
                "SOURCE_DATE_EPOCH=<commit time of the pinned tree>", "--remap-path-prefix=<build dir>=/buildx"]
-patch_digest = "1509be8109fa6e2954d7790c746309206dc1534590c649c91bd24af51a528695"
+patch_digest = "1a7f7c545386afe56c76fac1de3b672a601985e6de2aef0ed4bfeed3423b3f85"
 
 [[patch]]
 number = 1
@@ -29,8 +29,9 @@ files = ["crates/cli/src/lib.rs", "crates/config/src/config_resolve.rs", "crates
 [[patch]]
 number = 3
 title = "Spill and home paths"
-status = "pending"
-files = ["crates/engine/src/tools/shell.rs", "crates/engine/src/tools/truncate.rs"]
+status = "applied"
+files = ["crates/engine/src/tools/shell.rs", "crates/engine/src/tools/shell/tests/execpolicy_required.rs",
+         "crates/engine/src/tools/truncate.rs", "crates/engine/src/tools/truncate/home_paths_tests.rs"]
 
 [[patch]]
 number = 4

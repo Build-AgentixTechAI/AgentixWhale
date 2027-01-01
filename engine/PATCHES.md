@@ -10,7 +10,7 @@ without an applied patch listing it, on a listed file that does not differ, and 
 |---|---|---|
 | 1 | Execution policy from configuration, failing closed | applied (not compiled locally; CI) |
 | 2 | Telemetry off by default, writing nothing | applied |
-| 3 | Spill and home paths | pending (designed below, not written) |
+| 3 | Spill and home paths | applied (not compiled locally; CI) |
 | 4 | `retry_after_ms` in `ErrorEnvelope` | applied |
 | 5 | No console windows | pending (site audit below, not written) |
 
@@ -136,6 +136,16 @@ truncated in memory). Tests: with `CODEWHALE_HOME` unset, nothing is read or wri
 (planted `~/.deepseek/execpolicy.toml` and `~/.codewhale/execpolicy.toml`); with it set, the spill and the policy
 read land under it only. The process-wide variable is one home per worker process, which is the worker's design
 (one worker per session).
+
+**As written (1 Jan 2027):** `spillover_root` (`crates/engine/src/tools/truncate.rs`) is
+`codewhale_home_override()/tool_outputs`, with no fallback to `~/.codewhale` or `~/.deepseek`: without an explicit
+engine home, spillover is unavailable, which its callers already handle. `default_execpolicy_path`
+(`crates/engine/src/tools/shell.rs`) is `codewhale_home_override()/execpolicy.toml`; without an engine home the
+upstream `File` mode has no file rules (as a missing file did), and an invalid `CODEWHALE_HOME` is an error, which
+denies the call. Tests: `crates/engine/src/tools/truncate/home_paths_tests.rs` and the last test of
+`crates/engine/src/tools/shell/tests/execpolicy_required.rs` plant `tool_outputs` and an allow-all
+`execpolicy.toml` under a temporary person's `~/.codewhale` and `~/.deepseek` and assert that neither is used,
+with `CODEWHALE_HOME` unset and set. The file-access audit of a scripted session is the §5.11 test, not run here.
 
 **Outside this patch (HIGH in the review), for the worker's builder (02#12) and technical checks 6 and 13:**
 reads that go to `user_home()` directly, whatever `CODEWHALE_HOME` says: the global instruction files, including
