@@ -110,6 +110,23 @@ pub enum ExecPolicySource {
     Required(Option<Arc<codewhale_execpolicy::toml_rules::ExecPolicyConfig>>),
 }
 
+static HOST_EXEC_POLICY_REQUIRED: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
+/// BuildX patch 1: the host's worker calls this once at start. From then on, in this process, a shell
+/// call whose context carries no host rules (`ExecPolicySource::File`, whatever built the context:
+/// a runtime-thread manager, a fleet worker, a default) is refused as if `Required(None)`. It cannot
+/// be undone.
+pub fn require_host_exec_policy() {
+    HOST_EXEC_POLICY_REQUIRED.store(true, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// Whether [`require_host_exec_policy`] was called in this process.
+#[must_use]
+pub fn host_exec_policy_required() -> bool {
+    HOST_EXEC_POLICY_REQUIRED.load(std::sync::atomic::Ordering::SeqCst)
+}
+
 #[derive(Clone)]
 pub struct RuntimeToolServices {
     /// BuildX patch 1: the shell tool's execution policy.

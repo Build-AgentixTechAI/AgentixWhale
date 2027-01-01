@@ -42,8 +42,10 @@ effect.
 review of 1 Jan 2027:**
 - The rules travel in memory on `RuntimeToolServices` (`crates/engine/src/tools/spec.rs:102-135`), which
   `EngineConfig.runtime_services` carries into every tool context, and which in-process children inherit
-  (`child_host.rs:98`, `rlm_host.rs:422`; a fresh one built at `manager.rs:18565` defaults to none and so fails
-  closed). `EngineConfig` gains no field.
+  (`child_host.rs:98`, `rlm_host.rs:422`). A context built elsewhere from `Default` (the runtime-thread
+  manager at `crates/engine/src/runtime_threads/manager.rs:18565`, which native fleet turns reach) carries
+  the upstream `File` mode, not the host's rules; the process latch below closes that. `EngineConfig` gains
+  no field.
 - **Only `RuleDecision::Allow` runs a command.** At the pin the shell tool stops only on `Deny`
   (`shell.rs:7599`) and runs on `AskUser` (`:8308-8319`), and `evaluate` returns `AskUser` for an unmatched command
   and for syntax that is not prefix-eligible (`toml_rules.rs:105`, `:122`), so empty rules or allow-only rules
@@ -62,7 +64,22 @@ command; `None`, `Deny` and `AskUser` return an `execpolicy` refusal before anyt
 dependence on `Feature::ExecPolicy`, `auto_approve` or the approval mode (`crates/engine/src/tools/shell.rs`, the
 check before the upstream file path). `File`, the default, keeps upstream's behaviour for the upstream CLI and its
 tests: making "no rules" deny in that mode would deny every upstream shell test and the `buildx-engine` exec and
-ACP paths, which the host drives with their own rules (§5.10). **This mode split is a design choice of the
+ACP paths, which the host drives with their own rules (§5.10). **Process latch (from the security review of the written code, HIGH H1):** `require_host_exec_policy()`
+(`crates/engine/src/tools/spec.rs`) is called once by the host's worker at start and cannot be undone; from then
+on a shell call whose context is in `File` mode is refused as if `Required(None)`, whatever built the context,
+so a runtime-thread or fleet context rebuilt from `Default` cannot run commands without the host's rules. Test:
+`crates/engine/tests/host_exec_policy_latch.rs`, its own test binary because the latch is process-wide (before the
+latch a `File` context runs a command; after it the same context and a freshly rebuilt one are refused and the
+command leaves no trace). **The worker (02#12) must call it before building its first engine.**
+**Follow-up (medium in that review):** the shell tool's `interact` action and run-mode `stdin` pass input the
+rules never see; if rules allow `bash`, `sh` or `python`, that input is unchecked. The worker's role profiles
+must not allow interactive or stdin shells, or a later change refuses them in `Required` mode.
+**Design choice for ratification (HIGH H2 in that review):** in the plain `File` mode (the fork's CLI with no
+engine home), patch 3 no longer reads `~/.deepseek/execpolicy.toml`, so a person's own deny rules there stop
+applying. BuildX never runs that mode: the worker sets `Required` and the latch, and `buildx-engine` exec and
+ACP runs get `CODEWHALE_HOME` and the host's rules from the host (§5.10). Reading the person's home would break
+patch 3's rule, so the implementer chose "never the person's home"; the owner ratifies or reverses it.
+**This mode split is a design choice of the
 implementer, recorded here for the security review of the written code (D-IMP-86):** the fail-closed guarantee
 holds where the builder sets `Required`, and the `File` path stays upstream's (its file moves under the engine
 home with patch 3). `ExecPolicyConfig` and `RuleSet` reject unknown keys (`crates/execpolicy/src/toml_rules.rs`),
@@ -131,8 +148,9 @@ back to `.deepseek` (`crates/engine/src/tools/truncate.rs:87-104`); it ignores `
 **Design (to write), as corrected by the security review:** `codewhale_home()` falls back to
 `user_home()/.codewhale` when `CODEWHALE_HOME` is unset (`crates/paths/src/lib.rs:135-141`), so it cannot be the
 patch's root. The execution-policy file and the spill root use the **explicit** engine home only (the variable
-or the builder's path); when none is set, shell calls are denied (patch 1) and output is not spilled (it is
-truncated in memory). Tests: with `CODEWHALE_HOME` unset, nothing is read or written under the user home
+or the builder's path); when none is set, output is not spilled (it is truncated in memory), and the shell has
+no file rules: refused in `Required` mode or once the host latch is set (patch 1), upstream's behaviour in the
+plain `File` mode. Tests: with `CODEWHALE_HOME` unset, nothing is read or written under the user home
 (planted `~/.deepseek/execpolicy.toml` and `~/.codewhale/execpolicy.toml`); with it set, the spill and the policy
 read land under it only. The process-wide variable is one home per worker process, which is the worker's design
 (one worker per session).
