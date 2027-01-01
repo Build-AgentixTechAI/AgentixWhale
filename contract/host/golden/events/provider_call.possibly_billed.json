@@ -1,0 +1,28 @@
+{
+  "type": "events",
+  "v": "1.0",
+  "stream": "execution:00000001-0000-4000-8000-000000000001",
+  "events": [
+    {
+      "seq": 12,
+      "kind": "provider.call",
+      "at_mono": 120000,
+      "fence": {
+        "execution_id": "00000001-0000-4000-8000-000000000001",
+        "segment": 1,
+        "step_id": "build.task.7",
+        "attempt": 2,
+        "lease": 1
+      },
+      "data": {
+        "call_id": "c_1",
+        "reservation_id": "rs_9",
+        "model": "primary",
+        "outcome": "possibly_billed",
+        "sent": true,
+        "started_at": "2026-12-29T10:00:00Z",
+        "duration_ms": 9000
+      }
+    }
+  ]
+}

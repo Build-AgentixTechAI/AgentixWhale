@@ -1,0 +1,21 @@
+{
+  "type": "command",
+  "v": "1.0",
+  "command_id": "cmd_service_snapshot",
+  "kind": "service.snapshot",
+  "scope": "execution:00000001-0000-4000-8000-000000000001",
+  "ordinal": 7,
+  "fence": {
+    "execution_id": "00000001-0000-4000-8000-000000000001",
+    "segment": 1,
+    "step_id": "build.task.7",
+    "attempt": 2,
+    "lease": 1
+  },
+  "issued_by": "orchestrator",
+  "issued_at": "2026-12-29T10:00:00Z",
+  "payload": {
+    "service_id": "svc_db",
+    "snapshot_id": "snap_1"
+  }
+}

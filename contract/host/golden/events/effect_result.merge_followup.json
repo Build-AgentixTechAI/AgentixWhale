@@ -1,0 +1,33 @@
+{
+  "type": "events",
+  "v": "1.0",
+  "stream": "execution:00000001-0000-4000-8000-000000000001",
+  "events": [
+    {
+      "seq": 12,
+      "kind": "effect.result",
+      "at_mono": 120000,
+      "fence": {
+        "execution_id": "00000001-0000-4000-8000-000000000001",
+        "segment": 1,
+        "step_id": "build.task.7",
+        "attempt": 2,
+        "lease": 1
+      },
+      "data": {
+        "effect_key": "fx_pr_open_1",
+        "kind": "merge_followup",
+        "outcome": "succeeded",
+        "reconciled": true,
+        "observed": {
+          "ci_state": "failed",
+          "parent_ci_state": "passed",
+          "checked_through_sha": "ffffffffffffffffffffffffffffffffffffffff",
+          "reverted_by": "9999999999999999999999999999999999999999",
+          "reverted_at": "2026-12-30T08:00:00Z",
+          "revert_pr": 57
+        }
+      }
+    }
+  ]
+}

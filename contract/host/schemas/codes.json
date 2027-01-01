@@ -78,7 +78,9 @@
         "stale_digest",
         "idle",
         "deadline_exceeded",
-        "interrupted"
+        "interrupted",
+        "apply_now",
+        "qa_env_failed"
       ],
       "description": "03 Part C §1.6, one table for the whole link"
     },

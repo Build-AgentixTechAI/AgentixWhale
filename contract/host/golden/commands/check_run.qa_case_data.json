@@ -1,0 +1,58 @@
+{
+  "type": "command",
+  "v": "1.0",
+  "command_id": "cmd_check_run",
+  "kind": "check.run",
+  "scope": "execution:00000001-0000-4000-8000-000000000001",
+  "ordinal": 7,
+  "fence": {
+    "execution_id": "00000001-0000-4000-8000-000000000001",
+    "segment": 1,
+    "step_id": "build.task.7",
+    "attempt": 2,
+    "lease": 1
+  },
+  "issued_by": "orchestrator",
+  "issued_at": "2026-12-29T10:00:00Z",
+  "payload": {
+    "check_id": "chk_qa_data",
+    "kind": "qa_case",
+    "spec_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "worktree_id": "wt_1",
+    "argv": [
+      "node",
+      "cases/data/shelf.check.js"
+    ],
+    "cwd": ".",
+    "env": {},
+    "deadline_s": 300,
+    "report": "none",
+    "artifacts": [
+      "test-results/**"
+    ],
+    "services": [
+      "svc_db",
+      "svc_qa",
+      "svc_mail",
+      "svc_stub"
+    ],
+    "case": {
+      "case_id": "case_data_1",
+      "scenario_id": "scn_1",
+      "persona_id": "p_admin",
+      "kind": "data",
+      "check_ref": "checks/qa/data_1"
+    },
+    "snapshot_id": "snap_1",
+    "frozen": {
+      "bundle_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "checks_commit": "cccccccccccccccccccccccccccccccccccccccc",
+      "restore": [
+        {
+          "path": "tests/qa/data_1.spec.ts",
+          "blob": "dddddddddddddddddddddddddddddddddddddddd"
+        }
+      ]
+    }
+  }
+}

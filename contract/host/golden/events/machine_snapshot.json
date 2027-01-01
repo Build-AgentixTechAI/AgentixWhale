@@ -81,6 +81,16 @@
               },
               "commit_mb": 1400.0
             }
+          ],
+          "executions": [
+            {
+              "execution_id": "00000001-0000-4000-8000-000000000001",
+              "jobs": 2,
+              "sessions": 1,
+              "commit_mb": 1400.0,
+              "reserved_mb": 2048.0,
+              "cpu_pct": 35.5
+            }
           ]
         },
         "commands": [

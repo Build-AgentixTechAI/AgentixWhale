@@ -1,4 +1,4 @@
-"""Conformance kit of atrium-host/1 (02#4): schemas, field classes and golden frames.
+"""Conformance kit of atrium-host/1 (02#4, amended by 02#33): schemas, field classes and golden frames.
 
 Run on a contract folder (default: this one) and exit 1 on any finding:
     python kit.py [path/to/contract/host]
@@ -52,6 +52,15 @@ def golden_path(root: Path, schema: Path) -> Path:
     return root.joinpath("golden", *parts[:-1], name)
 
 
+def variant_paths(root: Path, schema: Path) -> list[Path]:
+    """Extra golden frames of one message, `<name>.<variant>.json`, for the cases its schema tells apart."""
+    parts = schema.relative_to(root).parts
+    if parts[0] != "schemas" or parts[1] not in WRAPPED:
+        return []
+    base = golden_path(root, schema)
+    return sorted(base.parent.glob(f"{base.stem}.*.json"))
+
+
 def registry_for(root: Path) -> Registry:
     resources = []
     for path in sorted(root.rglob("*.schema.json")) + sorted(root.glob("schemas/**/*.json")):
@@ -89,12 +98,13 @@ def check_schemas(root: Path, registry: Registry) -> list[str]:
 
 
 def check_pairs(root: Path) -> list[str]:
-    """One golden frame per schema, and no golden frame without a schema."""
+    """One golden frame per schema (plus its variants), and no golden frame without a schema."""
     expected = {golden_path(root, schema): schema for schema in schema_files(root)}
     findings = [f"{_rel(root, schema)}: no golden frame at {_rel(root, golden)}"
                 for golden, schema in expected.items() if not golden.exists()]
+    known = set(expected) | {variant for schema in expected.values() for variant in variant_paths(root, schema)}
     for golden in sorted((root / "golden").rglob("*.json")):
-        if golden not in expected:
+        if golden not in known:
             findings.append(f"{_rel(root, golden)}: golden frame with no schema")
     return findings
 
@@ -116,8 +126,8 @@ def _fence_names_stream(stream: str, event: dict) -> list[str]:
     return []
 
 
-def check_golden(root: Path, registry: Registry, schema: Path, golden) -> list[str]:
-    label = _rel(root, golden_path(root, schema))
+def check_golden(root: Path, registry: Registry, schema: Path, golden, path: Path | None = None) -> list[str]:
+    label = _rel(root, path or golden_path(root, schema))
     parts = schema.relative_to(root).parts
     if parts[0] != "schemas" or parts[1] not in WRAPPED:
         return errors(registry, schema.as_uri(), golden, label)
@@ -139,9 +149,9 @@ def check_golden(root: Path, registry: Registry, schema: Path, golden) -> list[s
 def check_goldens(root: Path, registry: Registry) -> list[str]:
     findings = []
     for schema in schema_files(root):
-        golden = golden_path(root, schema)
-        if golden.exists():
-            findings += check_golden(root, registry, schema, load_json(golden))
+        for golden in [golden_path(root, schema)] + variant_paths(root, schema):
+            if golden.exists():
+                findings += check_golden(root, registry, schema, load_json(golden), golden)
     return findings
 
 

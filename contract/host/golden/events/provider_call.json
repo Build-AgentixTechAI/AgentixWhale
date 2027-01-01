@@ -17,13 +17,17 @@
       "data": {
         "call_id": "c_1",
         "reservation_id": "rs_9",
+        "agent_id": "ag_lead",
         "model": "primary",
         "outcome": "completed",
+        "sent": true,
         "usage": {
           "input_tokens": 9000,
           "output_tokens": 1200,
-          "cached_tokens": 4000
+          "cached_tokens": 4000,
+          "cache_write_tokens": 600
         },
+        "started_at": "2026-12-29T10:00:00Z",
         "duration_ms": 14200
       }
     }

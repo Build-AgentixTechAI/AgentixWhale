@@ -18,6 +18,9 @@
         },
         {
           "const": "pr_status"
+        },
+        {
+          "const": "merge_followup"
         }
       ],
       "x-export-class": "verbatim"
@@ -388,6 +391,60 @@
               "host",
               "repo",
               "source"
+            ],
+            "additionalProperties": false,
+            "x-export-class": "verbatim"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "merge_followup"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "natural_key": {
+            "type": "object",
+            "properties": {
+              "host": {
+                "type": "string",
+                "minLength": 1,
+                "x-export-class": "verbatim"
+              },
+              "repo": {
+                "type": "string",
+                "minLength": 1,
+                "x-export-class": "verbatim"
+              },
+              "target": {
+                "type": "string",
+                "minLength": 1,
+                "x-export-class": "verbatim"
+              },
+              "merged_sha": {
+                "$ref": "../common.json#/$defs/object_id",
+                "x-export-class": "verbatim"
+              },
+              "pr": {
+                "type": "integer",
+                "minimum": 1,
+                "x-export-class": "verbatim"
+              }
+            },
+            "required": [
+              "host",
+              "repo",
+              "target",
+              "merged_sha",
+              "pr"
             ],
             "additionalProperties": false,
             "x-export-class": "verbatim"
