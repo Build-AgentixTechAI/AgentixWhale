@@ -16,7 +16,7 @@ cp "$here/check_egress.py" "$here/loopback_model.py" "$here/container_egress.sh"
 sed -e '/^USER /,$d' "$here/Dockerfile" > "$ctx/Dockerfile"
 cat >> "$ctx/Dockerfile" <<'DOCKER'
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libdbus-1-3 \
+ && apt-get install -y --no-install-recommends libdbus-1-3 ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 COPY --chmod=0555 codewhale container_egress.sh check_egress.py loopback_model.py /opt/egress/
 USER 10001:10001

@@ -32,6 +32,9 @@ routes6="$(ip -6 route show)" || fail "cannot list IPv6 routes"
 [ -z "$(printf '%s\n' "$routes6" | grep -v -e '^::1 ' -e '^$' || true)" ] || fail "the container has IPv6 routes"
 ip -o addr show dev lo | grep -q ' 127.0.0.1/8 ' || fail "lo has no 127.0.0.1"
 echo "egress: isolation proved (own namespace $inner_ns, lo only, no route)"
+# The engine's HTTP client builds a TLS verifier from the system trust store even for a loopback http URL;
+# with no CA bundle it fails before any request ("builder error", run 53181500906). Prove the store is there.
+[ -s /etc/ssl/certs/ca-certificates.crt ] || fail "the image has no system CA bundle, so the engine cannot build its client"
 
 work="$(mktemp -d "${TMPDIR:-/tmp}/egress.XXXXXX")"
 
@@ -81,7 +84,7 @@ set +e
    > "$work/stdout.txt" 2> "$work/stderr.txt")
 exec_exit=$?
 set -e
-sanitize() { sed -e 's/synthetic-egress-key/[synthetic key]/g' "$1" | head -c 20000; }
+sanitize() { sed -e 's/synthetic-egress-key/[synthetic key]/g' "$1" | head -c 20000 || true; }
 if [ "$exec_exit" -ne 0 ]; then
   echo "egress: codewhale exec exited $exec_exit; stderr (sanitized):"; sanitize "$work/stderr.txt"
   (cd "$work/workspace" && timeout 120 "${sealed[@]}" "$bin" --workspace "$work/workspace" --no-project-config doctor \

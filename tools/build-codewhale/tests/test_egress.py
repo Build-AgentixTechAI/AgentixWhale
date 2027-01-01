@@ -315,3 +315,20 @@ def test_a_failed_exec_is_diagnosed_judged_and_still_fails():
     assert "sanitize" in failed and "doctor" in failed and 'check "$work/run.trace" || true' in failed
     assert failed.rstrip().endswith('fail "codewhale exec failed before a reply, so this is no egress proof"')
     assert "s/synthetic-egress-key/[synthetic key]/g" in inner
+
+
+def test_the_run_image_carries_the_system_trust_store_and_the_run_checks_it():
+    # run 53181500906: reqwest's rustls-platform-verifier found no system CA and the route preflight failed
+    host = (EGRESS / "run_container_egress.sh").read_text()
+    inner = (EGRESS / "container_egress.sh").read_text()
+    install = next(line for line in host.splitlines() if "apt-get install" in line)
+    assert "ca-certificates" in install.split() and "--no-install-recommends" in install
+    check = inner.index("[ -s /etc/ssl/certs/ca-certificates.crt ] || fail")
+    assert inner.index("isolation proved") < check < inner.index("loopback_model.py\" --port-file")
+    assert "SSL_CERT" not in inner and "danger" not in inner.lower() and "insecure" not in inner.lower()
+
+
+def test_sanitize_never_aborts_the_diagnosis_under_pipefail():
+    inner = (EGRESS / "container_egress.sh").read_text()
+    line = next(line for line in inner.splitlines() if line.startswith("sanitize()"))
+    assert "head -c 20000 || true" in line
