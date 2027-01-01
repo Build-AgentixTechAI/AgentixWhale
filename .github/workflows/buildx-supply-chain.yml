@@ -246,6 +246,8 @@ jobs:
     # Evidence for f4916ed35 (tiny_http 0.12.0 -> 0.12.2 for RUSTSEC-2026-0729 and -0730, a Cargo.lock change
     # owned by 02#1): the three test targets of the workspace that use tiny_http, built from the locked tree.
     # Not a gate job: the gate judges the scan; this only shows that the patched release keeps those tests green.
+    # A cold build takes hours, so it runs only on the disposable scan branch or by hand, never on pull requests.
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/buildx/02-24-owner-approved-scan-20261231') }}
     runs-on: ubuntu-24.04
     # Upstream measured a cold workspace build at about 111 minutes (buildx-ci.yml).
     timeout-minutes: 180
