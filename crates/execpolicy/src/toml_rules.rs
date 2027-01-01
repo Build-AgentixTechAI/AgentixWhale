@@ -31,12 +31,14 @@ pub enum RuleDecision {
 }
 
 #[derive(Debug, Clone, Deserialize, Default)]
+#[serde(deny_unknown_fields)] // BuildX patch 1: a misspelt key fails to parse, which denies
 pub struct ExecPolicyConfig {
     #[serde(default)]
     pub rules: BTreeMap<String, RuleSet>,
 }
 
 #[derive(Debug, Clone, Deserialize, Default)]
+#[serde(deny_unknown_fields)] // BuildX patch 1
 pub struct RuleSet {
     #[serde(default)]
     pub allow: Vec<String>,

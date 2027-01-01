@@ -8,7 +8,7 @@ without an applied patch listing it, on a listed file that does not differ, and 
 
 | # | Patch | Status |
 |---|---|---|
-| 1 | Execution policy from configuration, failing closed | pending (designed below, not written) |
+| 1 | Execution policy from configuration, failing closed | applied (not compiled locally; CI) |
 | 2 | Telemetry off by default, writing nothing | applied |
 | 3 | Spill and home paths | pending (designed below, not written) |
 | 4 | `retry_after_ms` in `ErrorEnvelope` | applied |
@@ -55,6 +55,21 @@ review of 1 Jan 2027:**
 - Tests: no rules, empty rules, an unmatched command under allow rules, corrupt rules, a misspelt key, the
   feature switch off, `auto_approve` on: all denied; a planted `~/.deepseek/execpolicy.toml` and
   `~/.codewhale/execpolicy.toml` `allow` have no effect; a matching allow rule runs the command.
+
+**As written (1 Jan 2027):** `ExecPolicySource` on `RuntimeToolServices` (`crates/engine/src/tools/spec.rs`) has
+two modes. `Required(Option<Arc<ExecPolicyConfig>>)` is what the worker's builder sets: only `Allow` runs a
+command; `None`, `Deny` and `AskUser` return an `execpolicy` refusal before anything is spawned, with no
+dependence on `Feature::ExecPolicy`, `auto_approve` or the approval mode (`crates/engine/src/tools/shell.rs`, the
+check before the upstream file path). `File`, the default, keeps upstream's behaviour for the upstream CLI and its
+tests: making "no rules" deny in that mode would deny every upstream shell test and the `buildx-engine` exec and
+ACP paths, which the host drives with their own rules (§5.10). **This mode split is a design choice of the
+implementer, recorded here for the security review of the written code (D-IMP-86):** the fail-closed guarantee
+holds where the builder sets `Required`, and the `File` path stays upstream's (its file moves under the engine
+home with patch 3). `ExecPolicyConfig` and `RuleSet` reject unknown keys (`crates/execpolicy/src/toml_rules.rs`),
+so a misspelt `deny` fails to parse. Tests (`crates/engine/src/tools/shell/tests/execpolicy_required.rs`): no rules,
+empty rules, an unmatched command under allow rules and a deny rule are refused and the command does not run;
+the feature switch off with `auto_approve` on is still refused; a matching allow runs; a misspelt key fails to
+parse. `codewhale-execpolicy` 311 passed here; the engine tests run in CI only.
 
 **Outside this patch, for the worker (02#12) and technical check 1 (HIGH in the review):** the tools that run
 model-supplied commands without the shell tool's rules are not only `terminal_run`/`terminal_send` and `gate_run`

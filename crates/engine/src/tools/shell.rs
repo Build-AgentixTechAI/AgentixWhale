@@ -4962,6 +4962,20 @@ fn load_default_policy() -> anyhow::Result<Option<ExecPolicyConfig>> {
     Ok(Some(config))
 }
 
+/// The refusal of a shell call by the execution policy (BuildX patch 1).
+fn execpolicy_refusal(reason: &str) -> ToolResult {
+    ToolResult {
+        content: format!("BLOCKED: {reason}"),
+        success: false,
+        metadata: Some(json!({
+            "execpolicy": {
+                "decision": "deny",
+                "reason": reason,
+            }
+        })),
+    }
+}
+
 /// The last `n` lines of `text`, marking how many were left out.
 fn tail_lines(text: &str, n: usize) -> String {
     let lines: Vec<&str> = text.lines().collect();
@@ -7586,7 +7600,20 @@ impl ToolSpec for BashTool {
         let background = background || tty;
 
         let mut execpolicy_decision: Option<RuleDecision> = None;
-        if context.features.enabled(Feature::ExecPolicy)
+        // BuildX patch 1: with the host's rules required, only `Allow` runs the command.
+        if let crate::tools::spec::ExecPolicySource::Required(rules) = &context.runtime.exec_policy
+        {
+            let decision = match rules {
+                Some(policy) => policy.evaluate(command),
+                None => RuleDecision::Deny(
+                    "execpolicy: no rules were given to this session".to_string(),
+                ),
+            };
+            if let RuleDecision::Deny(reason) | RuleDecision::AskUser(reason) = &decision {
+                return Ok(execpolicy_refusal(reason));
+            }
+            execpolicy_decision = Some(decision);
+        } else if context.features.enabled(Feature::ExecPolicy)
             && let Some(policy) = tokio::task::spawn_blocking(load_default_policy)
                 .await
                 .map_err(|e| {
@@ -9249,6 +9276,9 @@ fn finalize_raw_shell_delta(
 #[cfg(test)]
 #[path = "shell/tests/enforced_readonly.rs"]
 mod enforced_readonly_tests;
+#[cfg(test)]
+#[path = "shell/tests/execpolicy_required.rs"]
+mod execpolicy_required_tests;
 #[cfg(test)]
 #[path = "shell/tests/git_config_hardening.rs"]
 mod git_config_hardening_tests;
