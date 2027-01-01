@@ -222,6 +222,17 @@ jobs:
           python tools/sbom/check_supply_chain.py record --out "$RESULTS" --check sbom-workspace \
             --tool cargo-cyclonedx --version-output "$(cargo cyclonedx --version)" --exit-code "$code" \
             --target "workspace (all members)" --findings-file "$RUNNER_TEMP/sbom.txt"
+      - name: The path-patched crates the workspace reaches, as their own SBOM
+        run: |
+          set +e
+          python tools/sbom/check_supply_chain.py patched-sbom --metadata "$RESULTS/cargo-metadata.json" \
+            --out "$RESULTS/sbom-patched/workspace-patched-crates.cdx.json" > "$RUNNER_TEMP/patched.txt" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/patched.txt"
+          python tools/sbom/check_supply_chain.py record --out "$RESULTS" --check patched-sbom --tool tools/sbom \
+            --version-output "repo" --exit-code "$code" --target "workspace (path patches)" \
+            --findings-file "$RUNNER_TEMP/patched.txt"
       - name: Every deny.toml ignore has an expiring waiver
         run: |
           set +e
@@ -289,10 +300,41 @@ jobs:
             plugin_e2e_acceptance::hermetic_model_server_answers_http11_keepalive_post 2>&1 | tee "$RUNNER_TEMP/cucumber.log"
           grep -Eq '^test result: ok\. 1 passed; 0 failed' "$RUNNER_TEMP/cucumber.log"
 
+  patched:
+    name: Path-patched crates (record, crates.io upstream, syntect dump load)
+    # 02#24, D-IMP-137: the B1 (syntect) and H1 (cucumber) path patches and the existing crossterm and
+    # unicode-width ones. The records match the copies (offline), the recorded upstreams are the real crates.io
+    # crates (download only, nothing from them runs), and syntect 5.3.0's bundled dumps load with the B1 patch
+    # exactly as with the crates.io 5.3.0 (D-IMP-137 (2): must pass before B1 merges to buildx/main).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # The components rust-toolchain.toml names, so the first cargo call does not make rustup sync them.
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.100.0
+          components: rustfmt, clippy
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Every path-patched crate is recorded and equals its upstream outside its recorded changes
+        run: python tools/sbom/check_supply_chain.py patched-crates
+      - name: Each recorded upstream is the real crates.io crate
+        run: python tools/sbom/check_supply_chain.py patched-download
+      - name: syntect 5.3.0's bundled dumps load with the B1 patch as with crates.io 5.3.0
+        shell: bash
+        run: |
+          cargo test --locked --manifest-path tools/sbom/fixtures/dump-load/Cargo.toml -- --nocapture 2>&1 \
+            | tee "$RUNNER_TEMP/dump-load.log"
+          grep -Eq '^test result: ok\. 2 passed; 0 failed' "$RUNNER_TEMP/dump-load.log"
+
   gate:
     name: Supply-chain gate (required jobs and results)
     if: ${{ always() }}
-    needs: [selftest, planted, workspace-scan]
+    needs: [selftest, planted, workspace-scan, patched]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

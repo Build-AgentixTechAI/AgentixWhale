@@ -38,8 +38,9 @@ def test_all_pass_passes(tmp_path):
 
 
 def test_the_pins_require_the_workspace_results_and_jobs():
-    assert {"sbom-workspace", "cargo-deny", "cargo-audit", "deny-waivers"} <= set(PINS["gate"]["required"])
-    assert set(PINS["gate"]["required_jobs"]) == {"selftest", "planted", "workspace-scan"}
+    required = {"sbom-workspace", "cargo-deny", "cargo-audit", "deny-waivers", "patched-sbom"}
+    assert required <= set(PINS["gate"]["required"])
+    assert set(PINS["gate"]["required_jobs"]) == {"selftest", "planted", "workspace-scan", "patched"}
 
 
 def test_a_missing_result_fails(tmp_path):

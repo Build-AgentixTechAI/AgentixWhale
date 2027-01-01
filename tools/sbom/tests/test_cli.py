@@ -83,11 +83,11 @@ def test_record_then_gate(tmp_path):
     for check, tool, version in [("sbom-workspace", "cargo-cyclonedx", "cargo-cyclonedx 0.5.10"),
                                  ("cargo-deny", "cargo-deny", "cargo-deny 0.22.3"),
                                  ("cargo-audit", "cargo-audit", "cargo-audit-audit 0.23.0"),
-                                 ("deny-waivers", "tools/sbom", "repo")]:
+                                 ("deny-waivers", "tools/sbom", "repo"), ("patched-sbom", "tools/sbom", "repo")]:
         assert run("record", "--out", str(results), "--check", check, "--tool", tool, "--version-output", version,
                    "--exit-code", "0", "--target", "workspace").returncode == 0
     assert run("gate", "--results", str(results), "--results-only").returncode == 0
-    needs = {job: {"result": "success"} for job in ["selftest", "planted", "workspace-scan"]}
+    needs = {job: {"result": "success"} for job in ["selftest", "planted", "workspace-scan", "patched"]}
     assert run("gate", "--results", str(results), "--needs-json", json.dumps(needs)).returncode == 0
     needs["workspace-scan"]["result"] = "skipped"
     result = run("gate", "--results", str(results), "--needs-json", json.dumps(needs))

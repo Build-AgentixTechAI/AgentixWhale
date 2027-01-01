@@ -66,8 +66,8 @@ def test_hardening_matches_the_other_buildx_workflows():
     assert all(re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", ref) for ref in used)
     assert {ref for ref in used if ref.split("@")[0] in {r.split("@")[0] for r in shared}} <= shared
     assert re.search(r"^permissions:\n  contents: read$", TEXT, flags=re.MULTILINE)
-    assert TEXT.count("actions/checkout@") == TEXT.count("persist-credentials: false") == 5
-    assert TEXT.count("runs-on: ubuntu-24.04") == TEXT.count("timeout-minutes:") == 5
+    assert TEXT.count("actions/checkout@") == TEXT.count("persist-credentials: false") == 6
+    assert TEXT.count("runs-on: ubuntu-24.04") == TEXT.count("timeout-minutes:") == 6
 
 
 def test_the_planted_package_is_its_own_workspace_outside_the_root():

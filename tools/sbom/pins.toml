@@ -23,9 +23,9 @@ url = "https://github.com/CycloneDX/cyclonedx-rust-cargo/releases/download/cargo
 
 [gate]
 # Result files (<name>.result.json) the workspace scan must write, each with outcome "pass".
-required = ["sbom-workspace", "cargo-deny", "cargo-audit", "deny-waivers"]
+required = ["sbom-workspace", "cargo-deny", "cargo-audit", "deny-waivers", "patched-sbom"]
 # Jobs of the workflow whose result must be "success" in the gate job's toJSON(needs).
-required_jobs = ["selftest", "planted", "workspace-scan"]
+required_jobs = ["selftest", "planted", "workspace-scan", "patched"]
 
 [gate.tools]
 # The tool each required result must name. A pinned tool must also report the pinned version; tools/sbom is
@@ -34,3 +34,4 @@ sbom-workspace = "cargo-cyclonedx"
 cargo-deny = "cargo-deny"
 cargo-audit = "cargo-audit"
 deny-waivers = "tools/sbom"
+patched-sbom = "tools/sbom"

@@ -10,6 +10,9 @@
     python tools/sbom/check_supply_chain.py gate [--results <dir>] [--needs-json <json>]
     python tools/sbom/check_supply_chain.py record --out <dir> --check <name> --tool <tool> ...
     python tools/sbom/check_supply_chain.py planted --audit-report <json> --audit-exit <n> ...
+    python tools/sbom/check_supply_chain.py patched-crates
+    python tools/sbom/check_supply_chain.py patched-sbom --metadata <metadata.json> --out <patched.cdx.json>
+    python tools/sbom/check_supply_chain.py patched-download
 
 `advisories`, `deny-waivers` and `planted` take --waivers (default tools/sbom/waivers.toml) and --today
 (YYYY-MM-DD, default the UTC date). Exit 0 when clean (one "OK" line), 1 on any finding (one line each, input
@@ -32,6 +35,9 @@ import dev_only  # noqa: E402
 import dev_sbom  # noqa: E402
 import gate  # noqa: E402
 import manifest  # noqa: E402
+import patched_crates  # noqa: E402
+import patched_download  # noqa: E402
+import patched_sbom  # noqa: E402
 import planted  # noqa: E402
 import sbom_check  # noqa: E402
 import waivers as waivers_mod  # noqa: E402
@@ -97,6 +103,7 @@ def parser() -> argparse.ArgumentParser:
     sub.add_argument("--results-only", action="store_true", help="check the required results, not the jobs")
     _record_parser(subs)
     _planted_parser(subs)
+    _patched_parsers(subs)
     return top
 
 
@@ -119,6 +126,14 @@ def _planted_parser(subs) -> None:
     sub.add_argument("--deny-exit", type=int, required=True)
     sub.add_argument("--id", default=planted.PLANTED_ID)
     _policy_options(sub)
+
+
+def _patched_parsers(subs) -> None:
+    subs.add_parser("patched-crates", help="every path-patched crate is recorded and equals its upstream (offline)")
+    sub = subs.add_parser("patched-sbom", help="write the patched-crates SBOM from cargo metadata")
+    sub.add_argument("--metadata", type=Path, required=True, help="cargo metadata --format-version 1 output")
+    sub.add_argument("--out", type=Path, required=True)
+    subs.add_parser("patched-download", help="each recorded upstream is the real crates.io crate (network)")
 
 
 def report(command: str, findings: list[str], ok: str, notes: list[str] | None = None) -> int:
@@ -216,10 +231,27 @@ def cmd_planted(args) -> int:
     return report("planted", problems, f"{args.id} failed cargo-audit, cargo-deny and the 02#24 policy")
 
 
+def cmd_patched_crates(args) -> int:
+    findings, count = patched_crates.check(REPO)
+    return report("patched-crates", findings, f"{count} patched crates recorded and equal to their upstream")
+
+
+def cmd_patched_sbom(args) -> int:
+    findings, shipped, dev = patched_sbom.write(args.metadata, args.out)
+    return report("patched-sbom", findings, f"{shipped} shipped and {dev} dev-only patched crates in "
+                  f"{args.out.as_posix()}")
+
+
+def cmd_patched_download(args) -> int:
+    findings, count = patched_download.verify()
+    return report("patched-download", findings, f"{count} recorded upstreams equal crates.io")
+
+
 COMMANDS = {"sbom": cmd_sbom, "dev-sbom": cmd_dev_sbom, "advisories": cmd_advisories,
             "deny-waivers": cmd_deny_waivers,
             "manifest-attach": cmd_manifest, "manifest-verify": cmd_manifest, "gate": cmd_gate,
-            "record": cmd_record, "planted": cmd_planted}
+            "record": cmd_record, "planted": cmd_planted, "patched-crates": cmd_patched_crates,
+            "patched-sbom": cmd_patched_sbom, "patched-download": cmd_patched_download}
 
 
 def main(argv: list[str] | None = None) -> int:

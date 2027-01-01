@@ -1,0 +1,14 @@
+# 02#24, D-IMP-137 (2): the run-time load of syntect 5.3.0's bundled dumps with the B1 path patch, against the
+# crates.io 5.3.0 in the same test. Its own workspace (like fixtures/planted), so the root lock and the scans
+# never see it; its lock holds the unpatched syntect and bincode on purpose, as the reference.
+[package]
+name = "buildx-syntect-dump-load"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+stock = { package = "syntect", version = "=5.3.0", default-features = false, features = ["default-syntaxes", "default-themes", "regex-onig"] }
+patched = { package = "syntect", path = "../../../../patches/syntect-5.3.0", default-features = false, features = ["default-syntaxes", "default-themes", "regex-onig"] }

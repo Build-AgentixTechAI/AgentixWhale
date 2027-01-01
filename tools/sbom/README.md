@@ -110,6 +110,27 @@ severity and whether or not a fix exists, and on unmaintained and unsound crates
 only reports still fails the `cargo-deny` result. The owner settles such a finding with an upgrade, or with a
 deny.toml ignore plus an expiring waiver in `waivers.toml`.
 
+## Path-patched crates (D-IMP-137)
+
+Root `Cargo.toml` replaces four crates.io crates with copies under `patches/`: B1 syntect 5.3.0 (bincode ->
+serde-wincode, RUSTSEC-2025-0141), H1 cucumber 0.23.0 (humantime -> jiff, RUSTSEC-2026-0542, dev-only),
+crossterm 0.29.0 and unicode-width 0.2.2. Cargo.lock lists them with no source, so the SBOM cross-check and
+the dev SBOM above do not see them. Three checks cover them instead:
+
+- `patched-crates` (offline, `patched_crates.py`, record `patched_crates.toml`): every path patch is recorded;
+  the copy's manifest, the source-less lock entry and `patches/PATCHES.md` agree; for B1 and H1 every file
+  equals the crates.io crate except the recorded changes, and no file is added.
+- `patched-download` (network, `patched_download.py`): each recorded checksum is the crates.io archive's, and
+  for B1 and H1 the archive's file set and hashes are the record's. Nothing from the archive is written or run.
+- `patched-sbom` (workspace scan, `patched_sbom.py`): `sbom-patched/workspace-patched-crates.cdx.json` lists
+  every patched crate the workspace reaches (shipped `required`, dev-only `excluded`, purl of the crates.io
+  version, upstream sha256); a path package outside the members that is not recorded fails.
+
+The `patched` job runs the first two and `fixtures/dump-load` (its own workspace): syntect 5.3.0's bundled
+dumps load with the B1 patch exactly as with the crates.io 5.3.0 (every syntax, every theme, the highlighted
+spans of a fixed line set for every syntax under every theme), and a dump written by either crate loads in the
+other. cargo-audit still matches a source-less package by name and version (rustsec 0.34 `Query::package`).
+
 ## Run the tests
 
     export UV_CACHE_DIR=$HOME/.cache/uv
