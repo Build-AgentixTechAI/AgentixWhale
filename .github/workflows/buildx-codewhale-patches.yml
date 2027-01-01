@@ -103,6 +103,8 @@ jobs:
         run: |
           cargo test -p codewhale-engine --locked --lib execpolicy_required
           cargo test -p codewhale-engine --locked --test host_exec_policy_latch
+      - name: Contained runner on Windows (a grandchild stays in the Job and dies with a stopped run, GATES.md section 2)
+        run: cargo test -p codewhale-runtime --locked --lib process_tree::windows_tests -- --test-threads=1
 
   # Heavyweight: builds the codewhale binary and the tui crate. Dispatch only (engine/GATES.md sections 3 and
   # the patch 2 follow-ups), never on push.

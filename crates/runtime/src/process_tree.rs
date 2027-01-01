@@ -1338,3 +1338,231 @@ mod admitted_execution_tests {
         assert_eq!(result.output.stdout, b"answer");
     }
 }
+
+/// BuildX 02#2, `engine/GATES.md` §2 "Contained runner": on Windows a child that
+/// starts a grandchild leaves no process outside the Job, and stopping the run
+/// ends the grandchild. Uses the real `ProcessTree::attach_tokio`; only the
+/// Job handle is read, to list the Job's processes.
+#[cfg(all(test, windows))]
+mod windows_tests {
+    use super::*;
+    use std::time::Duration;
+    use windows::Win32::Foundation::{FILETIME, WAIT_OBJECT_0};
+    use windows::Win32::System::Diagnostics::ToolHelp::{
+        PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS,
+    };
+    use windows::Win32::System::JobObjects::{
+        JobObjectBasicProcessIdList, QueryInformationJobObject,
+    };
+    use windows::Win32::System::Threading::{
+        GetProcessTimes, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE,
+        PROCESS_TERMINATE, TerminateProcess, WaitForSingleObject,
+    };
+
+    /// Same layout as `JOBOBJECT_BASIC_PROCESS_ID_LIST`, with room for 64 ids.
+    #[repr(C)]
+    struct JobIds {
+        assigned: u32,
+        listed: u32,
+        ids: [usize; 64],
+    }
+
+    fn job_process_ids(job: HANDLE) -> Vec<u32> {
+        let mut list = JobIds {
+            assigned: 0,
+            listed: 0,
+            ids: [0; 64],
+        };
+        // SAFETY: `list` is live, writable and its size is passed; `job` is a live Job handle.
+        unsafe {
+            QueryInformationJobObject(
+                Some(job),
+                JobObjectBasicProcessIdList,
+                &mut list as *mut JobIds as *mut core::ffi::c_void,
+                std::mem::size_of::<JobIds>() as u32,
+                None,
+            )
+        }
+        .expect("query the Job's process list");
+        assert_eq!(
+            list.assigned, list.listed,
+            "the Job's process list was cut short"
+        );
+        list.ids[..list.listed as usize]
+            .iter()
+            .map(|&id| id as u32)
+            .collect()
+    }
+
+    /// Creation time of a live process, `None` when it is gone or cannot be opened.
+    fn created_at(pid: u32) -> Option<u64> {
+        // SAFETY: the returned handle is owned here and closed below.
+        let process = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) }.ok()?;
+        let (mut created, mut exited, mut kernel, mut user) = (
+            FILETIME::default(),
+            FILETIME::default(),
+            FILETIME::default(),
+            FILETIME::default(),
+        );
+        // SAFETY: all four out-pointers are live; `process` is a live handle.
+        let times =
+            unsafe { GetProcessTimes(process, &mut created, &mut exited, &mut kernel, &mut user) };
+        // SAFETY: `process` is owned here and not used after.
+        let _ = unsafe { CloseHandle(process) };
+        times.ok()?;
+        Some((u64::from(created.dwHighDateTime) << 32) | u64::from(created.dwLowDateTime))
+    }
+
+    /// Every process the toolhelp snapshot shows as descended from `root`. A
+    /// parent id can be a reused pid, so a process created before `root` is
+    /// not its descendant.
+    fn descendants(root: u32) -> Vec<u32> {
+        // SAFETY: the returned handle is owned here and closed below.
+        let snapshot = unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) }
+            .expect("toolhelp process snapshot");
+        let mut pairs = Vec::new();
+        let mut entry = PROCESSENTRY32W {
+            dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32,
+            ..Default::default()
+        };
+        // SAFETY: `entry` is live with dwSize initialized above.
+        let mut next = unsafe { Process32FirstW(snapshot, &mut entry) };
+        while next.is_ok() {
+            pairs.push((entry.th32ProcessID, entry.th32ParentProcessID));
+            // SAFETY: as above.
+            next = unsafe { Process32NextW(snapshot, &mut entry) };
+        }
+        // SAFETY: `snapshot` is owned here and not used after.
+        let _ = unsafe { CloseHandle(snapshot) };
+        let root_created = created_at(root).expect("the contained child is alive");
+        let mut found = Vec::new();
+        let mut frontier = vec![root];
+        while let Some(parent) = frontier.pop() {
+            for &(pid, ppid) in &pairs {
+                if ppid == parent
+                    && pid != root
+                    && !found.contains(&pid)
+                    && created_at(pid).is_some_and(|created| created >= root_created)
+                {
+                    found.push(pid);
+                    frontier.push(pid);
+                }
+            }
+        }
+        found
+    }
+
+    #[derive(Default)]
+    struct Seen {
+        child: Option<u32>,
+        grandchild: Option<u32>,
+        grandchild_handle: Option<HANDLE>,
+        job_ids: Vec<u32>,
+        descendants: Vec<u32>,
+    }
+
+    #[tokio::test]
+    async fn a_grandchild_of_contained_output_stays_in_the_job_and_dies_with_the_stopped_run() {
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let pid_file = tmp.path().join("grandchild.pid");
+        let mut cmd = tokio::process::Command::new("powershell.exe");
+        cmd.args([
+            "-NoLogo",
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "$p = Start-Process -FilePath powershell.exe -WindowStyle Hidden -PassThru \
+             -ArgumentList '-NoLogo','-NoProfile','-NonInteractive','-Command','Start-Sleep -Seconds 300'; \
+             Set-Content -Path grandchild.pid -Value $p.Id -NoNewline; Wait-Process -Id $p.Id",
+        ])
+        .current_dir(tmp.path());
+        let job = std::cell::Cell::new(None::<HANDLE>);
+        let seen = std::cell::RefCell::new(Seen::default());
+        let stop = async {
+            let grandchild = loop {
+                if let Some(pid) = std::fs::read_to_string(&pid_file)
+                    .ok()
+                    .and_then(|text| text.trim().parse::<u32>().ok())
+                {
+                    break pid;
+                }
+                tokio::time::sleep(Duration::from_millis(20)).await;
+            };
+            let mut seen = seen.borrow_mut();
+            seen.grandchild = Some(grandchild);
+            // SAFETY: the returned handle is owned by the test and closed at its end.
+            seen.grandchild_handle =
+                unsafe { OpenProcess(PROCESS_SYNCHRONIZE | PROCESS_TERMINATE, false, grandchild) }
+                    .ok();
+            seen.job_ids = job_process_ids(job.get().expect("the Job was attached"));
+            seen.descendants = descendants(seen.child.expect("the child was spawned"));
+        };
+        let run = tokio::time::timeout(
+            Duration::from_secs(60),
+            contained_run(&mut cmd, None, stop, |child| {
+                let tree = ProcessTree::attach_tokio(child)?;
+                job.set(Some(tree.job.handle));
+                seen.borrow_mut().child = child.id();
+                Ok(tree)
+            }),
+        )
+        .await
+        .expect("stop must end the run")
+        .expect("contained run");
+
+        let seen = seen.into_inner();
+        if !run.stopped {
+            // The fixture ended on its own, so its tree was released: end its sleeper before failing.
+            if let Some(pid) = std::fs::read_to_string(&pid_file)
+                .ok()
+                .and_then(|text| text.trim().parse::<u32>().ok())
+            {
+                // SAFETY: the returned handle is owned here and closed below.
+                if let Ok(process) = unsafe { OpenProcess(PROCESS_TERMINATE, false, pid) } {
+                    // SAFETY: `process` is a live handle with PROCESS_TERMINATE access, closed once.
+                    unsafe {
+                        let _ = TerminateProcess(process, 1);
+                        let _ = CloseHandle(process);
+                    }
+                }
+            }
+            panic!("the run ended before stop fired: {:?}", run.output);
+        }
+        let grandchild_handle = seen.grandchild_handle.expect("the grandchild was opened");
+        // SAFETY: `grandchild_handle` is a live handle with SYNCHRONIZE access.
+        let ended = unsafe { WaitForSingleObject(grandchild_handle, 5_000) } == WAIT_OBJECT_0;
+        if !ended {
+            // Do not leak the fixture when the assertion is about to fail.
+            // SAFETY: as above, with PROCESS_TERMINATE access.
+            let _ = unsafe { TerminateProcess(grandchild_handle, 1) };
+        }
+        // SAFETY: owned by the test and not used after.
+        let _ = unsafe { CloseHandle(grandchild_handle) };
+
+        let child = seen.child.expect("the child was spawned");
+        let grandchild = seen.grandchild.expect("the grandchild wrote its pid");
+        assert!(run.stopped, "the run ended before stop fired");
+        assert!(
+            seen.job_ids.contains(&child),
+            "the child is not in the Job: {:?}",
+            seen.job_ids
+        );
+        assert!(
+            seen.descendants.contains(&grandchild),
+            "the snapshot does not show the grandchild under the child: {:?}",
+            seen.descendants
+        );
+        let outside: Vec<u32> = seen
+            .descendants
+            .iter()
+            .copied()
+            .filter(|pid| !seen.job_ids.contains(pid))
+            .collect();
+        assert!(
+            outside.is_empty(),
+            "processes outside the Job: {outside:?} (Job: {:?})",
+            seen.job_ids
+        );
+        assert!(ended, "the grandchild outlived the stopped run");
+    }
+}

@@ -28,8 +28,14 @@ Verified as a dry run in a throwaway worktree, not pushed:
   02#2 gate for patch 5.
 - **ConPTY:** the PTY spawns (`shell.rs:3572`, `terminal_session.rs:426`) cannot take `CREATE_NO_WINDOW`; the
   same enumeration with a `tty: true` shell call proves or disproves that a ConPTY child opens no window.
-- **Contained runner:** a `#[cfg(windows)]` test that `contained_output` of a child which starts a grandchild
-  leaves no process outside the Job (the Job's process list against a toolhelp snapshot).
+- **Contained runner:** written (2 Jan 2027), stand-alone: it needs neither the scripted provider (02#3) nor an
+  engine turn. `process_tree::windows_tests` in `crates/runtime/src/process_tree.rs` runs the real
+  `contained_run` with `ProcessTree::attach_tokio`: a PowerShell child starts a hidden PowerShell grandchild, the
+  Job's own process list (`JobObjectBasicProcessIdList`) is checked against a toolhelp snapshot of the child's
+  descendants (created after the child, so a reused parent id does not count), and the stopped run must end the
+  grandchild within 5 s. The `windows-compile` job runs it; not compiled or run yet (no Windows host here, no
+  Windows compile on the Mac), so there is no Windows result. The no-console-window and ConPTY cases above stay
+  with 02#3.
 - **Patch 1 on Windows:** written (1 Jan 2027). The `Required` and latch tests run on every platform with a
   marker command that creates an empty file without redirection: `touch` on Unix, `New-Item -ItemType File`
   under PowerShell and `copy nul` under cmd on Windows (the dispatcher's shell). The `windows-compile` job runs
