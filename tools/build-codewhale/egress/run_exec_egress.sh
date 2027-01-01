@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # The CLI-only egress check of 02#2 (02 §5.11, engine/GATES.md section 5), for a Linux CI job that already built
 # target/debug/codewhale and has strace. Nothing here can reach outside the runner:
-# - enforcement: the checks run in a fresh network namespace (unprivileged `unshare -rn`, else `sudo -n unshare -n`)
-#   with only `lo` up and no route; the script verifies that before anything runs. No host firewall or host
+# - enforcement: the checks run in a fresh unprivileged network namespace (`unshare -rn`, never sudo), proved by
+#   its own identity and by having only a down `lo` and no route before `lo` is brought up. No host firewall or host
 #   interface is touched. An attempt to reach another address fails with ENETUNREACH and sends no packet.
 # - evidence: strace records connect/sendto/sendmsg/sendmmsg and io_uring_setup of the whole process tree;
 #   check_egress.py fails on any destination other than 127.0.0.1, on unreadable records, on io_uring, on an
@@ -19,7 +19,9 @@ work=""
 model_pid=""
 fail() { echo "egress: $*"; exit 1; }
 cleanup() {
-  if [[ "$model_pid" =~ ^[1-9][0-9]*$ ]]; then kill -- "$model_pid" 2>/dev/null || true; fi
+  if [[ "$model_pid" =~ ^[1-9][0-9]*$ ]] && grep -qa loopback_model.py "/proc/$model_pid/cmdline" 2>/dev/null; then
+    kill -- "$model_pid" 2>/dev/null || true  # only our own stand-in, never a recycled PID
+  fi
   if [[ -n "$work" && -d "$work" && "$(basename "$work")" == egress.* ]]; then rm -rf -- "$work"; fi
 }
 trap cleanup EXIT
@@ -30,32 +32,28 @@ bin="${CODEWHALE_BIN:-target/debug/codewhale}"
 [ -x "$bin" ] || fail "the codewhale binary $bin is not executable"
 bin="$(realpath "$bin")"
 
-if [ "${EGRESS_IN_NETNS:-}" != 1 ]; then
-  export EGRESS_IN_NETNS=1 CODEWHALE_BIN="$bin"
-  if unshare -rn true 2>/dev/null; then
-    exec unshare -rn bash "$0"
-  elif sudo -n unshare -n true 2>/dev/null; then
-    exec sudo -n unshare -n -- env EGRESS_IN_NETNS=1 CODEWHALE_BIN="$bin" PATH="$PATH" \
-      EGRESS_UID="$(id -u)" EGRESS_GID="$(id -g)" bash "$0"
-  fi
-  fail "no network namespace is available (neither unshare -rn nor sudo -n unshare -n)"
+# Enter a fresh network namespace, unprivileged only (no sudo: repository code never runs as root). No flag or
+# environment variable decides whether we are isolated: the inner half proves it itself before touching a link.
+if [ "${1:-}" != "--inner" ]; then
+  outer_ns="$(readlink /proc/self/ns/net 2>/dev/null)" || fail "cannot read this process's network namespace"
+  unshare -rn true 2>/dev/null || fail "an unprivileged network namespace is not available (unshare -rn failed)"
+  exec unshare -rn -- bash "$0" --inner "$outer_ns"
 fi
-
-# Inside the namespace: loopback up, nothing else.
-ip link set lo up || fail "cannot bring lo up in the namespace"
+inner_ns="$(readlink /proc/self/ns/net 2>/dev/null)" || fail "cannot read the namespace's identity"
+[ -n "${2:-}" ] && [ "$inner_ns" != "$2" ] || fail "not in a new network namespace ($inner_ns)"
 links="$(ip -o link show)" || fail "cannot list the namespace's interfaces"
-up="$(printf '%s\n' "$links" | awk -F': ' '$2 != "lo" && $3 ~ /[<,]UP[,>]/ {print $2}')"
-[ -z "$up" ] || fail "the namespace has other interfaces up: $up"  # down tunnel devices (sit0, tunl0) carry nothing
+names="$(printf '%s\n' "$links" | awk -F': ' 'NF > 1 {print $2}')"
+[ "$names" = "lo" ] || fail "the namespace has interfaces other than lo: $names"
+printf '%s\n' "$links" | grep -q 'state DOWN' || fail "lo is not down in the fresh namespace"
 routes4="$(ip route show)" || fail "cannot list IPv4 routes"
 routes6="$(ip -6 route show)" || fail "cannot list IPv6 routes"
-[ -z "$routes4" ] || fail "the namespace has IPv4 routes: $routes4"
-[ -z "$(printf '%s\n' "$routes6" | grep -v -e '^::1 ' -e '^$' || true)" ] || fail "the namespace has IPv6 routes"
+[ -z "$routes4$routes6" ] || fail "the fresh namespace already has routes"
+ip link set lo up || fail "cannot bring lo up in the namespace"
+[ -z "$(ip route show)" ] || fail "the namespace has IPv4 routes after lo up"
+[ -z "$(ip -6 route show | grep -v -e '^::1 ' -e '^$' || true)" ] || fail "the namespace has IPv6 routes beyond ::1"
 as_user=()
-if [ -n "${EGRESS_UID:-}" ]; then as_user=(setpriv "--reuid=$EGRESS_UID" "--regid=$EGRESS_GID" --init-groups --); fi
 
 work="$(mktemp -d "${TMPDIR:-/tmp}/egress.XXXXXX")"
-chmod 755 "$work"
-[ -z "${EGRESS_UID:-}" ] || chown "$EGRESS_UID:$EGRESS_GID" "$work"
 
 "${as_user[@]}" python3 -I "$here/loopback_model.py" --port-file "$work/port" --log "$work/model.log" &
 model_pid=$!
@@ -78,16 +76,17 @@ PY
 }
 check() { python3 -I "$here/check_egress.py" --trace "$1" --model-port "$port" --model-log "$work/model.log" "${@:2}"; }
 
+: > "$work/model.log"
 timeout 60 "${as_user[@]}" strace -f -q -e "trace=$TRACE_SET" -o "$work/positive.trace" python3 -I -c "$(client False)"
 check "$work/positive.trace" || fail "the positive control did not pass"
 
+: > "$work/model.log"
 timeout 60 "${as_user[@]}" strace -f -q -e "trace=$TRACE_SET" -o "$work/negative.trace" python3 -I -c "$(client True)"
 check "$work/negative.trace" --expect-egress-to 192.0.2.1 || fail "the negative control was not refused as expected"
 
 : > "$work/model.log"
 mkdir -p "$work/home" "$work/engine" "$work/workspace" "$work/tmp"
 : > "$work/config.toml"
-[ -z "${EGRESS_UID:-}" ] || chown -R "$EGRESS_UID:$EGRESS_GID" "$work"
 (cd "$work/workspace" && timeout 300 "${as_user[@]}" env -i PATH="$PATH" TMPDIR="$work/tmp" HOME="$work/home" USERPROFILE="$work/home" \
    CODEWHALE_HOME="$work/engine" CODEWHALE_CONFIG_PATH="$work/config.toml" \
    DEEPSEEK_API_KEY="synthetic-egress-key" DEEPSEEK_BASE_URL="http://127.0.0.1:$port/v1" \

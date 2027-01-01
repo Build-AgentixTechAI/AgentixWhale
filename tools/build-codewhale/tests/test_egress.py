@@ -185,7 +185,7 @@ def _bin_dir(tmp_path, *names):
     d.mkdir(exist_ok=True)
     for name in names:
         real = subprocess.run(["bash", "-c", f"command -v {name}"], capture_output=True, text=True).stdout.strip()
-        if real:
+        if real.startswith("/") and not (d / name).is_symlink():
             (d / name).symlink_to(real)
     return str(d)
 
@@ -209,4 +209,42 @@ def test_the_runner_refuses_a_missing_binary(tmp_path):
     result = _runner(tmp_path, [str(fake), _bin_dir(tmp_path, *BASICS)], CODEWHALE_BIN=str(tmp_path / "missing"))
     assert result.returncode != 0
     assert "codewhale binary" in result.stdout + result.stderr
+    assert not list(tmp_path.glob("egress.*"))
+
+
+def _fakes(tmp_path, unshare_exit):
+    fake = tmp_path / "fakebin"
+    fake.mkdir(exist_ok=True)
+    for name, body in (("strace", "exit 0"), ("unshare", f"exit {unshare_exit}"), ("codewhale", "exit 0")):
+        (fake / name).write_text(f"#!/bin/sh\n{body}\n")
+        (fake / name).chmod(0o755)
+    return fake
+
+
+def test_an_inherited_namespace_flag_is_ignored_and_a_failed_namespace_stops_the_runner(tmp_path):
+    fake = _fakes(tmp_path, 1)
+    for env in ({}, {"EGRESS_IN_NETNS": "1", "EGRESS_UID": "0"}):
+        result = _runner(tmp_path, [str(fake), _bin_dir(tmp_path, *BASICS, "readlink", "awk")],
+                         CODEWHALE_BIN=str(fake / "codewhale"), **env)
+        assert result.returncode != 0
+        output = result.stdout + result.stderr
+        assert "network namespace" in output, output
+        assert not list(tmp_path.glob("egress.*"))
+
+
+def test_the_inner_half_refuses_when_it_cannot_prove_a_fresh_namespace(tmp_path):
+    fake = _fakes(tmp_path, 1)
+    sentinel = subprocess.Popen(["sleep", "30"])
+    try:
+        result = subprocess.run(
+            ["bash", str(EGRESS / "run_exec_egress.sh"), "--inner", "net:[4026531840]"], capture_output=True,
+            text=True, timeout=30,
+            env={"PATH": os.pathsep.join([str(fake), _bin_dir(tmp_path, *BASICS, "readlink", "awk", "ip")]),
+                 "TMPDIR": str(tmp_path), "CODEWHALE_BIN": str(fake / "codewhale")})
+        assert sentinel.poll() is None
+    finally:
+        sentinel.kill()
+        sentinel.wait()
+    assert result.returncode != 0
+    assert any(text in result.stdout for text in ("namespace", "interfaces other than lo", "cannot list")), result.stdout
     assert not list(tmp_path.glob("egress.*"))

@@ -63,9 +63,9 @@ the library session; the exec run of the `codewhale` binary with every telemetry
 
 **CLI-only part, prepared (not run; no runtime proof yet):** `tools/build-codewhale/egress/` (needs neither 02#3
 nor 02#12). `run_exec_egress.sh` for a Linux job that built `target/debug/codewhale` and has `strace`:
-- **Enforcement:** it re-executes itself in a fresh network namespace (unprivileged `unshare -rn`, else
-  `sudo -n unshare -n` with the commands run back as the runner user through `setpriv`), brings `lo` up and checks
-  there is no other interface and no route before anything runs. No host firewall or interface is touched; a packet
+- **Enforcement:** it re-executes itself in a fresh unprivileged network namespace (`unshare -rn`, never sudo;
+  repository code never runs as root). No flag decides isolation: the inner half proves it, a namespace identity
+  different from the caller's, only `lo`, down, and no route, before it brings `lo` up; otherwise it stops. No host firewall or interface is touched; a packet
   to any other address fails with ENETUNREACH and never leaves the runner.
 - **Evidence:** `strace -f -q -e trace=connect,sendto,sendmsg,sendmmsg,io_uring_setup` (one `-q`: `-qq` drops the exit records), judged by
   `check_egress.py` with typed findings: `egress` (any destination other than exactly 127.0.0.1, per §5.11; `::1`
@@ -89,7 +89,9 @@ nor 02#12). `run_exec_egress.sh` for a Linux job that built `target/debug/codewh
   records, sendto/sendmsg/sendmmsg, IPv4-mapped, unreadable and io_uring fail closed, incomplete traces, the negative
   control not satisfiable by another failure, the stand-in on loopback, and the runner's early refusals with no
   work directory left and no collateral signal). Against the previous version (`f70dd688e`) 20 of the 23 fail.
-- To run it: one step after `Build the codewhale binary` in the dispatch-only `acceptance` job, with `strace` and
+- To run it: `workflow_dispatch` of `buildx-codewhale-patches.yml` with `mode=egress`, which runs only the
+  `egress` job (it builds the locked `codewhale` CLI, installs `strace` through `scripts/ci/ci-apt-install.sh`,
+  and runs the check). Previously planned as a step of the `acceptance` job, with `strace` and
   the namespace tools present on the runner image (the job may install `strace` from the runner's package mirror;
   that is a workflow change for the root to coordinate). Unverified until then: that the runner allows the
   namespace, and that `codewhale exec` accepts this environment and prints the reply to stdout.
