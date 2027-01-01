@@ -9,7 +9,7 @@ name: BuildX Codewhale patches (02#2)
 
 on:
   push:
-    branches: [buildx/02-2-pinned-build]
+    branches: [buildx/02-2-pinned-build, buildx/02-2-pinned-build-rebased-20270101]
   pull_request:
     branches: [buildx/main]
     paths: ["crates/**", "engine/**", "tools/build-codewhale/**", "Cargo.toml", "Cargo.lock"]
