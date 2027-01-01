@@ -233,7 +233,10 @@ def cmd_planted(args) -> int:
 
 def cmd_patched_crates(args) -> int:
     findings, count = patched_crates.check(REPO)
-    return report("patched-crates", findings, f"{count} patched crates recorded and equal to their upstream")
+    verified = patched_crates.verified_count()
+    return report("patched-crates", findings, f"{count} patched crates recorded; {verified} compared file by file with "
+                  f"their upstream outside their recorded changes, {count - verified} recorded only (manifest, "
+                  f"lock entry, PATCHES.md)")
 
 
 def cmd_patched_sbom(args) -> int:

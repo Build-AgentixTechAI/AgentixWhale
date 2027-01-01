@@ -18,7 +18,8 @@ name: BuildX supply chain (SBOM and dependency scanning)
 # - gate: always runs and checks every required job and result (tools/sbom/pins.toml [gate]).
 #
 # The tools are release binaries pinned by version and sha256 below; tools/sbom/tests/test_workflow.py fails
-# when these values differ from tools/sbom/pins.toml. Nothing is built: the tools read cargo metadata and the lock.
+# when these values differ from tools/sbom/pins.toml. The scans build nothing: the tools read cargo metadata and the
+# lock. The patched and tiny-http-tests jobs build and run their tests.
 # A separate workflow so buildx-ci.yml (02#1) is untouched.
 
 on:

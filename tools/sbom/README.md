@@ -119,7 +119,9 @@ the dev SBOM above do not see them. Three checks cover them instead:
 
 - `patched-crates` (offline, `patched_crates.py`, record `patched_crates.toml`): every path patch is recorded;
   the copy's manifest, the source-less lock entry and `patches/PATCHES.md` agree; for B1 and H1 every file
-  equals the crates.io crate except the recorded changes, and no file is added.
+  equals the crates.io crate except the files listed as changed, and no file outside that list is added. The
+  contents of the listed changed files are not pinned (follow-up). crossterm and unicode-width are trimmed
+  copies, recorded only: manifest, lock entry and PATCHES.md, not their files.
 - `patched-download` (network, `patched_download.py`): each recorded checksum is the crates.io archive's, and
   for B1 and H1 the archive's file set and hashes are the record's. Nothing from the archive is written or run.
 - `patched-sbom` (workspace scan, `patched_sbom.py`): `sbom-patched/workspace-patched-crates.cdx.json` lists
@@ -128,8 +130,9 @@ the dev SBOM above do not see them. Three checks cover them instead:
 
 The `patched` job runs the first two and `fixtures/dump-load` (its own workspace): syntect 5.3.0's bundled
 dumps load with the B1 patch exactly as with the crates.io 5.3.0 (every syntax, every theme, the highlighted
-spans of a fixed line set for every syntax under every theme), and a dump written by either crate loads in the
-other. cargo-audit still matches a source-less package by name and version (rustsec 0.34 `Query::package`).
+spans of a fixed line set for every syntax under every theme). It also cross-reads a `SyntaxSet` dump written
+by either crate in the other; that covers the outer encoding only, because the per-syntax contexts are carried
+as the bundled bincode bytes (`serialized_lazy_contexts`), and theme dumps are not re-written. cargo-audit still matches a source-less package by name and version (rustsec 0.34 `Query::package`).
 
 ## Run the tests
 
@@ -158,12 +161,12 @@ format; its advisory id is illustrative. The SBOM fixture is hand-written Cyclon
   the 50 others are reached only by workspace dev-dependencies (cucumber, insta, tiny_http, rio-vt and their
   dependencies), which cargo-cyclonedx leaves out. They are now listed in the separate dev-only SBOM (above);
   the first run that writes it is the test of the workflow step.
-- deny.toml ignores three advisories (RUSTSEC-2025-0141, RUSTSEC-2026-0543, RUSTSEC-2026-0542) and
-  `waivers.toml` records no waiver, so `deny-waivers` fails on the real deny.toml today. The owner decided on
-  1 Jan 2027: no waivers, and the dependencies are replaced. No stable release allows that yet: syntect 5.3.0
-  needs bincode for any parsing (upstream main has moved to serde-wincode, not released), cucumber 0.23.0 needs
-  humantime (upstream PRs 413 and 414 are open), and chrono is used directly by 20 workspace crates and by
-  oauth2 5.x. The ignores stay until each is gone from Cargo.lock, so the gate stays red.
+- deny.toml now ignores one advisory, RUSTSEC-2026-0543 (chrono), and `waivers.toml` records no waiver, so
+  `deny-waivers` fails on the real deny.toml. The owner decided on 1 Jan 2027: no waivers, and the dependencies
+  are replaced. bincode (RUSTSEC-2025-0141) and humantime (RUSTSEC-2026-0542) are replaced by the B1 and H1
+  path patches (D-IMP-137, above) and their ignores are gone. chrono is used directly by 20 workspace crates and
+  by oauth2 5.x, with no released replacement, so its ignore stays and the gate stays red until the chrono
+  migration is done.
 - The dev-only SBOM as the inventory of the packages only dev-dependencies reach: approved by the owner on
   1 Jan 2027.
 - The release manifest: 02#23 has not defined it, so no release carries an SBOM yet. `manifest.py` is ready.

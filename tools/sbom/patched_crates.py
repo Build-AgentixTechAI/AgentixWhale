@@ -126,6 +126,12 @@ def check_one(crate: dict, root: Path, patched: dict[str, str], locked: set[tupl
     return findings
 
 
+def verified_count(record: Path = RECORD) -> int:
+    """How many recorded crates are compared file by file (`verify_files = true`)."""
+    crates, problems = load_record(record)
+    return 0 if problems else sum(1 for c in crates if c.get("verify_files") is True)
+
+
 def check(root: Path, record: Path = RECORD) -> tuple[list[str], int]:
     """(findings, number of patched crates checked)."""
     crates, findings = load_record(record)
