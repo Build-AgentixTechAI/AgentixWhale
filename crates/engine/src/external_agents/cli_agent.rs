@@ -689,6 +689,8 @@ pub fn run_cli_turn_blocking(
         use std::os::unix::process::CommandExt;
         command.process_group(0);
     }
+    // BuildX patch 5: no console window on Windows.
+    codewhale_util::utils::suppress_console_window(&mut command);
 
     let mut child = command
         .spawn()

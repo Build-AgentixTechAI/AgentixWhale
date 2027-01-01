@@ -378,6 +378,11 @@ impl ShellDispatcher {
     pub fn build_command(&self, shell_command: &str) -> Command {
         let (program, args) = self.build_command_parts(shell_command);
         let mut cmd = Command::new(program);
+        // BuildX patch 5: no console window on Windows.
+        #[cfg(windows)]
+        {
+            cmd.creation_flags(0x0800_0000);
+        }
         if matches!(self.kind, ShellKind::Cmd) {
             #[cfg(windows)]
             {

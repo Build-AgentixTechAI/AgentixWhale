@@ -84,8 +84,10 @@ fn detect_recorder() -> Option<Recorder> {
         candidates
             .iter()
             .find(|r| {
-                Command::new(r.cmd)
-                    .arg("--version")
+                let mut cmd = Command::new(r.cmd);
+                // BuildX patch 5: no console window on Windows.
+                codewhale_util::utils::suppress_console_window(&mut cmd);
+                cmd.arg("--version")
                     .stdin(Stdio::null())
                     .stdout(Stdio::null())
                     .stderr(Stdio::null())
@@ -160,7 +162,10 @@ pub fn record_audio() -> Option<(Vec<i16>, Duration)> {
     let recorder = detect_recorder()?;
     let start = std::time::Instant::now();
 
-    let mut child = Command::new(recorder.cmd)
+    let mut cmd = Command::new(recorder.cmd);
+    // BuildX patch 5: no console window on Windows.
+    codewhale_util::utils::suppress_console_window(&mut cmd);
+    let mut child = cmd
         .args(recorder.pipe_args)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -479,7 +484,10 @@ fn transcribe_local_whisper_blocking(
     let audio = dir.path().join("recording.wav");
     let transcript = dir.path().join("transcript");
     std::fs::write(&audio, wav).map_err(|e| e.to_string())?;
-    let status = Command::new(bin)
+    let mut cmd = Command::new(bin);
+    // BuildX patch 5: no console window on Windows.
+    codewhale_util::utils::suppress_console_window(&mut cmd);
+    let status = cmd
         .arg("--file")
         .arg(audio)
         .arg("--model")
@@ -1310,6 +1318,8 @@ async fn synthesize_os(
         .await
         .map_err(|err| VoiceTtsError::SynthesisFailed(err.to_string()))?;
     let mut command = tokio::process::Command::new(helper);
+    // BuildX patch 5: no console window on Windows.
+    codewhale_util::utils::suppress_tokio_console_window(&mut command);
     if cfg!(target_os = "macos") {
         command
             .args(["--file-format=WAVE", "--data-format=LEI16@22050", "-f"])
@@ -1382,6 +1392,8 @@ pub async fn play_voice_wav(audio: &[u8]) -> Result<(), VoiceTtsError> {
         .await
         .map_err(|err| VoiceTtsError::SynthesisFailed(err.to_string()))?;
     let mut command = tokio::process::Command::new(helper);
+    // BuildX patch 5: no console window on Windows.
+    codewhale_util::utils::suppress_tokio_console_window(&mut command);
     if cfg!(windows) {
         command.args(["-NoProfile", "-NonInteractive", "-Command",
             "$ErrorActionPreference='Stop'; $s=New-Object System.Media.SoundPlayer; $s.SoundLocation=$env:CW_SPEECH_WAV; $s.PlaySync()"])

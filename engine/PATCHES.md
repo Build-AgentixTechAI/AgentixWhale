@@ -12,7 +12,7 @@ without an applied patch listing it, on a listed file that does not differ, and 
 | 2 | Telemetry off by default, writing nothing | applied |
 | 3 | Spill and home paths | applied (not compiled locally; CI) |
 | 4 | `retry_after_ms` in `ErrorEnvelope` | applied |
-| 5 | No console windows | pending (site audit below, not written) |
+| 5 | No console windows | applied (compiled on Windows by CI only) |
 
 What "compiled" means here: the crates named as compiled were built and their tests run on macOS (Rust 1.100.0,
 `--locked --offline`). Everything else, including every change inside `crates/engine`, has **not been compiled
@@ -215,7 +215,16 @@ patch**:
   `crates/sandbox/src/lib.rs:547-581`) use portable_pty's ConPTY on Windows, which has no `creation_flags`; that a
   ConPTY child opens no window is **unverified** and is part of the Windows test.
 
-The file list in `codewhale.lock` grows to the sites above when the patch is written.
+**As written (1 Jan 2027):** `contained_run_with_limits` uses `configure_contained_command` (suspended plus no
+window) and resumes the child only after the Job is attached, as `spawn_contained_tokio` does; `fleet/agents.rs`
+is covered through it. The 21 other sites set `CREATE_NO_WINDOW` on the same Command before it runs: through
+`codewhale_util::utils::suppress_console_window` / `suppress_tokio_console_window` in `engine` and `runtime`
+(which already depend on `codewhale-util`), inline under `#[cfg(windows)]` in `lane`, `memory` and `sandbox` (no
+new dependency). None of them set other creation flags, so nothing is overwritten; each carries a
+`BuildX patch 5` comment. All of it is `cfg(windows)`: the Linux job cannot compile it, the Windows job of
+`buildx-codewhale-patches.yml` checks it, and the plan's window-enumeration test (a scripted turn opens no
+console window) is not written yet; the ConPTY path is still unverified.
+Files: `crates/engine/src/external_agents/cli_agent.rs`, `crates/engine/src/fleet/host.rs`, `crates/engine/src/hooks/worktree_setup.rs`, `crates/engine/src/operate.rs`, `crates/engine/src/tools/resource_admission.rs`, `crates/engine/src/voice.rs`, `crates/lane/src/runtime.rs`, `crates/memory/src/workspace.rs`, `crates/runtime/src/browser.rs`, `crates/runtime/src/native_memory.rs`, `crates/runtime/src/process_tree.rs`, `crates/sandbox/src/shell_dispatcher.rs`.
 
 ## What the check does not see
 

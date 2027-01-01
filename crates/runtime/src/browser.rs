@@ -72,6 +72,8 @@ fn path_open_command(path: &Path) -> Result<Command> {
     #[cfg(target_os = "windows")]
     {
         let mut command = Command::new("explorer");
+        // BuildX patch 5: no console window on Windows.
+        codewhale_util::utils::suppress_console_window(&mut command);
         command.arg(path);
         Ok(command)
     }
@@ -127,6 +129,8 @@ fn path_reveal_command(path: &Path) -> Result<Command> {
         let mut arg = std::ffi::OsString::from("/select,");
         arg.push(path.as_os_str());
         let mut command = Command::new("explorer");
+        // BuildX patch 5: no console window on Windows.
+        codewhale_util::utils::suppress_console_window(&mut command);
         command.arg(arg);
         Ok(command)
     }
@@ -175,6 +179,8 @@ fn browser_open_command(url: &str) -> Result<Command> {
     #[cfg(target_os = "windows")]
     {
         let mut cmd = Command::new("rundll32");
+        // BuildX patch 5: no console window on Windows.
+        codewhale_util::utils::suppress_console_window(&mut cmd);
         cmd.args(["url.dll,FileProtocolHandler", url]);
         Ok(cmd)
     }

@@ -845,7 +845,10 @@ pub fn evaluate_auto_merge(
         };
     };
     let (program, args) = codewhale_dependencies::split_interpreter_spec(&interpreter);
-    match Command::new(program)
+    let mut cmd = Command::new(program);
+    // BuildX patch 5: no console window on Windows.
+    codewhale_util::utils::suppress_console_window(&mut cmd);
+    match cmd
         .args(args)
         .arg(checker)
         .arg("--repo")
@@ -950,7 +953,10 @@ pub fn materialize_ops_origin_main() -> Result<PathBuf> {
             String::from_utf8_lossy(&archive.stderr).trim()
         );
     }
-    let mut child = Command::new("tar")
+    let mut tar = Command::new("tar");
+    // BuildX patch 5: no console window on Windows.
+    codewhale_util::utils::suppress_console_window(&mut tar);
+    let mut child = tar
         .arg("-x")
         .arg("-C")
         .arg(&dest)
