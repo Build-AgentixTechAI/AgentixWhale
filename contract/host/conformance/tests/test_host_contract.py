@@ -500,3 +500,15 @@ def test_a_refresh_that_did_not_fail_still_needs_no_reason_code(variant):
     frame = golden(f"events/worktree_refreshed{variant}.json")
     assert "reason_code" not in frame["events"][0]["data"]
     assert frame_errors("events", frame) == []
+
+
+# D-IMP-79 (6): a qa_case whose environment failed during it is a failed check.result with qa_env_failed
+# (03 Part C §1.6), told apart from a case the app failed: no server error, the case counted as errored.
+def test_a_qa_case_whose_environment_failed_carries_qa_env_failed_and_no_server_error():
+    frame = golden("events/check_result.qa_env_failed.json")
+    assert frame_errors("events", frame) == []
+    data = frame["events"][0]["data"]
+    assert (data["kind"], data["outcome"], data["reason_code"]) == ("qa_case", "failed", "qa_env_failed")
+    assert data["server_errors"] == [] and data["counts"]["errored"] == 1
+    frame["events"][0]["data"]["reason_code"] = "qa_env_unknown"
+    assert frame_errors("events", frame)

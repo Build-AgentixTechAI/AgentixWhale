@@ -1,6 +1,6 @@
 # atrium-host/1 changelog
 
-`atrium-host/1` is the local protocol between a machine's orchestrator daemon (the client) and the BuildX execution host (the server). Its definition is BuildX plan 03 Part C §1; the host side is 02 §3. A minor version is additive, a major version is breaking. Any schema change bumps `VERSION`, adds an entry here and updates both sides' contract tests in the same change set (03 Part C §1.1). BuildX vendors this folder read-only, with a digest check (D-IMP-5), so nothing here refers outside it.
+`atrium-host/1` is the local protocol between a machine's orchestrator daemon (the client) and the BuildX execution host (the server). Its definition is BuildX plan 03 Part C §1; the host side is 02 §3. A minor version is additive, a major version is breaking. An additive change keeps `VERSION` and adds an entry here (BuildX D-IMP-79, D-IMP-85); a breaking change bumps it. Either way, both sides' contract tests change in the same change set (03 Part C §1.1). Until Phase 1 closes, 1.0 itself is amended in place (see the 1.0 amendment below). BuildX vendors this folder read-only, with a digest check (D-IMP-5), so nothing here refers outside it.
 
 ## 1.0 (29 Dec 2026)
 
@@ -12,7 +12,7 @@ First release, with the shared formats this folder holds: `buildx.policy/1` 1.0,
 |---|---|
 | `schemas/frames/` | One schema per frame type (03 Part C §1.2, §1.12), including `challenge`, `auth`, `artifact.release` and the `relay.*` frames |
 | `schemas/commands/` | One schema per command `payload` (§1.4). `x-scope`, `x-fence` and `x-ordinal` state each command's scope, fence and ordinal |
-| `schemas/events/` | One schema per event `data` (§1.5), including `agent.*` and `provider.call`. `x-stream` names its stream |
+| `schemas/events/` | One schema per event `data` (§1.5), including `agent.*` and `provider.call`. `x-stream` names its stream, or lists the streams it may travel on (`provider.call`: the execution's stream or the machine stream) |
 | `schemas/live/` | One schema per live signal's `data`: `activity`, `log.tail`, `resources` |
 | `schemas/common.json`, `schemas/codes.json` | Shared definitions; the reason codes of §1.6, the protocol errors and the doctor rows of 02 §16 |
 | `artifacts/` | `scope-facts`, `test-facts` with `test-facts.matchers.json`, `migration-result`, `negative-control-result`, `authority-audit` |
@@ -74,5 +74,8 @@ Phase 1 is not closed, so the contract is not frozen: the amendment is made in p
 - `check.result.server_errors` stays a list of messages: any one fails the case, and the count is its length.
 - The `qa_case_api` golden passes with no server error; the variant `check_result.qa_server_error` shows the same case failed by a `5xx`.
 - `worktree.refreshed` with outcome `failed` requires `reason_code`.
+- `x-stream` may be a list of streams (`provider.call`, as in OC2 above); the `events` frame schema admits the event on each stream it lists.
+- The opening paragraph states the version rule of D-IMP-79 and D-IMP-85: an additive change keeps `VERSION` and gets an entry here.
+- Golden variant `check_result.qa_env_failed`: a `qa_case` whose environment failed during it, `failed` with `reason_code: qa_env_failed`, no server error and the case counted as errored (03 Part C §1.6).
 
 **Conformance.** Besides its own golden frame, a message may have variants, `golden/<category>/<name>.<variant>.json`, one per case its schema tells apart (the outcomes of `provider.call`, the four results of `worktree.refresh_base`, each `qa_case` kind). The kit validates each against the same schema and refuses a variant that carries another message or has none.
