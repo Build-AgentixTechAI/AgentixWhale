@@ -83,3 +83,31 @@ temporary person's `~/.deepseek` and `~/.codewhale`: `the_rules_file_is_read_onl
 (the path never resolves into the person's home), `the_file_mode_never_reads_a_rules_file_from_the_persons_home`
 (a deny-all planted there is not applied: the H2 behaviour, stated as a test) and `an_invalid_engine_home_fails_the_file_mode_closed` (a relative
 `CODEWHALE_HOME` makes the plain File mode fail the call; the planted file is not used instead).
+
+## 7. CI handoff: one sequence, after the 02#33 base on `buildx/main` is verified
+
+Candidate `buildx/02-2-pinned-build`, local head `ff6020491` (remote `2de539ffc`, CI run 53117637970 green).
+Written since the last green run and **not compiled yet**: the cli/tui/engine telemetry test updates
+(`8904cabb5`), patch 1's tests on Windows (`a47d9f220`), the H2 regression tests (`8e916feae`, `ff6020491`), and
+the dispatch-only `acceptance` job (`e4089cb08`).
+
+1. Fetch and confirm the base: `git rev-parse origin/buildx/main` is the verified 02#33 integration, and
+   `13c2faf99` (the overlay) is in it.
+2. Rebase: `git rebase --onto origin/buildx/main 2db80c97a`; git drops `e283d2a3a` as already upstream. Then the
+   lock follow-up: set `[[build_input]] Cargo.lock` to `git rev-parse origin/buildx/main:Cargo.lock` (it was
+   `2037b0930fb0a3276e375dbd0f5f4d45a601083b` at `100e3b208`; recompute if the base moved) and, if
+   `Cargo.toml` changed on the base, its blob too; `patch_digest` only if `crates/` changed.
+3. Local checks before pushing: `python tools/build-codewhale/check.py patches` and `fields`,
+   `python -m pytest -q tools/build-codewhale`, `python tools/ci/task_trailer/check_changes.py --base origin/buildx/main`,
+   `generate_ownership.py --check`.
+4. Push (with the root's agreement): the push run of `buildx-codewhale-patches.yml` runs `patches` (Linux, every
+   applied patch's tests) and `windows-compile` (the engine check plus patch 1 on Windows). No other workflow runs
+   on this branch.
+5. One `workflow_dispatch` of the same workflow on the same head for `acceptance`: the patch 2 follow-ups in
+   cli/tui/engine and the three upstream binary acceptance tests. It is the heavyweight one, so it runs once.
+6. Record in the 02#2 tracker row: the exact head, both run ids, each step's result, and what stays open.
+
+**Still open after that sequence, and not counted for 02#2 until done:** the Windows window-enumeration and ConPTY
+checks (need 02#3's scripted provider), the egress test (02#3, and 02#12 for the library session), the builder half
+of the drift test (02#12), the reproducible two-runner build and `[checksums]` (needs the planner to name the
+`buildx-engine` target), and the owner's ratification of H2.
