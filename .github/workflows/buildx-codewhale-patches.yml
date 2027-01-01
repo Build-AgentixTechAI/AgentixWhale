@@ -156,6 +156,8 @@ jobs:
         with:
           toolchain: 1.100.0
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - name: Probe an unprivileged network namespace (fail fast, before the build)
+        run: unshare -rn true
       - name: Install Linux system dependencies and strace
         run: bash scripts/ci/ci-apt-install.sh libdbus-1-dev pkg-config strace
       - name: Ubuntu build headroom

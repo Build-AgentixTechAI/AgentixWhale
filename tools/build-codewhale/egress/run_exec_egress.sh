@@ -49,8 +49,10 @@ routes4="$(ip route show)" || fail "cannot list IPv4 routes"
 routes6="$(ip -6 route show)" || fail "cannot list IPv6 routes"
 [ -z "$routes4$routes6" ] || fail "the fresh namespace already has routes"
 ip link set lo up || fail "cannot bring lo up in the namespace"
-[ -z "$(ip route show)" ] || fail "the namespace has IPv4 routes after lo up"
-[ -z "$(ip -6 route show | grep -v -e '^::1 ' -e '^$' || true)" ] || fail "the namespace has IPv6 routes beyond ::1"
+after4="$(ip route show)" || fail "cannot list IPv4 routes after lo up"
+after6="$(ip -6 route show)" || fail "cannot list IPv6 routes after lo up"
+[ -z "$after4" ] || fail "the namespace has IPv4 routes after lo up"
+[ -z "$(printf '%s\n' "$after6" | grep -v -e '^::1 ' -e '^$' || true)" ] || fail "the namespace has IPv6 routes beyond ::1"
 as_user=()
 
 work="$(mktemp -d "${TMPDIR:-/tmp}/egress.XXXXXX")"
