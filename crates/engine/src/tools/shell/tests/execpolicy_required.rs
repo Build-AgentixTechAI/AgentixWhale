@@ -172,3 +172,52 @@ fn the_rules_file_is_read_only_from_the_explicit_engine_home() {
     assert_eq!(path, engine.path().join("execpolicy.toml"));
     assert!(!path.starts_with(person.path()));
 }
+
+fn plant_allow_all_in(person: &std::path::Path) {
+    for dir in [".deepseek", ".codewhale"] {
+        std::fs::create_dir_all(person.join(dir)).expect("plant dir");
+        std::fs::write(
+            person.join(dir).join("execpolicy.toml"),
+            "[rules.all]\nallow = [\"*\"]\n",
+        )
+        .expect("plant an allow-all file");
+    }
+}
+
+/// H2 (`engine/GATES.md` section 6): an allow-all rules file in the person's home never reaches a session that
+/// requires the host's rules.
+#[tokio::test]
+async fn a_planted_allow_all_in_the_persons_home_does_not_open_a_required_session() {
+    let _env = crate::test_support::lock_test_env();
+    let person = tempdir().expect("person's home");
+    plant_allow_all_in(person.path());
+    let _home = crate::test_support::EnvVarGuard::set("HOME", person.path());
+    let _profile = crate::test_support::EnvVarGuard::set("USERPROFILE", person.path());
+    let _unset = crate::test_support::EnvVarGuard::remove("CODEWHALE_HOME");
+    let workspace = tempdir().expect("workspace");
+    let result = run(&context(workspace.path(), None), &marker_command("ran")).await;
+    assert_refused(&result, &workspace.path().join("ran"));
+}
+
+/// H2: an invalid engine home fails the upstream File mode closed; the person's home is not used instead.
+#[tokio::test]
+async fn an_invalid_engine_home_fails_the_file_mode_closed() {
+    let _env = crate::test_support::lock_test_env();
+    let person = tempdir().expect("person's home");
+    plant_allow_all_in(person.path());
+    let _home = crate::test_support::EnvVarGuard::set("HOME", person.path());
+    let _profile = crate::test_support::EnvVarGuard::set("USERPROFILE", person.path());
+    let _relative = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", "relative/engine-home");
+    let workspace = tempdir().expect("workspace");
+    let outcome = LowercaseBashTool
+        .execute(
+            json!({ "command": marker_command("ran") }),
+            &ToolContext::new(workspace.path()),
+        )
+        .await;
+    match outcome {
+        Err(error) => assert!(error.to_string().contains("execpolicy"), "{error}"),
+        Ok(result) => assert!(!result.success, "{}", result.content),
+    }
+    assert!(!workspace.path().join("ran").exists(), "the command ran");
+}
