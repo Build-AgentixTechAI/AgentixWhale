@@ -98,6 +98,9 @@ error.
   `BUILDX_SUPPLY_CHAIN_SCAN` is `approved`. The owner sets it.
 - `gate`: always runs. It fails while `workspace-scan` is skipped, so the workflow is red until the owner
   approves the scan, instead of passing on a scan that never ran.
+- `tiny-http-tests` (not a gate job): the three workspace test targets that use tiny_http (account-cli
+  `handoff::tests`, tui `integration` `skill_cli`, tui `cucumber` `plugin_e2e_acceptance`), built from the
+  locked tree, as evidence for the Cargo.lock change to tiny_http 0.12.2 (RUSTSEC-2026-0729, -0730).
 
 cargo-deny is stricter than the 02#24 rule: its advisories check fails on every vulnerability, whatever the
 severity and whether or not a fix exists, and on unmaintained and unsound crates. A medium advisory the policy
@@ -132,8 +135,13 @@ format; its advisory id is illustrative. The SBOM fixture is hand-written Cyclon
   dependencies), which cargo-cyclonedx leaves out. They are now listed in the separate dev-only SBOM (above);
   the first run that writes it is the test of the workflow step.
 - deny.toml ignores three advisories (RUSTSEC-2025-0141, RUSTSEC-2026-0543, RUSTSEC-2026-0542) and
-  `waivers.toml` records no waiver, so `deny-waivers` fails on the real deny.toml today. That is the honest
-  result: the owner records waivers with an expiry, or the ignores go.
+  `waivers.toml` records no waiver, so `deny-waivers` fails on the real deny.toml today. The owner decided on
+  1 Jan 2027: no waivers, and the dependencies are replaced. No stable release allows that yet: syntect 5.3.0
+  needs bincode for any parsing (upstream main has moved to serde-wincode, not released), cucumber 0.23.0 needs
+  humantime (upstream PRs 413 and 414 are open), and chrono is used directly by 20 workspace crates and by
+  oauth2 5.x. The ignores stay until each is gone from Cargo.lock, so the gate stays red.
+- The dev-only SBOM as the inventory of the packages only dev-dependencies reach: approved by the owner on
+  1 Jan 2027.
 - The release manifest: 02#23 has not defined it, so no release carries an SBOM yet. `manifest.py` is ready.
 
 ## Pending

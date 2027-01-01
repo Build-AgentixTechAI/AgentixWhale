@@ -241,6 +241,38 @@ jobs:
       - name: Every required result passed
         run: python tools/sbom/check_supply_chain.py gate --results "$RESULTS" --results-only
 
+  tiny-http-tests:
+    name: Workspace tests that use tiny_http (Cargo.lock 0.12.2)
+    # Evidence for f4916ed35 (tiny_http 0.12.0 -> 0.12.2 for RUSTSEC-2026-0729 and -0730, a Cargo.lock change
+    # owned by 02#1): the three test targets of the workspace that use tiny_http, built from the locked tree.
+    # Not a gate job: the gate judges the scan; this only shows that the patched release keeps those tests green.
+    runs-on: ubuntu-24.04
+    # Upstream measured a cold workspace build at about 111 minutes (buildx-ci.yml).
+    timeout-minutes: 180
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_BUILD_JOBS: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # Same toolchain as rust-toolchain.toml and buildx-ci.yml.
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.100.0
+      - name: Install Linux system dependencies
+        run: bash scripts/ci/ci-apt-install.sh libdbus-1-dev pkg-config
+      - name: Ubuntu build headroom
+        run: bash scripts/ci/prepare-ubuntu-build-headroom.sh
+      - name: The locked tree resolves tiny_http 0.12.2
+        run: cargo tree --locked -i tiny_http@0.12.2 -e dev --target all
+      - name: account-cli handoff tests (tiny_http mock server)
+        run: cargo test --locked -p codewhale-account-cli --lib handoff::tests
+      - name: tui integration skill_cli tests (tiny_http tarball server)
+        run: cargo test --locked -p codewhale-tui --test integration skill_cli
+      - name: tui cucumber plugin_e2e_acceptance tests (tiny_http model server)
+        run: cargo test --locked -p codewhale-tui --test cucumber plugin_e2e_acceptance
+
   gate:
     name: Supply-chain gate (required jobs and results)
     if: ${{ always() }}
