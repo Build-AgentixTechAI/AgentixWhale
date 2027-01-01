@@ -61,20 +61,35 @@ One scripted library session, one ACP session and one exec run under `nftables` 
 any destination other than `127.0.0.1`. It needs the scripted provider (02#3) and the worker's builder (02#12) for
 the library session; the exec run of the `codewhale` binary with every telemetry key unset can come first.
 
-**CLI-only part, prepared (not run; no runtime proof yet):** `tools/build-codewhale/egress/`. It needs neither 02#3
-nor 02#12: a stdlib loopback model stand-in (`loopback_model.py`, 127.0.0.1 only, synthetic key), the checker
-(`check_egress.py`: every IPv4/IPv6 `connect()` of the traced process tree must be loopback, the stand-in's port
-must have been reached, and it must have logged a chat completion; an unreadable record fails), and
-`run_exec_egress.sh` for a Linux job that already built `target/debug/codewhale`: a negative control first (a real
-strace record of a UDP `connect()` to TEST-NET `192.0.2.1`, which sends no packet, must fail the checker), then
-`codewhale exec` under `strace -f -e trace=connect` with a cleared environment (so every telemetry variable is
-unset), a temporary home and engine home, `DEEPSEEK_BASE_URL` at the stand-in; it must print the stand-in's reply,
-pass the checker and leave no `telemetry/` folder. The firewall audit of §5.11 (`nftables`) stays the later, fuller
-proof. Tests here: `tools/build-codewhale/tests/test_egress.py` (synthetic strace records: loopback passes; outside
-IPv4, IPv6, IPv4-mapped and DNS destinations fail; no model contact fails; unreadable records fail; the stand-in
-answers on loopback). To run it: one step after `Build the codewhale binary` in the dispatch-only `acceptance` job,
-`sudo apt-get install -y strace && bash tools/build-codewhale/egress/run_exec_egress.sh`, when the root coordinates a
-dispatch. Unverified until then: that `codewhale exec` accepts this environment and prints the reply to stdout.
+**CLI-only part, prepared (not run; no runtime proof yet):** `tools/build-codewhale/egress/` (needs neither 02#3
+nor 02#12). `run_exec_egress.sh` for a Linux job that built `target/debug/codewhale` and has `strace`:
+- **Enforcement:** it re-executes itself in a fresh network namespace (unprivileged `unshare -rn`, else
+  `sudo -n unshare -n` with the commands run back as the runner user through `setpriv`), brings `lo` up and checks
+  there is no other interface and no route before anything runs. No host firewall or interface is touched; a packet
+  to any other address fails with ENETUNREACH and never leaves the runner.
+- **Evidence:** `strace -f -qq -e trace=connect,sendto,sendmsg,sendmmsg,io_uring_setup`, judged by
+  `check_egress.py` with typed findings: `egress` (any destination other than exactly 127.0.0.1, per §5.11; `::1`
+  and 127.0.0.2 are findings), `unreadable` (fails closed), `io_uring`, `incomplete` (empty, or the traced command did
+  not exit 0), `no_contact`, `no_chat`.
+- **Controls:** a positive control (a client that talks to the loopback model) must pass; the negative control (the
+  same client plus a UDP `connect` and `sendto` to TEST-NET `192.0.2.1`, refused by the namespace) must yield
+  egress findings to that address **and nothing else**, with real model contact (`--expect-egress-to`).
+- **The run:** `codewhale exec` with a cleared environment (no telemetry variable), a temporary home and engine
+  home, `DEEPSEEK_BASE_URL` at the stand-in, under a 300 s timeout; it must print the stand-in's reply, pass the
+  checker, and leave no `telemetry`, `dryrun.jsonl` or `buffer.jsonl` anywhere in the sandbox.
+- **Cleanup:** only a validated positive PID it started is signalled, and only its own `egress.*` directory removed.
+- **Not an nftables audit:** in a namespace with no route, a packet to another address is dropped at the route
+  lookup, before any netfilter hook, so nftables logging would see nothing; §5.11's firewall audit stays a later,
+  fuller proof. **Residual limits:** a connection made by a path strace does not trace (io_uring fails the check; raw
+  syscalls from other interfaces would not be recorded) is still kept in the namespace but not reported.
+- Tests: `tools/build-codewhale/tests/test_egress.py` (23: strace's own formats including unfinished and resumed
+  records, sendto/sendmsg/sendmmsg, IPv4-mapped, unreadable and io_uring fail closed, incomplete traces, the negative
+  control not satisfiable by another failure, the stand-in on loopback, and the runner's early refusals with no
+  work directory left and no collateral signal). Against the previous version (`f70dd688e`) 20 of the 23 fail.
+- To run it: one step after `Build the codewhale binary` in the dispatch-only `acceptance` job, with `strace` and
+  the namespace tools present on the runner image (the job may install `strace` from the runner's package mirror;
+  that is a workflow change for the root to coordinate). Unverified until then: that the runner allows the
+  namespace, and that `codewhale exec` accepts this environment and prints the reply to stdout.
 
 ## 6. H2: the plain CLI and the person's `~/.deepseek` rules
 

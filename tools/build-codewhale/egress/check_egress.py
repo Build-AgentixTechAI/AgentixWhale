@@ -1,11 +1,20 @@
-"""Judge an `strace -f -e trace=connect` record of one run for the 02#2 egress check (02 §5.11).
+"""Judge an strace record of one run for the 02#2 egress check (02 §5.11). Standard library only.
 
-Passes only when every IPv4/IPv6 connect() names a loopback address (127.0.0.0/8, ::1, ::ffff:127.x) AND at least
-one of them reached the loopback model stand-in's port (a positive control: the run really talked to a model)
-AND the stand-in logged a chat completion. Unix-domain, netlink and unspecified families are not network egress.
-A connect() line that cannot be read is a finding, so a changed strace format fails instead of passing.
+The record comes from `strace -f -qq -e trace=connect,sendto,sendmsg,sendmmsg,io_uring_setup -o FILE`. Findings are
+typed, so a caller can tell "egress seen" from "evidence unusable":
 
-    python check_egress.py --trace trace.txt --model-port 43123 --model-log model.log
+- `egress`: an IPv4/IPv6 destination other than exactly 127.0.0.1 in connect/sendto/sendmsg/sendmmsg (02 §5.11
+  names 127.0.0.1; `::1` and other 127/8 addresses are findings too; `::ffff:127.0.0.1` is 127.0.0.1);
+- `unreadable`: a traced call whose address cannot be read (a changed strace format fails, never passes);
+- `io_uring`: io_uring was set up, so connections may bypass the traced syscalls;
+- `incomplete`: the record is empty, or the traced command did not exit 0;
+- `no_contact`: no connect() reached the loopback model's port; `no_chat`: the model logged no chat completion.
+Unix-domain, netlink and unspecified families are not network egress. sendto/sendmsg without an address use the
+socket's connect(), which is judged itself.
+
+    check_egress.py --trace T --model-port P --model-log L                 # exit 0: clean
+    check_egress.py --trace T --model-port P --model-log L --expect-egress-to 192.0.2.1
+                                                  # exit 0 only if the ONLY findings are egress to that address
 """
 
 from __future__ import annotations
@@ -16,40 +25,71 @@ import re
 import sys
 from pathlib import Path
 
-CONNECT = re.compile(r"connect\(\d+, \{sa_family=(AF_[A-Z0-9]+)(.*?)\}, \d+\)")
+CALLS = ("connect", "sendto", "sendmsg", "sendmmsg")
+LINE = re.compile(r"^(?:\[pid\s+)?(\d+)\]?\s+(\w+)\(")
+ADDRESS = re.compile(r"sa_family=(AF_[A-Z0-9]+)((?:[^{}]|\{[^{}]*\})*)\}")
 V4 = re.compile(r'sin_port=htons\((\d+)\), sin_addr=inet_addr\("([^"]+)"\)')
 V6 = re.compile(r'sin6_port=htons\((\d+)\).*?inet_pton\(AF_INET6, "([^"]+)"')
+EXITED = re.compile(r"^(\d+)\s+\+\+\+ exited with (\d+) \+\+\+")
 NOT_NETWORK = {"AF_UNIX", "AF_LOCAL", "AF_NETLINK", "AF_UNSPEC"}
+ALLOWED = ipaddress.ip_address("127.0.0.1")
 
 
-def judge(trace: str, model_port: int, model_log: str) -> list[str]:
-    findings, reached = [], False
-    for line in trace.splitlines():
-        if "connect(" not in line or "resumed>" in line:
+def _host(family: str, rest: str) -> tuple[int, str] | None:
+    found = V4.search(rest) if family == "AF_INET" else V6.search(rest) if family == "AF_INET6" else None
+    return (int(found.group(1)), found.group(2)) if found else None
+
+
+def judge(trace: str, model_port: int, model_log: str) -> list[tuple[str, str]]:
+    findings: list[tuple[str, str]] = []
+    reached = False
+    lines = [line for line in trace.splitlines() if line.strip()]
+    if not lines:
+        return [("incomplete", "the trace is empty")]
+    first_pid = None
+    for line in lines:
+        head = LINE.match(line)
+        if head and first_pid is None:
+            first_pid = head.group(1)
+        if "resumed>" in line:
+            continue  # the address was on the matching <unfinished ...> line
+        call = head.group(2) if head else None
+        if call == "io_uring_setup":
+            findings.append(("io_uring", f"io_uring was set up; connections may bypass the trace: {line[:120]}"))
             continue
-        match = CONNECT.search(line)
-        if not match:
-            findings.append(f"unreadable connect() record: {line.strip()[:160]}")
+        if call not in CALLS:
             continue
-        family, rest = match.groups()
-        if family in NOT_NETWORK:
+        addresses = ADDRESS.findall(line)
+        if call == "connect" and not addresses:
+            findings.append(("unreadable", f"connect() with no readable address: {line.strip()[:160]}"))
             continue
-        address = V4.search(rest) if family == "AF_INET" else V6.search(rest) if family == "AF_INET6" else None
-        if not address:
-            findings.append(f"connect() of family {family} with no readable address: {line.strip()[:160]}")
-            continue
-        port, host = int(address.group(1)), address.group(2)
-        ip = ipaddress.ip_address(host)
-        if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
-            ip = ip.ipv4_mapped
-        if not ip.is_loopback:
-            findings.append(f"egress to {host}:{port}, not loopback")
-        elif port == model_port:
-            reached = True
+        for family, rest in addresses:
+            if family in NOT_NETWORK:
+                continue
+            parsed = _host(family, rest)
+            if parsed is None:
+                findings.append(("unreadable", f"{call}() of family {family} with no readable address: "
+                                               f"{line.strip()[:160]}"))
+                continue
+            port, host = parsed
+            try:
+                ip = ipaddress.ip_address(host)
+            except ValueError:
+                findings.append(("unreadable", f"{call}() to an unparseable address {host!r}"))
+                continue
+            if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
+                ip = ip.ipv4_mapped
+            if ip != ALLOWED:
+                findings.append(("egress", f"{call}() to {host}:{port}, not 127.0.0.1"))
+            elif call == "connect" and port == model_port:
+                reached = True
+    exits = {m.group(1): m.group(2) for m in (EXITED.match(line) for line in lines) if m}
+    if first_pid is None or exits.get(first_pid) != "0":
+        findings.append(("incomplete", f"the traced command did not exit 0 (exit {exits.get(first_pid)!r})"))
     if not reached:
-        findings.append(f"no connect() to the loopback model on port {model_port}: the run never reached a model")
-    if "/chat/completions" not in model_log:
-        findings.append("the loopback model logged no chat completion")
+        findings.append(("no_contact", f"no connect() to 127.0.0.1:{model_port}: the run never reached the model"))
+    if "POST " not in model_log or "/chat/completions" not in model_log:
+        findings.append(("no_chat", "the loopback model logged no chat completion"))
     return findings
 
 
@@ -58,6 +98,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--trace", type=Path, required=True)
     parser.add_argument("--model-port", type=int, required=True)
     parser.add_argument("--model-log", type=Path, required=True)
+    parser.add_argument("--expect-egress-to", help="negative control: the only findings must be egress to this")
     args = parser.parse_args(argv)
     try:
         trace = args.trace.read_text(encoding="utf-8", errors="replace")
@@ -66,12 +107,17 @@ def main(argv: list[str] | None = None) -> int:
         print(f"egress: cannot read the evidence: {error}")
         return 1
     findings = judge(trace, args.model_port, model_log)
-    for line in findings:
-        print(line)
+    for kind, message in findings:
+        print(f"{kind}: {message}")
+    if args.expect_egress_to:
+        target = f" to {args.expect_egress_to}:"
+        ok = bool(findings) and all(kind == "egress" and target in message for kind, message in findings)
+        print(f"egress negative control: {'refused as expected' if ok else 'NOT as expected'}")
+        return 0 if ok else 1
     if findings:
         print(f"egress: {len(findings)} finding(s)", file=sys.stderr)
         return 1
-    print("egress: OK (every connect() was loopback and the loopback model was reached)")
+    print("egress: OK (every traced destination was 127.0.0.1 and the loopback model answered)")
     return 0
 
 

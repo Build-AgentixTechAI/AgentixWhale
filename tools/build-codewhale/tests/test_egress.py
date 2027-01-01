@@ -1,63 +1,132 @@
-"""The 02#2 egress checker on synthetic strace records, and the loopback model stand-in on loopback."""
+"""The 02#2 egress checker on strace records in strace's own formats, the stand-in on loopback, the runner's guards."""
 
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import time
 import urllib.request
 from pathlib import Path
 
+import pytest
+
 HERE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(HERE / "egress"))
+EGRESS = HERE / "egress"
+sys.path.insert(0, str(EGRESS))
 
 import check_egress  # noqa: E402
 
-MODEL = 43123
+PORT = 43123
 LOG = "POST /v1/chat/completions\n"
-V4 = '1234 connect(7, {{sa_family=AF_INET, sin_port=htons({port}), sin_addr=inet_addr("{host}")}}, 16) = 0'
-V6 = ('1234 connect(7, {{sa_family=AF_INET6, sin6_port=htons({port}), sin6_flowinfo=htonl(0), '
+PID = "1234"
+V4 = '{pid} connect(7, {{sa_family=AF_INET, sin_port=htons({port}), sin_addr=inet_addr("{host}")}}, 16) = 0'
+V4_UNFINISHED = ('{pid} connect(7, {{sa_family=AF_INET, sin_port=htons({port}), sin_addr=inet_addr("{host}")}}, 16'
+                 ' <unfinished ...>')
+RESUMED = "{pid} <... connect resumed>) = 0"
+V6 = ('{pid} connect(7, {{sa_family=AF_INET6, sin6_port=htons({port}), sin6_flowinfo=htonl(0), '
       'inet_pton(AF_INET6, "{host}", &sin6_addr), sin6_scope_id=0}}, 28) = 0')
-UNIX = '1234 connect(5, {sa_family=AF_UNIX, sun_path="/run/user/1000/bus"}, 110) = -1 ENOENT'
+SENDTO = ('{pid} sendto(5, "\\x12\\x34", 2, 0, {{sa_family=AF_INET, sin_port=htons({port}), '
+          'sin_addr=inet_addr("{host}")}}, 16) = -1 ENETUNREACH (Network is unreachable)')
+SENDTO_CONNECTED = '{pid} sendto(5, "abc", 3, MSG_NOSIGNAL, NULL, 0) = 3'
+SENDMSG = ('{pid} sendmsg(5, {{msg_name={{sa_family=AF_INET, sin_port=htons({port}), sin_addr=inet_addr("{host}")}}, '
+           'msg_namelen=16, msg_iov=[{{iov_base="x", iov_len=1}}], msg_iovlen=1, msg_controllen=0, msg_flags=0}}, 0)'
+           ' = -1 ENETUNREACH')
+SENDMMSG = ('{pid} sendmmsg(5, [{{msg_hdr={{msg_name={{sa_family=AF_INET, sin_port=htons({port}), '
+            'sin_addr=inet_addr("{host}")}}, msg_namelen=16, msg_iov=[{{iov_base="x", iov_len=1}}], msg_iovlen=1, '
+            'msg_controllen=0, msg_flags=0}}, msg_len=0}}], 1, 0) = -1 ENETUNREACH')
+UNIX = '{pid} connect(5, {{sa_family=AF_UNIX, sun_path="/run/user/1000/bus"}}, 110) = -1 ENOENT'
+EXIT = "{pid} +++ exited with {code} +++"
 
 
-def test_loopback_only_with_the_model_reached_passes():
-    trace = "\n".join([V4.format(port=MODEL, host="127.0.0.1"), V6.format(port=9, host="::1"), UNIX])
-    assert check_egress.judge(trace, MODEL, LOG) == []
+def trace(*lines: str, code: int = 0) -> str:
+    """A record whose first line is the model contact (so the traced command's pid is PID) and which ends with
+    its exit."""
+    body = [V4.format(pid=PID, port=PORT, host="127.0.0.1"), *lines, EXIT.format(pid=PID, code=code)]
+    return "\n".join(body)
 
 
-def test_an_outside_ipv4_or_ipv6_destination_fails():
-    for line in (V4.format(port=443, host="104.18.2.3"), V6.format(port=443, host="2606:4700::1"),
-                 V4.format(port=53, host="8.8.8.8")):
-        trace = V4.format(port=MODEL, host="127.0.0.1") + "\n" + line
-        found = check_egress.judge(trace, MODEL, LOG)
-        assert len(found) == 1 and "not loopback" in found[0], found
+def kinds(found):
+    return sorted({kind for kind, _ in found})
 
 
-def test_an_ipv4_mapped_loopback_is_loopback_and_a_mapped_outside_address_is_not():
-    ok = V6.format(port=MODEL, host="::ffff:127.0.0.1")
-    assert check_egress.judge(ok, MODEL, LOG) == []
-    bad = ok + "\n" + V6.format(port=443, host="::ffff:1.2.3.4")
-    assert any("not loopback" in f for f in check_egress.judge(bad, MODEL, LOG))
+def test_a_clean_run_passes():
+    assert check_egress.judge(trace(UNIX.format(pid=PID), SENDTO_CONNECTED.format(pid=PID)), PORT, LOG) == []
+
+
+@pytest.mark.parametrize("line", [
+    V4.format(pid="1235", port=443, host="104.18.2.3"),
+    V4.format(pid="1235", port=53, host="8.8.8.8"),
+    V6.format(pid="1235", port=443, host="2606:4700::1"),
+    V6.format(pid="1235", port=9, host="::1"),
+    V4.format(pid="1235", port=9, host="127.0.0.2"),
+    V6.format(pid="1235", port=443, host="::ffff:1.2.3.4"),
+    V4_UNFINISHED.format(pid="1235", port=443, host="1.2.3.4"),
+    SENDTO.format(pid="1235", port=53, host="192.0.2.1"),
+    SENDMSG.format(pid="1235", port=53, host="192.0.2.1"),
+    SENDMMSG.format(pid="1235", port=53, host="192.0.2.1"),
+])
+def test_any_destination_other_than_127_0_0_1_is_egress(line):
+    found = check_egress.judge(trace(line), PORT, LOG)
+    assert kinds(found) == ["egress"], found
+
+
+def test_an_ipv4_mapped_127_0_0_1_is_127_0_0_1():
+    assert check_egress.judge(trace(V6.format(pid=PID, port=9, host="::ffff:127.0.0.1")), PORT, LOG) == []
+
+
+def test_an_unfinished_connect_is_judged_by_its_address_and_the_resumed_line_is_skipped():
+    lines = (V4_UNFINISHED.format(pid="1235", port=9, host="127.0.0.1"), RESUMED.format(pid="1235"))
+    assert check_egress.judge(trace(*lines), PORT, LOG) == []
+
+
+@pytest.mark.parametrize("line, kind", [
+    ("1235 connect(7, {sa_family=AF_INET, garbled}, 16) = 0", "unreadable"),
+    ("1235 connect(7, 0x7ffd, 16) = -1 EFAULT", "unreadable"),
+    ('1235 connect(7, {sa_family=AF_INET, sin_port=htons(9), sin_addr=inet_addr("999.1.1.1")}, 16) = 0', "unreadable"),
+    ("1235 io_uring_setup(8, {flags=0, sq_thread_cpu=0}) = 9", "io_uring"),
+])
+def test_unusable_evidence_fails_closed(line, kind):
+    assert kind in kinds(check_egress.judge(trace(line), PORT, LOG))
+
+
+def test_an_empty_or_failed_or_unfinished_run_is_incomplete():
+    assert kinds(check_egress.judge("", PORT, LOG)) == ["incomplete"]
+    assert "incomplete" in kinds(check_egress.judge(trace(code=1), PORT, LOG))
+    no_exit = V4.format(pid=PID, port=PORT, host="127.0.0.1")
+    assert "incomplete" in kinds(check_egress.judge(no_exit, PORT, LOG))
 
 
 def test_no_model_contact_or_no_chat_request_fails_the_positive_control():
-    only_unix = UNIX
-    found = check_egress.judge(only_unix, MODEL, LOG)
-    assert any("never reached a model" in f for f in found)
-    found = check_egress.judge(V4.format(port=MODEL, host="127.0.0.1"), MODEL, "GET /v1/models\n")
-    assert any("no chat completion" in f for f in found)
+    only_unix = "\n".join([UNIX.format(pid=PID), EXIT.format(pid=PID, code=0)])
+    assert "no_contact" in kinds(check_egress.judge(only_unix, PORT, LOG))
+    assert "no_chat" in kinds(check_egress.judge(trace(), PORT, "GET /v1/models\n"))
 
 
-def test_an_unreadable_connect_record_fails():
-    trace = V4.format(port=MODEL, host="127.0.0.1") + "\n1234 connect(7, {sa_family=AF_INET, garbled}, 16) = 0"
-    assert any("no readable address" in f or "unreadable" in f for f in check_egress.judge(trace, MODEL, LOG))
+def _cli(tmp_path, text, log=LOG, *extra):
+    t, m = tmp_path / "t.trace", tmp_path / "m.log"
+    t.write_text(text)
+    m.write_text(log)
+    return check_egress.main(["--trace", str(t), "--model-port", str(PORT), "--model-log", str(m), *extra])
+
+
+def test_the_negative_control_passes_only_on_egress_to_the_named_address_with_model_contact(tmp_path):
+    bad = (V4.format(pid="1235", port=9, host="192.0.2.1"), SENDTO.format(pid="1235", port=9, host="192.0.2.1"))
+    assert _cli(tmp_path, trace(*bad), LOG, "--expect-egress-to", "192.0.2.1") == 0
+    # Not as expected: a checker that merely exits nonzero for another reason must not satisfy the control.
+    assert _cli(tmp_path, trace(), LOG, "--expect-egress-to", "192.0.2.1") == 1
+    no_contact = "\n".join([*bad, EXIT.format(pid="1235", code=0)])
+    assert _cli(tmp_path, no_contact, LOG, "--expect-egress-to", "192.0.2.1") == 1
+    assert _cli(tmp_path, trace(*bad, "1235 connect(7, {sa_family=AF_INET, x}, 16) = 0"), LOG,
+                "--expect-egress-to", "192.0.2.1") == 1
+    assert _cli(tmp_path, trace(V4.format(pid="1235", port=9, host="198.51.100.1")), LOG,
+                "--expect-egress-to", "192.0.2.1") == 1
 
 
 def test_the_loopback_model_answers_on_loopback_only(tmp_path):
     port_file, log = tmp_path / "port", tmp_path / "model.log"
-    server = subprocess.Popen([sys.executable, "-I", str(HERE / "egress" / "loopback_model.py"),
+    server = subprocess.Popen([sys.executable, "-I", str(EGRESS / "loopback_model.py"),
                                "--port-file", str(port_file), "--log", str(log)])
     try:
         for _ in range(100):
@@ -76,3 +145,48 @@ def test_the_loopback_model_answers_on_loopback_only(tmp_path):
     finally:
         server.terminate()
         server.wait(timeout=5)
+
+
+def _runner(tmp_path, path_dirs, **env):
+    sentinel = subprocess.Popen(["sleep", "30"])  # same process group as this test
+    try:
+        result = subprocess.run(["bash", str(EGRESS / "run_exec_egress.sh")], capture_output=True, text=True,
+                                timeout=30, env={"PATH": os.pathsep.join(path_dirs), "TMPDIR": str(tmp_path), **env})
+        assert sentinel.poll() is None, "the runner signalled a process it did not start"
+        return result
+    finally:
+        sentinel.kill()
+        sentinel.wait()
+
+
+def _bin_dir(tmp_path, *names):
+    """A PATH directory with links to the named real tools only (so strace can be absent)."""
+    d = tmp_path / "bin"
+    d.mkdir(exist_ok=True)
+    for name in names:
+        real = subprocess.run(["bash", "-c", f"command -v {name}"], capture_output=True, text=True).stdout.strip()
+        if real:
+            (d / name).symlink_to(real)
+    return str(d)
+
+
+BASICS = ("bash", "mktemp", "rm", "cat", "sleep", "dirname", "realpath", "python3", "kill", "timeout", "grep",
+          "find", "id", "env", "mkdir", "test", "seq")
+
+
+def test_the_runner_refuses_without_strace_and_leaves_no_work_dir(tmp_path):
+    result = _runner(tmp_path, [_bin_dir(tmp_path, *BASICS)], CODEWHALE_BIN=str(tmp_path / "missing"))
+    assert result.returncode != 0
+    assert "strace is not installed" in result.stdout + result.stderr
+    assert not list(tmp_path.glob("egress.*")), "the work dir was left behind"
+
+
+def test_the_runner_refuses_a_missing_binary(tmp_path):
+    fake = tmp_path / "fakebin"
+    fake.mkdir()
+    (fake / "strace").write_text("#!/bin/sh\nexit 0\n")
+    (fake / "strace").chmod(0o755)
+    result = _runner(tmp_path, [str(fake), _bin_dir(tmp_path, *BASICS)], CODEWHALE_BIN=str(tmp_path / "missing"))
+    assert result.returncode != 0
+    assert "codewhale binary" in result.stdout + result.stderr
+    assert not list(tmp_path.glob("egress.*"))
