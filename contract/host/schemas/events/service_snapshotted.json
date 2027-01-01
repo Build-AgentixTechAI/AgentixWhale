@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ServiceSnapshotted",
+  "description": "Event service.snapshotted on the execution stream; consumer: Orchestrator: the QA stage's qa_prepare (03 Part C §1.5; 02 §11.2)",
+  "x-stream": "execution",
+  "type": "object",
+  "properties": {
+    "service_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "snapshot_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "taken",
+        "failed"
+      ],
+      "x-export-class": "verbatim"
+    },
+    "digest": {
+      "$ref": "../common.json#/$defs/sha256",
+      "x-export-class": "verbatim"
+    },
+    "reason_code": {
+      "const": "qa_env_failed",
+      "x-export-class": "verbatim"
+    }
+  },
+  "required": [
+    "service_id",
+    "snapshot_id",
+    "outcome"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "taken"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "required": [
+          "digest"
+        ]
+      }
+    }
+  ]
+}

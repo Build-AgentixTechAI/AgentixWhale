@@ -115,6 +115,25 @@
             "if": {
               "properties": {
                 "kind": {
+                  "const": "worktree.refreshed"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/worktree_refreshed.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
                   "const": "step.started"
                 }
               },
@@ -222,7 +241,10 @@
                 "data": {
                   "$ref": "../events/provider_call.json"
                 }
-              }
+              },
+              "required": [
+                "fence"
+              ]
             }
           },
           {
@@ -297,6 +319,44 @@
               "properties": {
                 "data": {
                   "$ref": "../events/service_state.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "service.snapshotted"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/service_snapshotted.json"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "service.restored"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "../events/service_restored.json"
                 }
               }
             }
@@ -518,16 +578,18 @@
                     "worktree.prepared",
                     "worktree.checkout_ready",
                     "worktree.removed",
+                    "worktree.refreshed",
                     "step.started",
                     "step.permission_requested",
                     "step.finished",
                     "agent.started",
                     "agent.finished",
-                    "provider.call",
                     "check.result",
                     "effect.result",
                     "process.survivors",
                     "service.state",
+                    "service.snapshotted",
+                    "service.restored",
                     "preview.state"
                   ]
                 }
@@ -626,6 +688,31 @@
                 "fence"
               ]
             }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "events": {
+            "contains": {
+              "properties": {
+                "kind": {
+                  "const": "provider.call"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "stream": {
+            "pattern": "^(machine|execution:[0-9a-f-]{36})$"
           }
         }
       }

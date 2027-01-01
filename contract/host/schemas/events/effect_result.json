@@ -16,6 +16,9 @@
         },
         {
           "const": "pr_status"
+        },
+        {
+          "const": "merge_followup"
         }
       ],
       "x-export-class": "verbatim"
@@ -134,6 +137,43 @@
         "mergeable": {
           "type": "boolean",
           "x-export-class": "verbatim"
+        },
+        "ci_state": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed",
+            "running",
+            "none"
+          ],
+          "x-export-class": "verbatim"
+        },
+        "parent_ci_state": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed",
+            "running",
+            "none"
+          ],
+          "x-export-class": "verbatim"
+        },
+        "reverted_by": {
+          "$ref": "../common.json#/$defs/object_id",
+          "x-export-class": "verbatim"
+        },
+        "reverted_at": {
+          "$ref": "../common.json#/$defs/timestamp",
+          "x-export-class": "verbatim"
+        },
+        "revert_pr": {
+          "type": "integer",
+          "minimum": 1,
+          "x-export-class": "verbatim"
+        },
+        "checked_through_sha": {
+          "$ref": "../common.json#/$defs/object_id",
+          "x-export-class": "verbatim"
         }
       },
       "additionalProperties": false,
@@ -156,5 +196,30 @@
     "observed",
     "reconciled"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "merge_followup"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "observed": {
+            "required": [
+              "ci_state",
+              "parent_ci_state",
+              "checked_through_sha"
+            ]
+          }
+        }
+      }
+    }
+  ]
 }

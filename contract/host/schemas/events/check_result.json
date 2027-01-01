@@ -127,6 +127,24 @@
     "scope": {
       "$ref": "../common.json#/$defs/digest_ref",
       "x-export-class": "verbatim"
+    },
+    "server_errors": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "text"
+      },
+      "x-export-class": "text"
+    },
+    "outbound_hosts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "x-export-class": "verbatim"
+      },
+      "x-export-class": "verbatim"
     }
   },
   "required": [
@@ -141,5 +159,39 @@
     "artifacts",
     "resources"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "qa_case"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "server_errors",
+          "outbound_hosts"
+        ],
+        "properties": {
+          "artifacts": {
+            "contains": {
+              "properties": {
+                "kind": {
+                  "const": "qa_result"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
 }

@@ -1,0 +1,30 @@
+{
+  "type": "command",
+  "v": "1.0",
+  "command_id": "cmd_knowledge_build",
+  "kind": "knowledge.build",
+  "scope": "machine",
+  "ordinal": 7,
+  "fence": {
+    "execution_id": "3f1c2a9e-5b7d-5c41-9a6e-0d2f4b8e1a77",
+    "segment": 1,
+    "step_id": "cmd_knowledge_build",
+    "attempt": 1,
+    "lease": 1
+  },
+  "issued_by": "orchestrator",
+  "issued_at": "2026-12-29T10:00:00Z",
+  "payload": {
+    "project_id": "prj_app",
+    "mode": "refresh",
+    "commit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "inputs_version": 4,
+    "budget_tokens": 200000,
+    "provider": {
+      "adapter": "buildx-credit",
+      "model": "primary",
+      "reservation_id": "rs_9",
+      "grant": "attempt-grant-value"
+    }
+  }
+}

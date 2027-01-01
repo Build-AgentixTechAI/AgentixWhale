@@ -1,0 +1,61 @@
+{
+  "type": "command",
+  "v": "1.0",
+  "command_id": "cmd_check_run",
+  "kind": "check.run",
+  "scope": "execution:00000001-0000-4000-8000-000000000001",
+  "ordinal": 7,
+  "fence": {
+    "execution_id": "00000001-0000-4000-8000-000000000001",
+    "segment": 1,
+    "step_id": "build.task.7",
+    "attempt": 2,
+    "lease": 1
+  },
+  "issued_by": "orchestrator",
+  "issued_at": "2026-12-29T10:00:00Z",
+  "payload": {
+    "check_id": "chk_qa_ui",
+    "kind": "qa_case",
+    "spec_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "worktree_id": "wt_1",
+    "argv": [
+      "npx",
+      "playwright",
+      "test",
+      "--workers=1",
+      "--retries=0"
+    ],
+    "cwd": ".",
+    "env": {},
+    "deadline_s": 300,
+    "report": "playwright_json",
+    "artifacts": [
+      "test-results/**"
+    ],
+    "services": [
+      "svc_db",
+      "svc_qa",
+      "svc_mail",
+      "svc_stub"
+    ],
+    "case": {
+      "case_id": "case_ui_1",
+      "scenario_id": "scn_1",
+      "persona_id": "p_admin",
+      "kind": "ui",
+      "check_ref": "checks/qa/ui_1"
+    },
+    "snapshot_id": "snap_1",
+    "frozen": {
+      "bundle_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "checks_commit": "cccccccccccccccccccccccccccccccccccccccc",
+      "restore": [
+        {
+          "path": "tests/qa/ui_1.spec.ts",
+          "blob": "dddddddddddddddddddddddddddddddddddddddd"
+        }
+      ]
+    }
+  }
+}

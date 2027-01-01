@@ -303,6 +303,51 @@
         "x-export-class": "path"
       },
       "x-export-class": "path"
+    },
+    "case": {
+      "type": "object",
+      "properties": {
+        "case_id": {
+          "$ref": "../common.json#/$defs/id",
+          "x-export-class": "verbatim"
+        },
+        "scenario_id": {
+          "$ref": "../common.json#/$defs/id",
+          "x-export-class": "verbatim"
+        },
+        "persona_id": {
+          "$ref": "../common.json#/$defs/id",
+          "x-export-class": "verbatim"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "ui",
+            "api",
+            "cli",
+            "data"
+          ],
+          "x-export-class": "verbatim"
+        },
+        "check_ref": {
+          "type": "string",
+          "minLength": 1,
+          "x-export-class": "verbatim"
+        }
+      },
+      "required": [
+        "case_id",
+        "scenario_id",
+        "persona_id",
+        "kind",
+        "check_ref"
+      ],
+      "additionalProperties": false,
+      "x-export-class": "verbatim"
+    },
+    "snapshot_id": {
+      "$ref": "../common.json#/$defs/id",
+      "x-export-class": "verbatim"
     }
   },
   "required": [
@@ -422,6 +467,25 @@
           "script_digest",
           "network",
           "allowed_paths"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "qa_case"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "case",
+          "snapshot_id",
+          "services"
         ]
       }
     }
