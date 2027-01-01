@@ -92,3 +92,36 @@ jobs:
       - name: Check the engine library and its tests
         run: cargo check -p codewhale-engine --locked --all-targets
 
+  # Heavyweight: builds the codewhale binary and the tui crate. Dispatch only (engine/GATES.md sections 3 and
+  # the patch 2 follow-ups), never on push.
+  acceptance:
+    name: Telemetry follow-ups and binary acceptance tests (Linux, dispatch only)
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      CARGO_BUILD_JOBS: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.100.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - name: Install Linux system dependencies
+        run: bash scripts/ci/ci-apt-install.sh libdbus-1-dev pkg-config
+      - name: Ubuntu build headroom
+        run: bash scripts/ci/prepare-ubuntu-build-headroom.sh
+      - name: Patch 2 follow-ups (cli, tui, engine settings display)
+        run: |
+          cargo test -p codewhale-engine --locked --lib telemetry_notice
+          cargo test -p codewhale-cli --locked --test telemetry_kill_switch_dispatch
+          cargo test -p codewhale-tui --locked --test integration telemetry_contract
+          cargo test -p codewhale-tui --locked --lib doctor_reports_resolved_telemetry_with_its_source
+      - name: Binary acceptance tests (upstream, unchanged)
+        run: >-
+          cargo test -p codewhale-tui --locked --features long-running-tests --test cucumber --
+          plugin_module_does_not_break_binary_load plugin_toml_binary_lifecycle_skill_and_stdio_mcp_acceptance
+          a_continued_session_resumes_again_after_each_turn
+
