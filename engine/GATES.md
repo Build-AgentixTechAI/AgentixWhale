@@ -111,3 +111,21 @@ the dispatch-only `acceptance` job (`e4089cb08`).
 checks (need 02#3's scripted provider), the egress test (02#3, and 02#12 for the library session), the builder half
 of the drift test (02#12), the reproducible two-runner build and `[checksums]` (needs the planner to name the
 `buildx-engine` target), and the owner's ratification of H2.
+
+## 8. Rebase rehearsed on the exact 02#24 candidate `dd0d39dbc` (1 Jan 2027, supersedes §1's base)
+
+Base: `buildx/main` `c72bfa7bc` (02#33 integrated, CI green) plus 02#24's `5fddb21c1` and `dd0d39dbc` (syntect and
+cucumber vendored under `patches/`, `Cargo.toml` path patches, `Cargo.lock` `8e4906ad34160794d4f6798b481e4b34756a7748`).
+Dry run in a throwaway worktree, not pushed:
+- `git rebase --onto dd0d39dbc 2db80c97a` stops on `e283d2a3a` (the 02#2 overlay conflicts with 02#24's extended
+  overlay); `git rebase --skip` drops it, and `tools/ci/` is then identical to `dd0d39dbc`. 21 commits replay.
+- `94968e063` (this branch) lets a `[[build_input]]` pin a vendored directory by its tree id.
+- One lock commit pins the base's build inputs: `Cargo.toml` `4de7efea4e7238b061602992543d809f03553ea6`,
+  `Cargo.lock` `8e4906ad34160794d4f6798b481e4b34756a7748`, `patches/PATCHES.md`, and the trees of
+  `patches/syntect-5.3.0/` and `patches/cucumber-0.23.0/` (saved as a patch in the scratch folder; rehearsed head
+  `970be3a9b`). After it: `check.py patches` and `fields` OK, tools/build-codewhale 35 passed,
+  `check_changes.py --base dd0d39dbc` OK (22 commits), `generate_ownership.py --check` OK, and the `crates/` diff is
+  byte-identical to this candidate's.
+- If 02#24 lands as `dd0d39dbc` unchanged: repeat the two commands, apply the saved lock patch, run the §7 checks,
+  push, then §7 steps 4 to 6. If it lands changed: recompute every pin with
+  `git rev-parse origin/buildx/main:<path>` (directories with a trailing `/` dropped) before committing.
