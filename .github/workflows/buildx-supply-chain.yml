@@ -265,7 +265,8 @@ jobs:
       - name: Ubuntu build headroom
         run: bash scripts/ci/prepare-ubuntu-build-headroom.sh
       - name: The locked tree resolves tiny_http 0.12.2
-        run: cargo tree --locked -i tiny_http@0.12.2 -e dev --target all
+        # default-members is crates/cli only, so the dev graph needs --workspace.
+        run: cargo tree --locked --workspace -i tiny_http@0.12.2 -e dev --target all
       - name: account-cli handoff tests (tiny_http mock server)
         run: cargo test --locked -p codewhale-account-cli --lib handoff::tests
       - name: tui integration skill_cli tests (tiny_http tarball server)
