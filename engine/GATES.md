@@ -30,12 +30,17 @@ Verified as a dry run in a throwaway worktree, not pushed:
   same enumeration with a `tty: true` shell call proves or disproves that a ConPTY child opens no window.
 - **Contained runner:** written (2 Jan 2027), stand-alone: it needs neither the scripted provider (02#3) nor an
   engine turn. `process_tree::windows_tests` in `crates/runtime/src/process_tree.rs` runs the real
-  `contained_run` with `ProcessTree::attach_tokio`: a PowerShell child starts a hidden PowerShell grandchild, the
-  Job's own process list (`JobObjectBasicProcessIdList`) is checked against a toolhelp snapshot of the child's
-  descendants (created after the child, so a reused parent id does not count), and the stopped run must end the
-  grandchild within 5 s. The `windows-compile` job runs it; not compiled or run yet (no Windows host here, no
-  Windows compile on the Mac), so there is no Windows result. The no-console-window and ConPTY cases above stay
-  with 02#3.
+  `contained_run` with `ProcessTree::attach_tokio`: a PowerShell child starts a hidden PowerShell grandchild that
+  sleeps a finite 40 s. While the child is alive the test opens the grandchild's handle, walks a toolhelp
+  snapshot of the child's descendants (a process created before its parent is a reused parent id, not a
+  child; a snapshot or creation-time error fails the test), proves the handle is that descendant (same pid and
+  creation time), and checks every descendant against the Job's own process list
+  (`JobObjectBasicProcessIdList`). The stopped run must end the grandchild within 5 s. No process is ever ended
+  by a bare pid: only the proven grandchild, through its handle, and only if it still runs when the test ends;
+  an unproven one expires by itself. The process-free rules (time bounds, the walk, the identity proof) are
+  tested on their own and pass locally (`rustc --test` of that module, 5 tests). The process test runs only in
+  the dispatch-only `windows-job` mode of `buildx-codewhale-patches.yml`; push and PR runs are unchanged. No
+  Windows result yet. The no-console-window and ConPTY cases above stay with 02#3.
 - **Patch 1 on Windows:** written (1 Jan 2027). The `Required` and latch tests run on every platform with a
   marker command that creates an empty file without redirection: `touch` on Unix, `New-Item -ItemType File`
   under PowerShell and `copy nul` under cmd on Windows (the dispatcher's shell). The `windows-compile` job runs

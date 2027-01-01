@@ -16,9 +16,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "acceptance (the heavy follow-up and binary acceptance tests) or egress (the CLI-only egress check)"
+        description: "acceptance (the heavy follow-up and binary acceptance tests), egress (the CLI-only egress check), or windows-job (the Windows contained-runner test only)"
         type: choice
-        options: [acceptance, egress, egress-preflight]
+        options: [acceptance, egress, egress-preflight, windows-job]
         default: acceptance
 
 permissions:
@@ -103,7 +103,25 @@ jobs:
         run: |
           cargo test -p codewhale-engine --locked --lib execpolicy_required
           cargo test -p codewhale-engine --locked --test host_exec_policy_latch
-      - name: Contained runner on Windows (a grandchild stays in the Job and dies with a stopped run, GATES.md section 2)
+
+  # Dispatch only: the one Windows runtime test of engine/GATES.md section 2 "Contained runner". It compiles
+  # and runs only the codewhale-runtime library tests filtered to process_tree::windows_tests; nothing else.
+  windows-job:
+    name: Contained runner on Windows (dispatch mode=windows-job)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'windows-job' }}
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      CARGO_BUILD_JOBS: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.100.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - name: A contained run's grandchild stays in the Job and dies with a stopped run
         run: cargo test -p codewhale-runtime --locked --lib process_tree::windows_tests -- --test-threads=1
 
   # Heavyweight: builds the codewhale binary and the tui crate. Dispatch only (engine/GATES.md sections 3 and
