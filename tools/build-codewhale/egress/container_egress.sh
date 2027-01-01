@@ -67,11 +67,30 @@ check "$work/negative.trace" --expect-egress-to 192.0.2.1 || fail "the negative 
 : > "$work/model.log"
 mkdir -p "$work/home" "$work/engine" "$work/workspace" "$work/tmp"
 : > "$work/config.toml"
-(cd "$work/workspace" && timeout 300 env -i PATH="$PATH" TMPDIR="$work/tmp" HOME="$work/home" USERPROFILE="$work/home" \
-   CODEWHALE_HOME="$work/engine" CODEWHALE_CONFIG_PATH="$work/config.toml" \
-   DEEPSEEK_API_KEY="synthetic-egress-key" DEEPSEEK_BASE_URL="http://127.0.0.1:$port/v1" \
-   strace -f -q -e "trace=$TRACE_SET" -o "$work/run.trace" "$bin" exec "Reply with the word you were given" \
-   > "$work/stdout.txt" 2> "$work/stderr.txt") || { cat "$work/stderr.txt"; fail "codewhale exec failed or timed out"; }
+# The environment of the green exec harness (crates/tui/tests/integration/exec_prompt_input.rs run_exec): base URL
+# at the server root, both provider and generic variables, a pinned model, --workspace and --no-project-config.
+sealed=(env -i PATH="$PATH" TMPDIR="$work/tmp" TERM=dumb LANG=C.UTF-8 HOME="$work/home" USERPROFILE="$work/home"
+  XDG_CONFIG_HOME="$work/home/.config" CODEWHALE_HOME="$work/engine" CODEWHALE_CONFIG_PATH="$work/config.toml"
+  DEEPSEEK_API_KEY="synthetic-egress-key" DEEPSEEK_BASE_URL="http://127.0.0.1:$port"
+  CODEWHALE_BASE_URL="http://127.0.0.1:$port" DEEPSEEK_MODEL="egress-model" CODEWHALE_MODEL="egress-model"
+  RUST_LOG=warn)
+mkdir -p "$work/home/.config"
+set +e
+(cd "$work/workspace" && timeout 300 "${sealed[@]}" strace -f -q -e "trace=$TRACE_SET" -o "$work/run.trace" \
+   "$bin" --workspace "$work/workspace" --no-project-config exec "Reply with the word you were given" \
+   > "$work/stdout.txt" 2> "$work/stderr.txt")
+exec_exit=$?
+set -e
+sanitize() { sed -e 's/synthetic-egress-key/[synthetic key]/g' "$1" | head -c 20000; }
+if [ "$exec_exit" -ne 0 ]; then
+  echo "egress: codewhale exec exited $exec_exit; stderr (sanitized):"; sanitize "$work/stderr.txt"
+  (cd "$work/workspace" && timeout 120 "${sealed[@]}" "$bin" --workspace "$work/workspace" --no-project-config doctor \
+     > "$work/doctor.txt" 2>&1) || true
+  echo "egress: codewhale doctor (sanitized, inside the isolated container):"; sanitize "$work/doctor.txt"
+  echo "egress: the trace of the failed run, judged anyway:"
+  check "$work/run.trace" || true
+  fail "codewhale exec failed before a reply, so this is no egress proof"
+fi
 grep -q "loopback-7f3a91" "$work/stdout.txt" || { cat "$work/stdout.txt"; fail "the reply did not come from the loopback model"; }
 check "$work/run.trace" || fail "the codewhale exec run did not pass the checker"
 leaks="$(find "$work" \( -name telemetry -o -name dryrun.jsonl -o -name buffer.jsonl \) -print)"

@@ -155,7 +155,7 @@ def test_the_loopback_model_answers_on_loopback_only(tmp_path):
             time.sleep(0.05)
         base = f"http://127.0.0.1:{port_file.read_text()}/v1"
         models = json.loads(urllib.request.urlopen(f"{base}/models", timeout=5).read())
-        assert models["data"][0]["id"] == "deepseek-v4-pro"
+        assert [m["id"] for m in models["data"]] == ["deepseek-v4-pro", "egress-model"]
         request = urllib.request.Request(f"{base}/chat/completions", data=b'{"stream":true}', method="POST",
                                          headers={"content-type": "application/json"})
         body = urllib.request.urlopen(request, timeout=5).read().decode()
@@ -297,3 +297,21 @@ def test_the_inner_script_proves_isolation_without_touching_interfaces():
                   "IPv6 routes", "runs as root"):
         assert inner.index(check) < proof, check
     assert inner.index("isolation proved") < inner.index("loopback_model.py\" --port-file")
+
+
+def test_the_sealed_exec_environment_matches_the_green_exec_harness():
+    inner = (EGRESS / "container_egress.sh").read_text()
+    sealed = inner[inner.index("sealed=("):inner.index("RUST_LOG=warn)")]
+    for part in ('DEEPSEEK_BASE_URL="http://127.0.0.1:$port"', 'CODEWHALE_BASE_URL="http://127.0.0.1:$port"',
+                 'DEEPSEEK_MODEL="egress-model"', 'CODEWHALE_MODEL="egress-model"', "XDG_CONFIG_HOME=",
+                 'DEEPSEEK_API_KEY="synthetic-egress-key"', "env -i"):
+        assert part in sealed, part
+    assert "/v1" not in sealed and "--workspace" in inner and "--no-project-config exec" in inner
+
+
+def test_a_failed_exec_is_diagnosed_judged_and_still_fails():
+    inner = (EGRESS / "container_egress.sh").read_text()
+    failed = inner[inner.index('if [ "$exec_exit" -ne 0 ]'):inner.index('\nfi\n', inner.index('if [ "$exec_exit" -ne 0 ]'))]
+    assert "sanitize" in failed and "doctor" in failed and 'check "$work/run.trace" || true' in failed
+    assert failed.rstrip().endswith('fail "codewhale exec failed before a reply, so this is no egress proof"')
+    assert "s/synthetic-egress-key/[synthetic key]/g" in inner

@@ -13,6 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 MODEL = "deepseek-v4-pro"
+MODELS = (MODEL, "egress-model")  # the runner pins egress-model, as the green exec harness pins its model
 REPLY = "loopback-7f3a91"  # not in any prompt the runner sends, so an echo cannot pass
 
 
@@ -32,7 +33,7 @@ def handler(log: Path):
 
         def do_GET(self) -> None:  # noqa: N802
             if self.path.rstrip("/").endswith("/models"):
-                body = json.dumps({"object": "list", "data": [{"id": MODEL, "object": "model"}]}).encode()
+                body = json.dumps({"object": "list", "data": [{"id": name, "object": "model"} for name in MODELS]}).encode()
                 self.send_response(200)
                 self.send_header("content-type", "application/json")
                 self.send_header("content-length", str(len(body)))
