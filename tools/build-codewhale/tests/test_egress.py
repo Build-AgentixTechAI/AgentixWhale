@@ -248,3 +248,21 @@ def test_the_inner_half_refuses_when_it_cannot_prove_a_fresh_namespace(tmp_path)
     assert result.returncode != 0
     assert any(text in result.stdout for text in ("namespace", "interfaces other than lo", "cannot list")), result.stdout
     assert not list(tmp_path.glob("egress.*"))
+
+
+def test_the_container_image_is_the_official_ubuntu_pinned_by_digest_with_a_non_root_user():
+    text = (EGRESS / "Dockerfile").read_text()
+    froms = [line for line in text.splitlines() if line.startswith("FROM ")]
+    assert froms == ["FROM ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09"]
+    assert "USER 10001:10001" in text and "curl" not in text and "wget" not in text
+
+
+def test_the_preflight_runs_the_container_hardened_and_without_mounts():
+    text = (EGRESS / "container_preflight.sh").read_text()
+    run = text[text.index("docker run"):text.index("<<'PROBE'")]
+    for flag in ("--network none", "--read-only", "--cap-drop ALL", "--security-opt no-new-privileges",
+                 "--user 10001:10001", "--tmpfs /tmp:rw,size=16m"):
+        assert flag in run, flag
+    for forbidden in ("--privileged", "--cap-add", "-v ", "--volume", "--mount", "docker.sock", "--network host",
+                      "seccomp=unconfined", "--pid", "--userns"):
+        assert forbidden not in run, forbidden

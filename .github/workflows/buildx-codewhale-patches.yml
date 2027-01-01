@@ -18,7 +18,7 @@ on:
       mode:
         description: "acceptance (the heavy follow-up and binary acceptance tests) or egress (the CLI-only egress check)"
         type: choice
-        options: [acceptance, egress]
+        options: [acceptance, egress, egress-preflight]
         default: acceptance
 
 permissions:
@@ -166,4 +166,18 @@ jobs:
         run: cargo build -p codewhale-cli --bin codewhale --locked
       - name: Egress check (positive and negative controls, then codewhale exec)
         run: bash tools/build-codewhale/egress/run_exec_egress.sh
+
+  # Dispatch with mode=egress-preflight only: can this runner give the egress check a network-less container in which
+  # unprivileged strace traces its own child? No build, no secret; see tools/build-codewhale/egress/container_preflight.sh.
+  egress-preflight:
+    name: Egress container capability preflight (Linux, dispatch mode=egress-preflight)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'egress-preflight' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Container preflight (network none, read-only, no capabilities, non-root, default seccomp)
+        run: bash tools/build-codewhale/egress/container_preflight.sh
 
