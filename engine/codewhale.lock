@@ -9,7 +9,7 @@ path = "library"
 toolchain = "1.100.0"
 build_flags = ["--locked", "--profile dist (upstream shipping profile; no panic=abort, it unwinds)",
                "SOURCE_DATE_EPOCH=<commit time of the pinned tree>", "--remap-path-prefix=<build dir>=/buildx"]
-patch_digest = "c1ed6102488fe444fcf44c8ac5115750d5951b4d89fa17b0b1940edbe6e0f80e"
+patch_digest = "4ff3cebee21902ad8c3c29c86130fc7ad9f9dd3b2c46b31c25b3ba0cc23f771e"
 
 [[patch]]
 number = 1

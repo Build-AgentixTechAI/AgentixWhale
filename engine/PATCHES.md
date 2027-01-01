@@ -242,7 +242,7 @@ Files: `crates/engine/src/external_agents/cli_agent.rs`, `crates/engine/src/flee
   repository calls it yet, and the worker's tests must prove it is called.
 - The shell tool's `interact` action and run-mode `stdin` pass input the rules never see; the worker's profiles
   must not allow them, or a later change refuses them in `Required` mode.
-- The patch 1 latch and `Required` tests are `#[cfg(unix)]`; Windows has no test of them yet.
+- The patch 1 latch and `Required` tests now run on Windows too (marker command per shell); first Windows result pending.
 - Patch 5 is compiled on Windows only by `cargo check`; suspend, attach and resume have not run on Windows, and the
   window-enumeration test of the plan is not written.
 - `CODEWHALE_TELEMETRY` and `CODEWHALE_TELEMETRY_ENDPOINT` in the environment still turn telemetry on; the worker

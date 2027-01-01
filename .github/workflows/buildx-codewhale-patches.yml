@@ -91,6 +91,10 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
       - name: Check the engine library and its tests
         run: cargo check -p codewhale-engine --locked --all-targets
+      - name: Patch 1 on Windows (Required mode and the process latch, marker command under the Windows shell)
+        run: |
+          cargo test -p codewhale-engine --locked --lib execpolicy_required
+          cargo test -p codewhale-engine --locked --test host_exec_policy_latch
 
   # Heavyweight: builds the codewhale binary and the tui crate. Dispatch only (engine/GATES.md sections 3 and
   # the patch 2 follow-ups), never on push.

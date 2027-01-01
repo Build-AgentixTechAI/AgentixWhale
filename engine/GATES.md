@@ -30,8 +30,10 @@ Verified as a dry run in a throwaway worktree, not pushed:
   same enumeration with a `tty: true` shell call proves or disproves that a ConPTY child opens no window.
 - **Contained runner:** a `#[cfg(windows)]` test that `contained_output` of a child which starts a grandchild
   leaves no process outside the Job (the Job's process list against a toolhelp snapshot).
-- **Patch 1 on Windows:** the `Required` and latch tests use `touch`; on Windows they need a command that
-  creates a marker file under the shell the tool uses there. Follow-up, with the job above.
+- **Patch 1 on Windows:** written (1 Jan 2027). The `Required` and latch tests run on every platform with a
+  marker command that creates an empty file without redirection: `touch` on Unix, `New-Item -ItemType File`
+  under PowerShell and `copy nul` under cmd on Windows (the dispatcher's shell). The `windows-compile` job runs
+  them; no Windows result yet.
 
 ## 3. The binary acceptance tests (upstream, unchanged)
 
