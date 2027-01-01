@@ -2,3 +2,15 @@
 # Each entry is merged into the generated tools/ci/ownership.toml under `gap_paths` / `gap_adds_to`,
 # so it stays visible there. Remove an entry once BuildX's tasks.yaml carries it and the copy is
 # re-vendored; the generator fails on an entry the pinned tasks.yaml already has.
+
+[gaps."02#1"]
+paths = ["Cargo.lock"]
+note = "D-IMP-132 (5): 02#1 owns both Cargo.toml and Cargo.lock (D-IMP-56 (3)); central tasks.yaml 251f8d87 carries it"
+
+[gaps."02#2"]
+adds_to = [".github/workflows/", "Cargo.toml", "Cargo.lock"]
+note = "D-IMP-132 (5): new workflow files for the pinned-engine checks only (permissions contents: read, no edit of another task's workflow); Cargo.toml and Cargo.lock only the member lines and lock entries of 02#2's own new crates; central tasks.yaml 251f8d87"
+
+[gaps."02#24"]
+adds_to = ["Cargo.lock"]
+note = "D-IMP-132 (5): lock entries of the advisory remediation only (as in f4916ed35); central tasks.yaml 251f8d87"
