@@ -140,7 +140,7 @@ jobs:
           a_continued_session_resumes_again_after_each_turn
 
   # Dispatch with mode=egress only: the CLI-only egress check of engine/GATES.md section 5. Builds only the locked
-  # codewhale CLI, then runs the loopback-only, unprivileged-namespace check. No secrets; contents read-only.
+  # codewhale CLI, then runs the check in the preflight's hardened, network-less container. No secrets; contents read-only.
   egress:
     name: CLI-only egress check (Linux, dispatch mode=egress)
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'egress' }}
@@ -156,16 +156,16 @@ jobs:
         with:
           toolchain: 1.100.0
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
-      - name: Probe an unprivileged network namespace (fail fast, before the build)
-        run: unshare -rn true
-      - name: Install Linux system dependencies and strace
-        run: bash scripts/ci/ci-apt-install.sh libdbus-1-dev pkg-config strace
+      - name: Container preflight first (fail fast, before the build)
+        run: bash tools/build-codewhale/egress/container_preflight.sh
+      - name: Install Linux system dependencies
+        run: bash scripts/ci/ci-apt-install.sh libdbus-1-dev pkg-config
       - name: Ubuntu build headroom
         run: bash scripts/ci/prepare-ubuntu-build-headroom.sh
       - name: Build the codewhale binary
         run: cargo build -p codewhale-cli --bin codewhale --locked
-      - name: Egress check (positive and negative controls, then codewhale exec)
-        run: bash tools/build-codewhale/egress/run_exec_egress.sh
+      - name: Egress check in the hardened container (controls, then codewhale exec)
+        run: bash tools/build-codewhale/egress/run_container_egress.sh
 
   # Dispatch with mode=egress-preflight only: can this runner give the egress check a network-less container in which
   # unprivileged strace traces its own child? No build, no secret; see tools/build-codewhale/egress/container_preflight.sh.

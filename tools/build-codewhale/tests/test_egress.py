@@ -266,3 +266,34 @@ def test_the_preflight_runs_the_container_hardened_and_without_mounts():
     for forbidden in ("--privileged", "--cap-add", "-v ", "--volume", "--mount", "docker.sock", "--network host",
                       "seccomp=unconfined", "--pid", "--userns"):
         assert forbidden not in run, forbidden
+
+
+def test_the_container_egress_run_uses_the_preflight_flags_and_a_scoped_context():
+    host = (EGRESS / "run_container_egress.sh").read_text()
+    pre = (EGRESS / "container_preflight.sh").read_text()
+    hardened = host[host.index("hardened=("):host.index(")", host.index("hardened=("))]
+    for flag in ("--network none", "--read-only", "--cap-drop ALL", "--security-opt no-new-privileges",
+                 "--user 10001:10001", "--tmpfs /tmp:rw,"):
+        assert flag in hardened and flag in pre, flag
+    runs = [line for line in host.splitlines() if "docker run " in line]
+    assert runs and all('"${hardened[@]}"' in line for line in runs), runs
+    assert "timeout 900" in runs[-1] and 'ldd_exit" -ne 0' in host and "not a dynamic executable" in host
+    docker_lines = "\n".join(line for line in host.splitlines()
+                             if line.startswith(("docker ", "  ", "missing=")) or "$(docker " in line)
+    for forbidden in ("--privileged", "--cap-add", " -v ", "--volume", "--mount", "docker.sock", "--network host",
+                      "seccomp=unconfined"):
+        assert forbidden not in docker_lines, forbidden
+    assert "sudo" not in host and "unshare" not in host
+    copies = [line for line in host.splitlines() if line.startswith("cp ")]
+    assert copies == ['cp "$bin" "$ctx/codewhale"',
+                      'cp "$here/check_egress.py" "$here/loopback_model.py" "$here/container_egress.sh" "$ctx/"']
+
+
+def test_the_inner_script_proves_isolation_without_touching_interfaces():
+    inner = (EGRESS / "container_egress.sh").read_text()
+    assert "ip link set" not in inner and "sudo" not in inner and "unshare" not in inner
+    proof = inner.index("isolation proved")
+    for check in ('"$inner_ns" != "$EGRESS_HOST_NS"', "interfaces other than lo are up", "IPv4 routes",
+                  "IPv6 routes", "runs as root"):
+        assert inner.index(check) < proof, check
+    assert inner.index("isolation proved") < inner.index("loopback_model.py\" --port-file")
